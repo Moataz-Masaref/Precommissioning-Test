@@ -1,42 +1,29 @@
-// Service worker — يخلي الأداة تفتح من غير نت ويحدّثها لوحدها لما ترفع نسخة جديدة
-const CACHE = 'sec-pc-v55';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png', './templates/main.xlsx', './templates/lv.xlsx'];
-const LIBS = [
-  'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
-  'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap'
-];
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(async c => {
-    await c.addAll(CORE);
-    await Promise.all(LIBS.map(u => c.add(u).catch(() => {})));
-  }).then(() => self.skipWaiting()));
+// مصاريفي v14 — أحدث نسخة من النت (بحد أقصى 3 ثواني) وإلا من النسخة المحفوظة، والخطوط محفوظة للأوفلاين
+const C='masarefy-v14';
+const F=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
+const FONT=/fonts\.(googleapis|gstatic)\.com$/;
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))));
+  self.skipWaiting();
 });
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'share-inbox').map(k => caches.delete(k)))).then(() => self.clients.claim()));
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=='masarefy-fonts').map(x=>caches.delete(x)))).then(()=>self.clients.claim()));
 });
-self.addEventListener('fetch', e => {
-  const r = e.request, u = new URL(r.url);
-  // صور جاية من «مشاركة» في استوديو الموبايل
-  if (r.method === 'POST' && u.pathname.endsWith('/share-target')) {
-    e.respondWith((async () => {
-      let n = 0;
-      try {
-        const fd = await r.formData(), c = await caches.open('share-inbox');
-        for (const f of fd.getAll('photos')) { if (f && f.size) { await c.put('./share-inbox/' + Date.now() + '-' + (n++), new Response(f, { headers: { 'content-type': f.type || 'image/jpeg' } })); } }
-      } catch (err) {}
-      return Response.redirect('./?shared=' + n, 303);
-    })());
+self.addEventListener('fetch',e=>{
+  const req=e.request;if(req.method!=='GET')return;
+  const u=new URL(req.url);
+  if(FONT.test(u.hostname)){
+    e.respondWith(caches.open('masarefy-fonts').then(c=>c.match(req).then(r=>r||fetch(req).then(res=>{c.put(req,res.clone());return res}))));
     return;
   }
-  if (r.method !== 'GET' || /(^|\.)google\.com$|googleusercontent\.com$/.test(u.hostname)) return; // المزامنة دايماً من النت
-  if (r.mode === 'navigate') {   // الصفحة نفسها: من النت الأول عشان التحديثات، ولو مفيش نت من الكاش
-    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); return res; })
-      .catch(() => caches.match('./index.html')));
-    return;
-  }
-  e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
-    if (res.ok || res.type === 'opaque') { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); }
-    return res;
-  })));
+  if(u.origin!==location.origin||u.searchParams.has('vcheck'))return;
+  e.respondWith(new Promise(resolve=>{
+    let done=false;const fin=r=>{if(!done&&r){done=true;resolve(r)}};
+    const fromCache=()=>caches.match(req).then(r=>r||caches.match('./index.html'));
+    const timer=setTimeout(()=>fromCache().then(fin),3000);
+    fetch(req,{cache:'no-cache'}).then(res=>{
+      if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(req,cp))}
+      clearTimeout(timer);fin(res);
+    }).catch(()=>{clearTimeout(timer);fromCache().then(r=>{fin(r||Response.error())})});
+  }));
 });
