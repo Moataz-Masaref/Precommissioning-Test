@@ -477,7 +477,7 @@ function renderMsg(rebuild){
     if(k==='coords'&&!EDITED.link){M.link=buildLink('',M.coords);const l=box.querySelector('.mf[data-k=link] input');if(l)l.value=M.link}
     mgSave();paintMsg()});
    w.append(sp,inp);
-   box.append(w)})}
+   box.append(w);if(k==='desc')box.append(dtplRow(inp))})}
  paintMsg()}
 function paintMsg(){
  document.querySelectorAll('#mfields .mf').forEach(w=>{const k=w.dataset.k;w.classList.toggle('edited',!!EDITED[k]);w.classList.toggle('auto',!EDITED[k]&&FROM_XL.includes(k)&&!!M[k])});
@@ -1396,6 +1396,78 @@ async function wkXlsx(){const rows=wkRows();if(!rows.length)return;progStart('ج
  catch(e){console.error(e);progEnd(false,'⚠ '+(e.message||e))}}
 $('wkPrev').onclick=()=>{WK.userSet=true;WK.start.setDate(WK.start.getDate()-7);wkRender()};$('wkNext').onclick=()=>{WK.userSet=true;WK.start.setDate(WK.start.getDate()+7);wkRender()};$('wkModal').addEventListener('click',e=>{if(e.target.id==='wkClose'||e.target.id==='wkModal')WK.userSet=false});
 
+/* ===================== قوالب وصف الفحص ===================== */
+var DTPL_K='secpc:desctpl',DTPL_DEF=['فحص محول وRMU وكابلات جهد متوسط','فحص محول وكابلات جهد متوسط','فحص RMU وكابلات جهد متوسط','فحص كابلات جهد متوسط','فحص محول','فحص لوحة توزيع جهد منخفض'];
+function dtplGet(){try{const a=JSON.parse(localStorage.getItem(DTPL_K)||'null');if(Array.isArray(a))return a}catch(e){}return DTPL_DEF.slice()}
+function dtplSet(a){try{localStorage.setItem(DTPL_K,JSON.stringify(a))}catch(e){}dtplPaintAll()}
+function dtplPaintAll(){document.querySelectorAll('.dtpl').forEach(d=>d._paint&&d._paint());const dl=$('dtplList');if(dl){dl.replaceChildren();dtplGet().forEach(t=>{const o=document.createElement('option');o.value=t;dl.append(o)})}}
+/* صف القوالب تحت خانة الوصف: دوسة تحط القالب، ✕ تمسحه، ⭐ تحفظ الوصف المكتوب كقالب */
+function dtplRow(inp){const d=document.createElement('div');d.className='dtpl';
+ const put=t=>{inp.value=t;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus()};
+ d._paint=()=>{d.replaceChildren();const L=dtplGet();
+  L.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='dt';b.title='حطّ الوصف ده';b.append(t);const x=document.createElement('i');x.textContent='✕';x.title='امسح القالب';
+   x.onclick=e=>{e.stopPropagation();const a=dtplGet();const j=a.indexOf(t);if(j<0)return;a.splice(j,1);dtplSet(a);toast('اتمسح القالب','ok',{label:'↶ تراجع',fn:()=>{const z=dtplGet();z.splice(Math.min(j,z.length),0,t);dtplSet(z)}})};
+   b.append(x);b.onclick=()=>put(t);d.append(b)});
+  const ad=document.createElement('button');ad.type='button';ad.className='dt add';ad.textContent='⭐ احفظ الوصف المكتوب كقالب';
+  ad.onclick=()=>{const v=String(inp.value||'').trim();if(!v){toast('اكتب الوصف الأول','bad');inp.focus();return}const a=dtplGet();if(a.includes(v)){toast('القالب ده موجود');return}a.unshift(v);dtplSet(a);toast('⭐ اتحفظ كقالب')};d.append(ad)};
+ d._paint();return d}
+(function(){const dl=document.createElement('datalist');dl.id='dtplList';document.body.append(dl);dtplPaintAll()})();
+
+/* ===================== كليشات لكذا مقايسة مرة واحدة ===================== */
+/* المصادر: شيت المقايسات المرفوع + سجل الأصول MV */
+function bcCands(){const out=[],seen=new Set();
+ if(dataRows&&dataRows.length){const c=cols();dataRows.forEach(r=>{const est=String(r[c.estimate]||'').trim();if(!est||seen.has(est))return;seen.add(est);
+  out.push({est,branch:String(r[c.branch]||'').trim(),station:String(r[c.station]||'').trim(),region:String(r[c.region]||'').trim(),consultant:cleanConsultant(r[c.consultant]||''),coords:String(r[c.coord]||'').trim(),link:buildLink(r[c.loc],r[c.coord]),notice:String(r[c.notice]||'').trim(),src:'الشيت'})})}
+ Object.values(LOG).forEach(l=>{const est=String(l.est||'').trim();if(!est||seen.has(est))return;seen.add(est);
+  out.push({est,branch:String(l.branch||'').trim(),station:String(l.station||'').trim(),region:String(l.region||'').trim(),consultant:cleanConsultant(l.consultant||''),coords:String(l.coords||'').trim(),link:'',notice:'',src:'السجل'})});
+ return out}
+function bcExisting(est){const k='clx|'+est,x=SVL[k]||(WK.remote||[]).find(y=>y.key===k);return x?clxParse(x):null}
+function bcNextWorkDay(){const d=new Date();d.setDate(d.getDate()+1);while(d.getDay()===5)d.setDate(d.getDate()+1);return ymd(d)}
+function bcOpen(){const old=$('bcModal');if(old)old.remove();
+ const m=document.createElement('div');m.className='svmodal';m.id='bcModal';
+ m.innerHTML='<div class="svbox bcbox"><div class="svhead"><h2>📝 كليشات لكذا مقايسة</h2><button class="ghost sm" type="button" data-x>✕</button></div>'
+  +'<p class="mnote">اختار المقايسات، وحدّد لكل واحدة اليوم والموعد والوصف، واحفظهم كلهم في جدول الأسبوع مرة واحدة. بعد كده افتح أي واحدة من الجدول وابعتها.</p>'
+  +'<div class="bcdef"><label>التاريخ<input type="date" data-d="date"></label><label>الموعد<input type="time" data-d="time"></label><label class="full">وصف الفحص<input type="text" data-d="desc" list="dtplList" placeholder="اختار قالب أو اكتب"></label><button type="button" class="ghost sm" data-apply>طبّق على الكل</button></div>'
+  +'<div class="bcsrch"><input type="search" placeholder="🔎 ابحث برقم المقايسة أو الكود الداخلي أو المحطة أو الحي" data-q><span class="mnote" data-n></span></div>'
+  +'<div class="bccand"></div><div class="bcsel"><h3></h3><div class="bclist"></div></div>'
+  +'<div class="bcfoot"><span class="mnote" data-st></span><div class="btns"><button type="button" class="ghost" data-x>إلغاء</button><button type="button" data-save>📅 احفظهم في جدول الأسبوع</button></div></div></div>';
+ document.body.append(m);
+ const Q=s=>m.querySelector(s),cands=bcCands(),SEL=new Map(),def={date:bcNextWorkDay(),time:'',desc:''};
+ Q('[data-d=date]').value=def.date;
+ const defDesc=Q('[data-d=desc]');Q('.bcdef').append(Object.assign(dtplRow(defDesc),{}));
+ ['date','time','desc'].forEach(k=>Q('[data-d='+k+']').addEventListener('input',e=>{def[k]=e.target.value}));
+ const close=()=>m.remove();m.querySelectorAll('[data-x]').forEach(b=>b.onclick=close);m.addEventListener('click',e=>{if(e.target===m)close()});
+ function rowEl(c){const r=document.createElement('div');r.className='bcrow';const v=SEL.get(c.est);
+  r.innerHTML='<div class="bcest"><b></b><small></small></div><label>التاريخ<input type="date" data-k="date"></label><label>الموعد<input type="time" data-k="time"></label><label class="bcdesc">وصف الفحص<input type="text" data-k="desc" list="dtplList"></label><button type="button" class="ghost sm" title="شيلها">✕</button>';
+  r.querySelector('b').textContent=c.est;r.querySelector('small').textContent=[c.branch,c.station&&'محطة '+c.station,c.region].filter(Boolean).join(' · ')+(v.had?' · ✎ ليها كليشة قبل كده':'');
+  ['date','time','desc'].forEach(k=>{const i=r.querySelector('[data-k='+k+']');i.value=v[k]||'';i.addEventListener('input',()=>{v[k]=i.value})});
+  r.querySelector('button').onclick=()=>{SEL.delete(c.est);paint()};return r}
+ function paintSel(){const L=Q('.bclist');L.replaceChildren();Q('.bcsel h3').textContent=SEL.size?'المقايسات المختارة ('+SEL.size+')':'';
+  if(!SEL.size){const e=document.createElement('div');e.className='bcempty';e.textContent='لسه مختارتش مقايسات — علّم عليها من القايمة اللي فوق.';L.append(e)}
+  SEL.forEach(v=>L.append(rowEl(v.c)));Q('[data-save]').disabled=!SEL.size;Q('[data-save]').textContent='📅 احفظهم في جدول الأسبوع'+(SEL.size?' ('+SEL.size+')':'')}
+ function paintCand(){const q=norm(Q('[data-q]').value||''),box=Q('.bccand');box.replaceChildren();
+  if(!cands.length){const e=document.createElement('div');e.className='bcempty';e.textContent='مفيش مقايسات — ارفع شيت المقايسات الأول من «نماذج ما قبل التشغيل».';box.append(e);Q('[data-n]').textContent='';return}
+  const f=cands.filter(c=>!q||norm([c.est,c.branch,c.station,c.region,c.consultant].join(' ')).includes(q));const show=f.slice(0,150);
+  show.forEach(c=>{const l=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=SEL.has(c.est);
+   const b=document.createElement('b');b.textContent=c.est;const sp=document.createElement('span');sp.textContent=[c.branch,c.station&&'محطة '+c.station,c.region,c.consultant].filter(Boolean).join(' · ');
+   const ex=bcExisting(c.est),em=document.createElement('em');em.textContent=ex&&ex.date?'📅 '+fmtDate(ex.date):c.src;
+   cb.onchange=()=>{if(cb.checked){const e=bcExisting(c.est);SEL.set(c.est,{c,had:!!e,date:def.date||(e&&e.date)||'',time:def.time||(e&&e.time)||'',desc:def.desc||(e&&e.desc)||''})}else SEL.delete(c.est);paintSel()};
+   l.append(cb,b,sp,em);box.append(l)});
+  Q('[data-n]').textContent=f.length>show.length?'ظاهر '+show.length+' من '+f.length+' — دقّق البحث':f.length+' مقايسة'}
+ function paint(){paintCand();paintSel()}
+ Q('[data-q]').addEventListener('input',paintCand);
+ Q('[data-apply]').onclick=()=>{if(!SEL.size){toast('اختار مقايسات الأول','bad');return}SEL.forEach(v=>{['date','time','desc'].forEach(k=>{if(def[k])v[k]=def[k]})});paintSel();toast('✔ اتطبّق على '+SEL.size+' مقايسة')};
+ Q('[data-save]').onclick=()=>{const g=mgLoad(),miss=[];let n=0;
+  SEL.forEach(v=>{const c=v.c,e=bcExisting(c.est)||{};if(!v.date)miss.push(c.est);
+   const d={est:c.est,branch:c.branch||e.branch||'',station:c.station||e.station||'',region:e.region||c.region||'',consultant:e.consultant||c.consultant||'',desc:String(v.desc||'').trim(),date:v.date||'',time:v.time||'',
+    coords:e.coords||c.coords||'',link:e.link||c.link||'',notice:e.notice||c.notice||'',phone:e.phone||g.phone||''};
+   if(!d.link&&d.coords)d.link=buildLink('',d.coords);
+   svPut({key:'clx|'+d.est,kind:'clx',est:d.est,branch:d.branch,station:d.station,label:JSON.stringify(d)},d);n++});
+  close();toast('📅 اتحفظت '+n+' كليشة في جدول الأسبوع'+(miss.length?' — '+miss.length+' من غير تاريخ':''));
+  const first=[...SEL.values()].map(v=>v.date).filter(Boolean).sort()[0];if(first){WK.userSet=true;WK.start=wkStartOf(new Date(first+'T00:00'))}
+  if($('wkModal').classList.contains('hidden'))wkOpen();else wkRender()};
+ paint();setTimeout(()=>Q('[data-q]').focus(),60)}
+['bcOpenMsg','bcOpenWk'].forEach(i=>{const b=$(i);if(b)b.onclick=bcOpen});
 /* فتح كليشة مقايسة من جدول الأسبوع */
 function clxOpen(d){let row=xlRow(d.est);
  if(!row){row={};const vals={estimate:d.est,branch:d.branch,station:d.station,region:d.region,consultant:d.consultant};   /* الملف مش مرفوع أو المقايسة مش فيه */

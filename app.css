@@ -874,6 +874,34 @@ html[data-theme=dark] .lgtbl tbody tr.sel td{background:#3d3516!important}
  html:not([data-split="0"]) body.splitopen .lgtbl-wrap{max-height:calc(100vh - 220px)}
 }
 @keyframes splitIn{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
+/* ===== قوالب وصف الفحص ===== */
+.dtpl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-4px}
+.dtpl .dt{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;min-height:0;box-shadow:none}
+.dtpl .dt:hover{border-color:var(--teal)}
+.dtpl .dt i{font-style:normal;color:var(--mut);font-size:11px;padding:0 2px;border-radius:50%}
+.dtpl .dt i:hover{color:#c0392b}
+.dtpl .dt.add{background:transparent;border-style:dashed;color:var(--teal)}
+.dtpl small{color:var(--mut);font-size:12px;width:100%}
+/* ===== كليشات لكذا مقايسة ===== */
+.bcbox{width:min(900px,100%)!important}
+.bcdef{display:grid;grid-template-columns:150px 120px 1fr auto;gap:8px;align-items:end;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.bcdef label,.bcrow label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.bcdef input,.bcrow input{width:100%;min-width:0}
+.bcsrch{display:flex;gap:8px;align-items:center;margin:8px 0}
+.bcsrch input{flex:1}
+.bccand{max-height:28vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.bccand label{display:flex;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+.bccand label:last-child{border-bottom:0}
+.bccand label:hover{background:var(--soft)}
+.bccand label b{min-width:92px}
+.bccand label span{color:var(--mut);flex:1;min-width:0}
+.bccand label em{font-style:normal;font-size:11px;color:var(--teal);white-space:nowrap}
+.bcsel h3{margin:14px 0 6px;font-size:14px}
+.bcrow{display:grid;grid-template-columns:minmax(110px,150px) 140px 110px 1fr auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px dashed var(--line)}
+.bcrow .bcest b{display:block;font-size:14px}.bcrow .bcest small{color:var(--mut);font-size:11.5px}
+.bcfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.bcempty{padding:14px;text-align:center;color:var(--mut);font-size:13px}
+@media(max-width:700px){.bcdef{grid-template-columns:1fr 1fr}.bcdef .full{grid-column:1/-1}.bcrow{grid-template-columns:1fr 1fr}.bcrow .bcest,.bcrow .bcdesc{grid-column:1/-1}.bcrow>button{justify-self:start}}
 /* ===== الثيمات الفخمة ===== */
 html[data-theme="royal"]{--navy:#0a1430;--navy2:#142a5c;--teal:#1d4f9e;--teal-d:#163f80;--bg:#f5f3ee;--line:#e6dfcd;--soft:#f8f5ec;--txt:#14213d;--acc:#c8a24a;--accd:#a8842e;--hdr1:#0a1430;--hdr2:#142a5c;--hdr3:#1f3d7e}
 html[data-theme="emerald"]{--navy:#06352a;--navy2:#0b4d3c;--teal:#0f7a5c;--teal-d:#0b6049;--bg:#f2f6f2;--line:#d6e3da;--soft:#eef5f0;--txt:#12302a;--acc:#c9a548;--accd:#a6862e;--hdr1:#04281f;--hdr2:#0b4d3c;--hdr3:#11674f}
