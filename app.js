@@ -1148,7 +1148,8 @@ let svKind='main',svRemote=null,svRemoteAt=0;
 function svApplyRemote(list){if(!Array.isArray(list))return;const l=list.filter(x=>!PEND_DEL.sv.has(x.key));svRemote=l;WK.remote=l;svRemoteAt=Date.now();
  lsSet('secpc:svcache',JSON.stringify({t:svRemoteAt,l:list}));
  const wm=$('wkModal');if(wm&&!wm.classList.contains('hidden')){if(!WK.userSet)WK.start=wkBest();wkRender();$('wkSt').textContent='✔ محدّث من كل الأجهزة · '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
- const sm=$('svModal');if(sm&&!sm.classList.contains('hidden')&&typeof svRender==='function')svRender()}
+ const sm=$('svModal');if(sm&&!sm.classList.contains('hidden')&&typeof svRender==='function')svRender();
+ try{dtplMigrate();dtplPaintAll()}catch(e){}}
 async function svListGet(){const j=await (await fetchT(svUrl('saved=list'))).json();if(!j.ok)throw Error(j.error==='unauthorized'?AUTH_MSG:(j.error||''));svApplyRemote(j.list||[])}
 function svOpen(kind){svKind=kind;$('svT').textContent=kind==='lv'?'نماذج LV المحفوظة':'نماذج ما قبل التشغيل المحفوظة';$('svQ').value='';$('svModal').classList.remove('hidden');svRender();svFetchList();setTimeout(()=>$('svQ').focus(),50)}
 async function svFetchList(){
@@ -1398,8 +1399,14 @@ $('wkPrev').onclick=()=>{WK.userSet=true;WK.start.setDate(WK.start.getDate()-7);
 
 /* ===================== قوالب وصف الفحص ===================== */
 var DTPL_K='secpc:desctpl',DTPL_DEF=['فحص محول وRMU وكابلات جهد متوسط','فحص محول وكابلات جهد متوسط','فحص RMU وكابلات جهد متوسط','فحص كابلات جهد متوسط','فحص محول','فحص لوحة توزيع جهد منخفض'];
-function dtplGet(){try{const a=JSON.parse(localStorage.getItem(DTPL_K)||'null');if(Array.isArray(a))return a}catch(e){}return DTPL_DEF.slice()}
-function dtplSet(a){try{localStorage.setItem(DTPL_K,JSON.stringify(a))}catch(e){}dtplPaintAll()}
+/* القوالب بتتحفظ في الشيت (cfg|desctpl) فتظهر على كل الأجهزة، ونسخة على الجهاز للشغل من غير نت */
+var DTPL_SV='cfg|desctpl';
+function dtplEntry(){let a=SVL[DTPL_SV],b=null;try{b=(svRemote||[]).find(x=>x.key===DTPL_SV)||null}catch(e){}if(a&&b)return (a.ts||0)>=(b.ts||0)?a:b;return a||b}
+function dtplLocal(){try{const a=JSON.parse(localStorage.getItem(DTPL_K)||'null');if(Array.isArray(a))return a}catch(e){}return null}
+function dtplGet(){const e=dtplEntry();if(e){try{const a=JSON.parse(e.label||'null');if(Array.isArray(a))return a}catch(x){}}return dtplLocal()||DTPL_DEF.slice()}
+function dtplSet(a){try{localStorage.setItem(DTPL_K,JSON.stringify(a))}catch(e){}svPut({key:DTPL_SV,kind:'cfg',est:'',branch:'',station:'',label:JSON.stringify(a)},a);dtplPaintAll()}
+/* أول مزامنة: لو فيه قوالب معمولة على الجهاز ده ومفيش في الشيت، ارفعها */
+function dtplMigrate(){if(dtplEntry())return;const l=dtplLocal();if(l)svPut({key:DTPL_SV,kind:'cfg',est:'',branch:'',station:'',label:JSON.stringify(l)},l)}
 function dtplPaintAll(){document.querySelectorAll('.dtpl').forEach(d=>d._paint&&d._paint());const dl=$('dtplList');if(dl){dl.replaceChildren();dtplGet().forEach(t=>{const o=document.createElement('option');o.value=t;dl.append(o)})}}
 /* صف القوالب تحت خانة الوصف: دوسة تحط القالب، ✕ تمسحه، ⭐ تحفظ الوصف المكتوب كقالب */
 function dtplRow(inp){const d=document.createElement('div');d.className='dtpl';
@@ -1578,7 +1585,7 @@ function gsRender(){const q=$('gsQ').value,box=$('gsRes');box.replaceChildren();
  const bd=(ok,t)=>{const s=document.createElement('span');s.className='bdg bl '+(ok?'ok':'bad');s.textContent=t;return s};
  grp('سجل الأصول MV',Object.values(LOG).filter(l=>matchVals([l.est,l.branch,l.station,l.region],q)),l=>{const st=recStatus(l);return row(l.est,l.branch,[l.station&&'محطة '+l.station,l.region,l.date].filter(Boolean).join(' · '),bd(st.complete,st.complete?'✔ تم الانتهاء':'⚠ ناقصة'),()=>{setTab('log');openEditor(l,'edit')})});
  grp('سجل LV',Object.values(LVREG).filter(r=>matchVals([r.est,r.branch,r.station],q)),r=>{const st=lvrStatus(r);return row(r.est,r.branch,[r.station&&'محطة '+r.station,r.region].filter(Boolean).join(' · '),bd(st.complete,st.complete?'✔ مكتمل':'⚠ ناقص'),()=>{setTab('lv');document.querySelector('[data-lvt=reg]').click();lvrOpen(r,'edit')})});
- grp('النماذج المحفوظة',Object.values(SVL).filter(x=>x.kind!=='clx'&&matchVals([x.est,x.branch,x.station],q)),x=>row(x.est,x.branch,(x.label||'')+' · '+(x.savedAt||''),null,()=>svOpenItem(x)));
+ grp('النماذج المحفوظة',Object.values(SVL).filter(x=>x.kind!=='clx'&&x.kind!=='cfg'&&matchVals([x.est,x.branch,x.station],q)),x=>row(x.est,x.branch,(x.label||'')+' · '+(x.savedAt||''),null,()=>svOpenItem(x)));
  if(!box.children.length){const d=document.createElement('div');d.className='res none';d.textContent='لا توجد نتائج';box.append(d)}
  gsAddBox(box,q)}
 /* لو المقايسة (أو الكود الداخلي) مش في السجل → زرار إضافة لـ MV أو LV */
