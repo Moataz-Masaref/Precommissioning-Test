@@ -896,6 +896,11 @@ html[data-theme=dark] .lgtbl tbody tr.sel td{background:#3d3516!important}
 .bccand label b{min-width:92px}
 .bccand label span{color:var(--mut);flex:1;min-width:0}
 .bccand label em{font-style:normal;font-size:11px;color:var(--teal);white-space:nowrap}
+.bcsrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}
+.bcsrc>span{font-size:12.5px;color:var(--mut)}
+.bcchips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;order:3}
+.bcsrc [data-upb]{margin-inline-start:auto}
+.bcchips button.on{background:var(--teal);border-color:var(--teal);color:#fff}
 .bcsel h3{margin:14px 0 6px;font-size:14px}
 .bcrow{display:grid;grid-template-columns:minmax(110px,150px) 140px 110px 1fr auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px dashed var(--line)}
 .bcrow .bcest b{display:block;font-size:14px}.bcrow .bcest small{color:var(--mut);font-size:11.5px}
