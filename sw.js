@@ -1,6 +1,6 @@
 // Service worker — يخلي الأداة تفتح من غير نت ويحدّثها لوحدها لما ترفع نسخة جديدة
-const CACHE = 'sec-pc-v60';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png', './templates/main.xlsx', './templates/lv.xlsx', './layouts.js'];
+const CACHE = 'sec-pc-v61';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png', './templates/main.xlsx', './templates/lv.xlsx', './layouts.js', './app.js', './app.css', './asas-logo.png', './sec-logo.png', './splash-text.png'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
@@ -8,7 +8,7 @@ const LIBS = [
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async c => {
-    await c.addAll(CORE);
+    await c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })));   // دايماً أحدث نسخة من السيرفر وقت التحديث
     await Promise.all(LIBS.map(u => c.add(u).catch(() => {})));
   }).then(() => self.skipWaiting()));
 });
@@ -30,9 +30,11 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (r.method !== 'GET' || /(^|\.)google\.com$|googleusercontent\.com$/.test(u.hostname)) return; // المزامنة دايماً من النت
-  if (r.mode === 'navigate') {   // الصفحة نفسها: من النت الأول عشان التحديثات، ولو مفيش نت من الكاش
-    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); return res; })
-      .catch(() => caches.match('./index.html')));
+  if (r.mode === 'navigate') {   // الصفحة نفسها: تفتح فوراً من الجهاز. التحديث بييجي مع sw.js الجديد وشريط «فيه نسخة جديدة»
+    e.respondWith(caches.match('./index.html').then(hit => hit || fetch(r).then(res => {
+      if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); }
+      return res;
+    })).catch(() => fetch(r)));
     return;
   }
   e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
