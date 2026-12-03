@@ -1328,7 +1328,7 @@ addEventListener('pagehide',()=>PEND_FN.forEach(f=>f()));document.addEventListen
 /* ================= جدول الأسبوع من الكليشات ================= */
 var WK_DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 var WK_COL=['FDE2E4','DCF2E3','E1ECFB','FFEFD2','ECE2F7','DDF3F5','F4F0D6'];
-function clxData(){const c=cols(),a=approved||{};return {est:String(M.reqNo||'').trim(),branch:String(a[c.branch]||'').trim(),station:String(a[c.station]||'').trim(),region:String(M.district||'').trim(),consultant:cleanConsultant(M.consultant||''),desc:String(M.desc||'').trim(),date:M.date||'',time:M.time||'',coords:String(M.coords||'').trim(),link:String(M.link||'').trim()}}
+function clxData(){const c=cols(),a=approved||{};return {est:String(M.reqNo||'').trim(),branch:String(a[c.branch]||'').trim(),station:String(a[c.station]||'').trim(),region:String(M.district||'').trim(),consultant:cleanConsultant(M.consultant||''),desc:String(M.desc||'').trim(),date:M.date||'',time:M.time||'',coords:String(M.coords||'').trim(),link:String(M.link||'').trim(),notice:String(M.notice||'').trim(),phone:String(M.phone||'').trim()}}
 function clxSave(silent){if(!approved)return;const d=clxData();if(!d.est)return;
  svPut({key:'clx|'+d.est,kind:'clx',est:d.est,branch:d.branch,station:d.station,label:JSON.stringify(d)},d);
  if(!silent)toast('📅 اتضافت لجدول الأسبوع'+(d.date?' — '+WK_DAYS[new Date(d.date+'T00:00').getDay()]+' '+fmtDate(d.date):' (من غير تاريخ)'))}
@@ -1401,7 +1401,7 @@ function clxOpen(d){let row=xlRow(d.est);
  if(!row){row={};const vals={estimate:d.est,branch:d.branch,station:d.station,region:d.region,consultant:d.consultant};   /* الملف مش مرفوع أو المقايسة مش فيه */
   MAN_F.forEach(([k,,canon])=>{if(vals[k]==null||vals[k]==='')return;let name=cols()[k];if(!name){name=canon;if(!headers.includes(name))headers.push(name)}row[name]=vals[k]});row.__manual=true}
  $('wkModal').classList.add('hidden');WK.userSet=false;chosen=row;$('approve').disabled=false;$('approve').click();
- ['date','time','desc','coords','link'].forEach(k=>{if(d[k]){M[k]=d[k];EDITED[k]=true}});if(d.consultant&&!M.consultant)M.consultant=d.consultant;if(d.region&&!M.district)M.district=d.region;
+ ['date','time','desc','coords','link','notice','phone','consultant'].forEach(k=>{if(d[k]){M[k]=d[k];EDITED[k]=true}});if(d.region){M.district=d.region;EDITED.district=true}if(d.coords&&!d.link&&!EDITED.link)M.link=buildLink('',d.coords);try{mgSave()}catch(e){}
  renderMsg(true);setTab('msg');setTimeout(()=>{const m=$('mfields');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})},150);toast('💬 اتفتحت كليشة المقايسة '+d.est)}
 /* جدول الأسبوع PDF (A4 بالعرض، نفس ترتيب وألوان الإكسيل) */
 async function wkPdf(){const rows=wkRows();if(!rows.length)return;const [a,b]=wkRange();progStart('جدول الأسبوع PDF');
@@ -1439,7 +1439,7 @@ $('clxAdd').onclick=()=>clxSave();
 ['mcopy','mwa'].forEach(i=>$(i).addEventListener('click',()=>clxSave()));
 setIc('#wkOpenMain','chart','جدول الأسبوع');
 
-var clxT=null;$('mfields').addEventListener('input',()=>{clearTimeout(clxT);clxT=setTimeout(()=>{if(approved&&SVL['clx|'+String(M.reqNo||'').trim()])clxSave(true)},800)});
+var clxT=null;$('mfields').addEventListener('input',()=>{clearTimeout(clxT);clxT=setTimeout(()=>{const k='clx|'+String(M.reqNo||'').trim();if(approved&&(SVL[k]||(WK.remote||[]).some(x=>x.key===k)))clxSave(true)},800)});
 
 /* ---------- صور جاية من «مشاركة» في الاستوديو ---------- */
 (async function(){const q=new URLSearchParams(location.search);if(!q.has('shared')||!('caches' in window))return;
