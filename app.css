@@ -874,6 +874,40 @@ html[data-theme=dark] .lgtbl tbody tr.sel td{background:#3d3516!important}
  html:not([data-split="0"]) body.splitopen .lgtbl-wrap{max-height:calc(100vh - 220px)}
 }
 @keyframes splitIn{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
+/* ===== الثيمات الفخمة ===== */
+html[data-theme="royal"]{--navy:#0a1430;--navy2:#142a5c;--teal:#1d4f9e;--teal-d:#163f80;--bg:#f5f3ee;--line:#e6dfcd;--soft:#f8f5ec;--txt:#14213d;--acc:#c8a24a;--accd:#a8842e;--hdr1:#0a1430;--hdr2:#142a5c;--hdr3:#1f3d7e}
+html[data-theme="emerald"]{--navy:#06352a;--navy2:#0b4d3c;--teal:#0f7a5c;--teal-d:#0b6049;--bg:#f2f6f2;--line:#d6e3da;--soft:#eef5f0;--txt:#12302a;--acc:#c9a548;--accd:#a6862e;--hdr1:#04281f;--hdr2:#0b4d3c;--hdr3:#11674f}
+html[data-theme="pearl"]{--navy:#2f3542;--navy2:#4b5468;--teal:#5b6b8c;--teal-d:#4a5875;--bg:#f6f6f9;--card:#fff;--line:#e4e5ec;--soft:#f2f2f7;--txt:#262b36;--acc:#9aa6bf;--accd:#7c88a3;--hdr1:#3a4152;--hdr2:#5a6479;--hdr3:#7d879c}
+html[data-theme="sand"]{--navy:#3d2c1a;--navy2:#6b4c2a;--teal:#a0672c;--teal-d:#855423;--bg:#f7f1e6;--card:#fffdf8;--line:#e8dcc6;--soft:#f4ecdd;--txt:#3a2a18;--acc:#c08a4a;--accd:#9c6c33;--hdr1:#3d2c1a;--hdr2:#6b4c2a;--hdr3:#8a6236}
+html[data-tone="onyx"]{--navy:#0b0b0d;--navy2:#26231e;--teal:#9a7646;--teal-d:#82633a;--bg:#0e0e10;--card:#17171b;--line:#2c2a2e;--txt:#ece7df;--mut:#a39d93;--soft:#211f22;--acc:#c8a97e;--accd:#a88b62;--hdr1:#0b0b0d;--hdr2:#1f1d1a;--hdr3:#2e2a22}
+html[data-tone="graphite"]{--navy:#15191e;--navy2:#26303b;--teal:#0f8a7c;--teal-d:#0c7367;--bg:#12161b;--card:#1b2027;--line:#2c343f;--txt:#e6edf3;--mut:#9aa7b4;--soft:#232a33;--acc:#14b8a6;--accd:#0f9384;--hdr1:#101418;--hdr2:#1c232b;--hdr3:#24303a}
+html[data-tone="onyx"] .tabs button.on,html[data-tone="onyx"] .toptabs button.on{background:#2e2a22;color:var(--acc)}
+html[data-tone="graphite"] .tabs button.on,html[data-tone="graphite"] .toptabs button.on{background:#26303b;color:var(--acc)}
+/* لمسات الفخامة المشتركة */
+html[data-lux] body{background:radial-gradient(1100px 500px at 100% -10%,color-mix(in srgb,var(--acc) 10%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+html[data-lux] .top{background:linear-gradient(120deg,var(--hdr1),var(--hdr2) 45%,var(--hdr3) 70%,var(--hdr2));background-size:300% 300%;animation:luxShift 22s ease-in-out infinite;border-bottom:3px solid var(--acc);box-shadow:0 8px 28px color-mix(in srgb,var(--hdr1) 35%,transparent)}
+@keyframes luxShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+html[data-lux] .card{border-color:color-mix(in srgb,var(--acc) 22%,var(--line));box-shadow:inset 0 2px 0 color-mix(in srgb,var(--acc) 70%,transparent),0 12px 32px rgba(10,20,48,.08)}
+html[data-lux] .card h2{letter-spacing:.2px}
+html[data-lux] .toptabs button.on,html[data-lux] .tabs button.on{box-shadow:inset 0 -3px 0 var(--acc),0 6px 16px rgba(0,0,0,.14)}
+html[data-lux] .filt button.on,html[data-lux] .lvsubtabs button.on{background:var(--acc);border-color:var(--acc);color:#1b1608}
+html[data-lux] .rcard{border-color:color-mix(in srgb,var(--acc) 25%,var(--line))}
+html[data-lux] .rcard:hover{border-color:var(--acc);transform:translateY(-1px)}
+html[data-lux] :where(input,select,textarea):not(.paper *,.sheet *):focus{outline:2px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:1px}
+html[data-lux] .botnav button.on{box-shadow:inset 0 3px 0 var(--acc)}
+html[data-lux] .vbadge{background:var(--acc);color:#1b1608}
+html[data-lux] .curbar{border-bottom-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+html[data-lux] ::-webkit-scrollbar{width:10px;height:10px}html[data-lux] ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:99px;border:2px solid var(--bg)}
+html[data-lux] .svbox,html[data-lux] .edmodal>.card{border-top:3px solid var(--acc)}
+html[data-theme="pearl"] .card{background:linear-gradient(180deg,#fff,#fbfbfd)}
+html[data-theme="sand"] .lgtbl th,html[data-theme="royal"] .lgtbl th,html[data-theme="emerald"] .lgtbl th{background:var(--navy2);color:#fff}
+/* ===== موقع المحطة ===== */
+.locbtn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;font-size:13.5px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--navy2);margin:0 0 10px}
+.locbtn:hover{border-color:var(--teal)}
+html[data-theme=dark] .locbtn{color:var(--txt)}
+.mbtns .locbtn{margin:0}
+.tdrow .pin,.wk-row .pin{flex:none;text-decoration:none;font-size:16px;padding:2px 6px;border-radius:8px}
+.tdrow .pin:hover,.wk-row .pin:hover{background:var(--soft)}
 /* ===== شريط المقايسة + أزرار الحفظ الثابتة + تنبيه الخانات ===== */
 .curbar{position:sticky;top:var(--hdrH,0px);z-index:55;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 4px 14px rgba(13,43,78,.06);padding:8px 5%;font-size:14px}
 .curbar.hidden{display:none}
