@@ -907,6 +907,72 @@ html[data-theme=dark] .lgtbl tbody tr.sel td{background:#3d3516!important}
 .bcfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
 .bcempty{padding:14px;text-align:center;color:var(--mut);font-size:13px}
 @media(max-width:700px){.bcdef{grid-template-columns:1fr 1fr}.bcdef .full{grid-column:1/-1}.bcrow{grid-template-columns:1fr 1fr}.bcrow .bcest,.bcrow .bcdesc{grid-column:1/-1}.bcrow>button{justify-self:start}}
+/* ===== رأس المقايسة الكبير (ثابت فوق مع السكرول) ===== */
+.esthero{display:flex;flex-direction:column;gap:2px;min-width:0}
+.esthero .eh-l1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.esthero .eh-est{font-size:24px;font-weight:800;letter-spacing:.3px;line-height:1.15;color:var(--navy2);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.esthero .eh-est.none{font-size:18px;font-weight:700;color:var(--mut);direction:rtl}
+.esthero .eh-tag{font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--soft);color:var(--mut);border:1px solid var(--line);white-space:nowrap}
+.esthero .eh-tag.lv{color:#0e7a6d;border-color:rgba(14,122,109,.3);background:rgba(14,122,109,.08)}
+.esthero .eh-sub{font-size:13px;font-weight:400;color:var(--mut);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.esthero .eh-sub i{font-style:normal;opacity:.45;padding:0 5px}
+html[data-theme=dark] .esthero .eh-est{color:#fff}
+.mpipe{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:inherit;min-height:0;box-shadow:none;color:var(--mut)}
+.mpipe:hover{border-color:var(--teal)}
+.mpipe s{display:block;width:8px;height:8px;border-radius:50%;background:var(--line);text-decoration:none}
+.mpipe s.d{background:#1f8a5b}.mpipe s.c{background:#d08a00;box-shadow:0 0 0 2px rgba(208,138,0,.25)}
+.mpipe span{font-size:11.5px;font-weight:700;margin-inline-start:4px;white-space:nowrap}
+.mpipe.fin span{color:#1f8a5b}
+.curbar{padding:8px 5%;align-items:center}
+.curbar .cb-t{flex:1;min-width:0}
+.curbar.pin{position:fixed;top:0;left:0;right:0;animation:pinIn .18s ease-out}
+@keyframes pinIn{from{transform:translateY(-100%)}to{transform:none}}
+.edhero{position:sticky;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line);margin:-4px 0 12px;padding:8px 2px 10px 54px;box-shadow:0 8px 14px -12px rgba(13,43,78,.35)}
+.edhero+h2{display:none}
+.edhero .edclose{top:6px!important;left:2px!important;z-index:2}
+@media (max-width:700px){
+ .curbar{padding:6px 12px}
+ .esthero .eh-est{font-size:20px}
+ .esthero .eh-sub{font-size:12px}
+ .esthero .eh-tag{display:none}
+ .mpipe span{display:none}
+ .edhero{padding-left:50px}
+}
+/* ===== مسار المقايسات ===== */
+.ppbox{width:min(980px,100%)!important}
+.ppfilt{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.ppfilt button.on{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.ppq{width:100%;margin:0 0 8px}
+.pplist{display:flex;flex-direction:column;gap:8px}
+.pprow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);display:grid;grid-template-columns:minmax(170px,1.1fr) 2fr;gap:6px 14px;align-items:center}
+.pprow.hl{border-color:var(--teal);box-shadow:0 0 0 2px color-mix(in srgb,var(--teal) 25%,transparent)}
+.pp-h{min-width:0}
+.pp-h b{font-size:17px;font-weight:800;direction:ltr;unicode-bidi:isolate;color:var(--navy2)}
+html[data-theme=dark] .pp-h b{color:#fff}
+.pp-h .eh-tag{margin-inline-start:6px;font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 7px;background:rgba(14,122,109,.08);color:#0e7a6d}
+.pp-h small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppsteps{display:flex;align-items:flex-start;gap:0}
+.ppst{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;font:inherit;background:none;border:0;padding:0;min-height:0;box-shadow:none;color:var(--mut);cursor:default}
+.ppst.tg{cursor:pointer}
+.ppst::before{content:"";position:absolute;top:13px;left:50%;width:100%;height:2px;background:var(--line);z-index:0}
+.ppst:first-child::before{display:none}
+.ppst i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--soft);border:2px solid var(--line);position:relative;z-index:1;filter:grayscale(1);opacity:.6}
+.ppst em{font-style:normal;font-size:10.5px;font-weight:600;white-space:nowrap}
+.ppst.d i{background:rgba(31,138,91,.12);border-color:#1f8a5b;filter:none;opacity:1}
+.ppst.d::before{background:#1f8a5b}
+.ppst.d em{color:#1f8a5b}
+.ppst.c i{background:rgba(208,138,0,.14);border-color:#d08a00;filter:none;opacity:1;box-shadow:0 0 0 3px rgba(208,138,0,.18)}
+.ppst.c em{color:#9a6400;font-weight:800}
+.ppst.m i::after{content:"✋";position:absolute;bottom:-5px;left:-6px;font-size:10px}
+.pp-f{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:7px}
+.ppwait{font-size:12.5px;font-weight:700;color:#9a6400}
+.ppwait.r{color:#c0392b}.ppwait.ok{color:#1f8a5b}
+.ppwait small{font-weight:500;color:var(--mut);margin-inline-start:6px}
+.ppacts{display:flex;gap:6px;flex-wrap:wrap}
+.ppsum{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.ppsum button{font-size:12.5px}
+.ppmore{text-align:center;color:var(--mut);font-size:12.5px;padding:8px}
+@media (max-width:700px){.pprow{grid-template-columns:1fr}.ppst em{font-size:9.5px}.ppst i{width:24px;height:24px;font-size:11px}.ppst::before{top:11px}}
 /* ===== الثيمات الفخمة ===== */
 html[data-theme="royal"]{--navy:#0a1430;--navy2:#142a5c;--teal:#1d4f9e;--teal-d:#163f80;--bg:#f5f3ee;--line:#e6dfcd;--soft:#f8f5ec;--txt:#14213d;--acc:#c8a24a;--accd:#a8842e;--hdr1:#0a1430;--hdr2:#142a5c;--hdr3:#1f3d7e}
 html[data-theme="emerald"]{--navy:#06352a;--navy2:#0b4d3c;--teal:#0f7a5c;--teal-d:#0b6049;--bg:#f2f6f2;--line:#d6e3da;--soft:#eef5f0;--txt:#12302a;--acc:#c9a548;--accd:#a6862e;--hdr1:#04281f;--hdr2:#0b4d3c;--hdr3:#11674f}
