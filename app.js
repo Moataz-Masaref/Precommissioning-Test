@@ -479,7 +479,7 @@ function renderMsg(rebuild){
    w.append(sp,inp);
    box.append(w);if(k==='desc')box.append(dtplRow(inp))})}
  paintMsg()}
-function paintMsg(){
+function paintMsg(){try{clxStrip()}catch(e){}
  document.querySelectorAll('#mfields .mf').forEach(w=>{const k=w.dataset.k;w.classList.toggle('edited',!!EDITED[k]);w.classList.toggle('auto',!EDITED[k]&&FROM_XL.includes(k)&&!!M[k])});
  if(!String(M.link||'').trim()&&String(M.coords||'').trim())M.link=buildLink('',M.coords);
  $('mpreview').textContent=msgText();
@@ -1260,7 +1260,7 @@ function lvCards(rows,total){const box=$('lvrcards');if(!box)return;box.replaceC
 function skel(box,n){if(!box)return;box.replaceChildren();for(let i=0;i<n;i++){const d=document.createElement('div');d.className='rcard skel';d.innerHTML='<i></i><i></i><i></i>';box.append(d)}}
 /* ---- الشريط السفلي ---- */
 function bnPaint(){document.querySelectorAll('#botnav button').forEach(b=>b.classList.toggle('on',(b.dataset.bn==='lv'&&tab==='lv')||(b.dataset.bn==='mv'&&tab!=='lv')))}
-document.querySelectorAll('#botnav button').forEach(b=>b.onclick=()=>{const k=b.dataset.bn;if(k==='mv')setTab(lastMv);else if(k==='lv')setTab('lv');else if(k==='search')$('gsBtn').click();else if(k==='today'){tdOpen();return}else if(k==='set')$('setBtn').click();bnPaint();scrollTo({top:0,behavior:'smooth'})});
+document.querySelectorAll('#botnav button').forEach(b=>b.onclick=()=>{const k=b.dataset.bn;if(k==='mv')setTab(lastMv);else if(k==='lv')setTab('lv');else if(k==='search')$('gsBtn').click();else if(k==='today'){tdOpen();return}else if(k==='week'){wkOpen();return}else if(k==='set')$('setBtn').click();bnPaint();scrollTo({top:0,behavior:'smooth'})});
 /* ---- الهيدر بيصغر مع النزول (موبايل) ---- */
 addEventListener('scroll',()=>{const y=scrollY,b=document.body;if(y>90&&!b.classList.contains('scrolled'))b.classList.add('scrolled');else if(y<20&&b.classList.contains('scrolled'))b.classList.remove('scrolled')},{passive:true});
 /* ---- زرار التصدير المجمّع (موبايل) ---- */
@@ -1275,7 +1275,7 @@ setIc('#toptabs [data-top=mv]','mv','الأصول MV');setIc('#toptabs [data-top
 setIc('#tabs [data-tab=msg]','msg','كليشة الأصول');setIc('#tabs [data-tab=forms]','forms','نماذج ما قبل التشغيل');setIc('#tabs [data-tab=log]','book','سجل الاختبارات');
 setIc('.lvsubtabs [data-lvt=form]','forms','نموذج LV Check List');setIc('.lvsubtabs [data-lvt=reg]','book','سجل اختبارات LV');
 $('gsBtn').innerHTML=ic('search',21);$('setBtn').innerHTML=ic('gear',21);
-setIc('#botnav [data-bn=today]','cal','النهارده');setIc('#botnav [data-bn=mv]','mv','MV');setIc('#botnav [data-bn=lv]','lv','LV');setIc('#botnav [data-bn=search]','search','بحث');setIc('#botnav [data-bn=set]','gear','الإعدادات');
+setIc('#botnav [data-bn=today]','cal','النهارده');setIc('#botnav [data-bn=week]','chart','الأسبوع');setIc('#botnav [data-bn=mv]','mv','MV');setIc('#botnav [data-bn=lv]','lv','LV');setIc('#botnav [data-bn=search]','search','بحث');setIc('#botnav [data-bn=set]','gear','الإعدادات');
 setIc('#svSaveMain','save','حفظ النماذج');setIc('#exportXlsx','xls','Excel فقط');setIc('#exportPdf','pdf','PDF فقط (قابل للتعديل)');setIc('#exportBoth','dl','تصدير Excel + PDF');setIc('#expToggle','dl','تصدير');
 setIc('#lvXlsx','xls','Excel');setIc('#lvPrint','print','طباعة');setIc('#lvPdf','dl','تحميل PDF');setIc('#svSaveLv','save','حفظ النموذج');
 setIc('label[for=lvCam]','cam','كاميرا');setIc('label[for=lvPhIn]','img','من الاستوديو');
@@ -1330,9 +1330,25 @@ addEventListener('pagehide',()=>PEND_FN.forEach(f=>f()));document.addEventListen
 var WK_DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 var WK_COL=['FDE2E4','DCF2E3','E1ECFB','FFEFD2','ECE2F7','DDF3F5','F4F0D6'];
 function clxData(){const c=cols(),a=approved||{};return {est:String(M.reqNo||'').trim(),branch:String(a[c.branch]||'').trim(),station:String(a[c.station]||'').trim(),region:String(M.district||'').trim(),consultant:cleanConsultant(M.consultant||''),desc:String(M.desc||'').trim(),date:M.date||'',time:M.time||'',coords:String(M.coords||'').trim(),link:String(M.link||'').trim(),notice:String(M.notice||'').trim(),phone:String(M.phone||'').trim()}}
-function clxSave(silent){if(!approved)return;const d=clxData();if(!d.est)return;
- svPut({key:'clx|'+d.est,kind:'clx',est:d.est,branch:d.branch,station:d.station,label:JSON.stringify(d)},d);
- if(!silent)toast('📅 اتضافت لجدول الأسبوع'+(d.date?' — '+WK_DAYS[new Date(d.date+'T00:00').getDay()]+' '+fmtDate(d.date):' (من غير تاريخ)'))}
+/* المقايسة ممكن تتفحص على كذا يوم: كل يوم ليه سطر في الجدول (مفتاح لوحده)، والكليشة المفتوحة مربوطة بيوم واحد منهم */
+var CLX={key:null};
+function clxEntries(est){const k=eqKey(est);if(!k)return [];return wkItems().filter(d=>eqKey(d.est)===k).sort((a,b)=>((a.date||'9')+(a.time||'99')).localeCompare((b.date||'9')+(b.time||'99')))}
+function clxCurKey(){const est=String(M.reqNo||'').trim();if(!est)return null;const E=clxEntries(est);if(CLX.key&&E.some(x=>x.key===CLX.key))return CLX.key;return E.length===1?E[0].key:null}
+function clxNewKey(est){return 'clx|'+est+'|'+Date.now().toString(36)}
+function clxSave(silent,mode){if(!approved)return;const d=clxData();if(!d.est)return;const E=clxEntries(d.est);
+ let key=mode==='new'?null:clxCurKey();
+ if(!key&&mode!=='new'){const same=E.find(x=>x.date&&x.date===d.date);if(same)key=same.key;else if(!E.length)key='clx|'+d.est}
+ const isNew=!key;if(isNew)key=clxNewKey(d.est);
+ svPut({key,kind:'clx',est:d.est,branch:d.branch,station:d.station,label:JSON.stringify(d)},d);CLX.key=key;try{clxStrip()}catch(e){}
+ if(!silent)toast('📅 '+(isNew&&E.length?'اتضاف يوم فحص تاني للمقايسة':'اتضافت لجدول الأسبوع')+(d.date?' — '+WK_DAYS[new Date(d.date+'T00:00').getDay()]+' '+fmtDate(d.date):' (من غير تاريخ)'))}
+function clxNextDay(base){const d=base?new Date(base+'T00:00'):new Date();d.setDate(d.getDate()+1);while(d.getDay()===5)d.setDate(d.getDate()+1);return ymd(d)}
+/* أيام المقايسة في الجدول (تحت أزرار الكليشة) */
+function clxStrip(){const box=$('clxDays'),add=$('clxAddDay');if(!box)return;const est=approved?String(M.reqNo||'').trim():'';const E=est?clxEntries(est):[];
+ box.replaceChildren();box.classList.toggle('hidden',!E.length);if(add)add.classList.toggle('hidden',!E.length);
+ if(!E.length)return;const cur=clxCurKey();const t=document.createElement('span');t.textContent=E.length>1?'📅 المقايسة دي في الجدول '+E.length+' أيام — اختار اليوم اللي بتعدّل كليشته:':'📅 المقايسة دي في الجدول:';box.append(t);
+ E.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='ghost sm'+(x.key===cur?' on':'');
+  b.textContent=x.date?WK_DAYS[new Date(x.date+'T00:00').getDay()]+' '+fmtDate(x.date)+(x.time?' · '+fmtTime(x.time):''):'من غير تاريخ';
+  b.onclick=()=>{CLX.key=x.key;['date','time','desc'].forEach(k=>{M[k]=x[k]||'';EDITED[k]=!!x[k];const i=document.querySelector('#mfields .mf[data-k='+k+'] input');if(i)i.value=M[k]});paintMsg();toast('✎ بتعدّل كليشة يوم '+(x.date?fmtDate(x.date):'من غير تاريخ'))};box.append(b)})}
 function clxParse(x){try{const d=JSON.parse(x.label||'{}');d.key=x.key;d.ts=x.ts||0;return d.est?d:null}catch(e){return null}}
 var WK={start:null,remote:null};
 try{const c=JSON.parse(localStorage.getItem('secpc:svcache')||'null');if(c&&Array.isArray(c.l)){WK.remote=c.l;svRemote=c.l;svRemoteAt=c.t||0}}catch(e){}
@@ -1346,9 +1362,12 @@ function wkRows(){const [a]=wkRange(),b=wkEndAll();return wkItems().filter(d=>d.
 function wkRender(){const [a,b]=wkRange();$('wkTitle').textContent='من السبت '+fmtDate(a)+' إلى الخميس '+fmtDate(b);
  const box=$('wkList');box.replaceChildren();const rows=wkRows();let last='';
  rows.forEach(d=>{if(d.date!==last){last=d.date;const h=document.createElement('div');h.className='wk-day';const di=new Date(d.date+'T00:00').getDay();h.style.background='#'+WK_COL[di];h.textContent=WK_DAYS[di]+' — '+fmtDate(d.date);box.append(h)}
-  const r=document.createElement('div');r.className='wk-row';r.title='افتح الكليشة';r.innerHTML='<b></b><span></span><span class="go">فتح الكليشة ‹</span><button type="button" class="ghost sm" title="شيلها من الجدول">✕</button>';r.onclick=()=>clxOpen(d);{const pn=pinEl(d.est);if(pn)r.querySelector('.go').before(pn)}
-  r.children[0].textContent=(fmtTime(d.time)||'—')+' · '+d.est;r.children[1].textContent=[d.branch,d.station&&'محطة '+d.station,d.region,d.consultant].filter(Boolean).join(' · ')+(d.desc?' — '+d.desc:'');
-  r.querySelector('button').onclick=ev=>{ev.stopPropagation();const loc=SVL[d.key];delete SVL[d.key];svStore();if(WK.remote)WK.remote=WK.remote.filter(z=>z.key!==d.key);wkRender();undoable('اتشالت '+d.est+' من الجدول',()=>{if(loc){SVL[d.key]=loc;svStore()}wkRender()},()=>qOp({type:'delform',key:d.key}),'sv',d.key)};box.append(r)});
+  const r=document.createElement('div');r.className='wk-row';r.title='افتح الكليشة';r.innerHTML='<b></b><span></span><span class="go">فتح الكليشة ‹</span><button type="button" class="ghost sm wk-dup" title="كرّرها ليوم فحص تاني">⧉ يوم تاني</button><button type="button" class="ghost sm wk-del" title="شيلها من الجدول">✕</button>';r.onclick=()=>clxOpen(d);{const pn=pinEl(d.est);if(pn)r.querySelector('.go').before(pn)}
+  {const E=clxEntries(d.est);r.children[0].textContent=(fmtTime(d.time)||'—')+' · '+d.est+(E.length>1?' · يوم '+(E.findIndex(x=>x.key===d.key)+1)+' من '+E.length:'')}
+  r.querySelector('.wk-dup').onclick=ev=>{ev.stopPropagation();const E=clxEntries(d.est);let nd=clxNextDay(d.date||ymd(new Date()));while(E.some(x=>x.date===nd))nd=clxNextDay(nd);
+   const n=Object.assign({},d,{date:nd});delete n.key;delete n.ts;const key=clxNewKey(d.est);svPut({key,kind:'clx',est:n.est,branch:n.branch||'',station:n.station||'',label:JSON.stringify(n)},n);wkRender();
+   toast('⧉ اتكررت '+d.est+' ليوم '+WK_DAYS[new Date(nd+'T00:00').getDay()]+' '+fmtDate(nd)+' — افتحها وغيّر اليوم أو الموعد لو عايز')};r.children[1].textContent=[d.branch,d.station&&'محطة '+d.station,d.region,d.consultant].filter(Boolean).join(' · ')+(d.desc?' — '+d.desc:'');
+  r.querySelector('.wk-del').onclick=ev=>{ev.stopPropagation();const loc=SVL[d.key];delete SVL[d.key];svStore();if(WK.remote)WK.remote=WK.remote.filter(z=>z.key!==d.key);wkRender();undoable('اتشالت '+d.est+' من الجدول',()=>{if(loc){SVL[d.key]=loc;svStore()}wkRender()},()=>qOp({type:'delform',key:d.key}),'sv',d.key)};box.append(r)});
  if(!rows.length){const other={};wkItems().filter(d=>d.date).forEach(d=>{const w=ymd(wkStartOf(new Date(d.date+'T00:00')));other[w]=(other[w]||0)+1});Object.keys(other).sort().forEach(w=>{const b=document.createElement('button');b.type='button';b.className='ghost sm';b.style.margin='4px';b.textContent='فيه '+other[w]+' كليشة في أسبوع '+fmtDate(w)+' ← اعرضه';b.onclick=()=>{WK.userSet=true;WK.start=new Date(w+'T00:00');wkRender()};box.append(b)})}
  if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent='مفيش كليشات في الأسبوع ده. الكليشة بتتضاف لوحدها لما تدوس «نسخ للواتساب» أو «فتح واتساب»، أو «＋ أضفها للجدول».';box.append(e)}
  const nodate=wkItems().filter(d=>!d.date);$('wkWarn').textContent=nodate.length?'⚠ فيه '+nodate.length+' كليشة من غير تاريخ فحص ('+nodate.map(d=>d.est).slice(0,5).join('، ')+') — مش ظاهرين في أي أسبوع.':'';
@@ -1429,7 +1448,7 @@ function bcCands(){const out=[],seen=new Set(),add=(o)=>{if(!o.est||seen.has(o.e
  Object.values(LVREG).forEach(l=>add({est:String(l.est||'').trim(),branch:String(l.branch||'').trim(),station:String(l.station||'').trim(),region:String(l.region||'').trim(),consultant:cleanConsultant(l.consultant||''),coords:String(l.coords||'').trim(),link:'',notice:'',src:'rlv'}));
  return out}
 var BC_SRC={xmv:'إكسيل MV',xlv:'إكسيل LV',rmv:'سجل MV',rlv:'سجل LV'};
-function bcExisting(est){const k='clx|'+est,x=SVL[k]||(WK.remote||[]).find(y=>y.key===k);return x?clxParse(x):null}
+function bcExisting(est){const E=clxEntries(est);return E.length?E[E.length-1]:null}
 function bcNextWorkDay(){const d=new Date();d.setDate(d.getDate()+1);while(d.getDay()===5)d.setDate(d.getDate()+1);return ymd(d)}
 function bcOpen(){const old=$('bcModal');if(old)old.remove();
  const m=document.createElement('div');m.className='svmodal';m.id='bcModal';
@@ -1478,7 +1497,8 @@ function bcOpen(){const old=$('bcModal');if(old)old.remove();
    const d={est:c.est,branch:c.branch||e.branch||'',station:c.station||e.station||'',region:e.region||c.region||'',consultant:e.consultant||c.consultant||'',desc:String(v.desc||'').trim(),date:v.date||'',time:v.time||'',
     coords:e.coords||c.coords||'',link:e.link||c.link||'',notice:e.notice||c.notice||'',phone:e.phone||g.phone||''};
    if(!d.link&&d.coords)d.link=buildLink('',d.coords);
-   svPut({key:'clx|'+d.est,kind:'clx',est:d.est,branch:d.branch,station:d.station,label:JSON.stringify(d)},d);n++});
+   const E=clxEntries(d.est),same=E.find(x=>x.date&&x.date===d.date),key=same?same.key:E.length?clxNewKey(d.est)+n:'clx|'+d.est;
+   svPut({key,kind:'clx',est:d.est,branch:d.branch,station:d.station,label:JSON.stringify(d)},d);n++});
   close();window.bcRefresh=null;toast('📅 اتحفظت '+n+' كليشة في جدول الأسبوع'+(miss.length?' — '+miss.length+' من غير تاريخ':''));
   const first=[...SEL.values()].map(v=>v.date).filter(Boolean).sort()[0];if(first){WK.userSet=true;WK.start=wkStartOf(new Date(first+'T00:00'))}
   if($('wkModal').classList.contains('hidden'))wkOpen();else wkRender()};
@@ -1583,12 +1603,12 @@ function ppRow(o){const r=document.createElement('div');r.className='pprow'+(PP.
  if(o.cur==='clx')btn('✔ اتبعتت',()=>{pipeMark(o.est,'clx',true);ppRender()});
  if(o.cur==='test')btn('✔ اتعمل الفحص',()=>{pipeMark(o.est,'test',true);ppRender();toast('✔ الفحص اتعمل — '+o.est,'ok',{label:'↶ تراجع',fn:()=>{pipeMark(o.est,'test',false);ppRender()}})},'');
  if(o.cur==='forms')btn('✔ النماذج خلصت',()=>{pipeMark(o.est,'forms',true);ppRender();toast('✔ النماذج خلصت — '+o.est,'ok',{label:'↶ تراجع',fn:()=>{pipeMark(o.est,'forms',false);ppRender()}})},'');
- if(o.clx)btn('💬 الكليشة',()=>{ppClose();clxOpen(o.clx)});
+ if(o.clx)btn('💬 الكليشة',()=>{ppClose();edModal('edcard',false);edModal('lvrEd',false);clxOpen(o.clx)});
  if(o.reg)btn('📒 السجل',()=>{ppClose();if(o.regLv){setTab('lv');const t=document.querySelector('[data-lvt=reg]');if(t)t.click();lvrOpen(o.reg,'edit')}else{setTab('log');openEditor(o.reg,'edit')}});
  else btn('＋ للسجل',()=>{ppClose();const x={est:o.est,branch:o.branch,station:o.station,region:o.region,consultant:o.consultant};
   if(o.lv){setTab('lv');const t=document.querySelector('[data-lvt=reg]');if(t)t.click();lvrNew(x);edModal('lvrEd',true)}else{setTab('log');ED={mode:'add',rec:Object.assign(blankRec(),x),orig:null};renderEditor();edModal('edcard',true)}},o.cur==='reg'?'':'ghost');
  f.append(w,a);r.append(h,st,f);return r}
-$('ppBtn').onclick=()=>ppOpen();
+$('ppBtn').onclick=()=>ppOpen();$('wkBtn').onclick=()=>wkOpen();
 /* الشريط بتاع المقايسة يفضل ظاهر فوق وانت بتنزل (من غير ما نغيّر سلوك باقي الصفحة) */
 (function(){const bar=$('curBar');if(!bar)return;const ph=document.createElement('div');ph.id='curBarPh';bar.before(ph);let raf=0;
  const upd=()=>{raf=0;if(bar.classList.contains('hidden')||document.body.classList.contains('focusmode')){if(bar.classList.contains('pin'))bar.classList.remove('pin');ph.style.height='0px';return}
@@ -1602,7 +1622,7 @@ function clxOpen(d){let row=xlRow(d.est);
   MAN_F.forEach(([k,,canon])=>{if(vals[k]==null||vals[k]==='')return;let name=cols()[k];if(!name){name=canon;if(!headers.includes(name))headers.push(name)}row[name]=vals[k]});row.__manual=true}
  $('wkModal').classList.add('hidden');WK.userSet=false;chosen=row;$('approve').disabled=false;$('approve').click();
  ['date','time','desc','coords','link','notice','phone','consultant'].forEach(k=>{if(d[k]){M[k]=d[k];EDITED[k]=true}});if(d.region){M.district=d.region;EDITED.district=true}if(d.coords&&!d.link&&!EDITED.link)M.link=buildLink('',d.coords);try{mgSave()}catch(e){}
- renderMsg(true);setTab('msg');setTimeout(()=>{const m=$('mfields');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})},150);toast('💬 اتفتحت كليشة المقايسة '+d.est)}
+ CLX.key=d.key;renderMsg(true);setTab('msg');setTimeout(()=>{const m=$('mfields');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})},150);toast('💬 اتفتحت كليشة المقايسة '+d.est+(d.date?' — يوم '+fmtDate(d.date):''))}
 /* جدول الأسبوع PDF (A4 بالعرض، نفس ترتيب وألوان الإكسيل) */
 async function wkPdf(){const rows=wkRows();if(!rows.length)return;const [a,b]=wkRange();progStart('جدول الأسبوع PDF');
  const host=document.createElement('div');host.style.cssText='position:fixed;left:-30000px;top:0;direction:ltr;font-family:Cairo,Tahoma,Arial,sans-serif';document.body.append(host);
@@ -1636,10 +1656,13 @@ async function wkPdf(){const rows=wkRows();if(!rows.length)return;const [a,b]=wk
 $('wkXlsx').onclick=wkXlsx;$('wkPdf').onclick=wkPdf;$('wkClose').onclick=()=>$('wkModal').classList.add('hidden');$('wkModal').onclick=e=>{if(e.target.id==='wkModal')$('wkModal').classList.add('hidden')};
 ['wkOpenMsg','wkOpenMain'].forEach(i=>{const b=$(i);if(b)b.onclick=wkOpen});
 $('clxAdd').onclick=()=>clxSave();
+$('clxAddDay').onclick=()=>{const est=String(M.reqNo||'').trim();if(!est)return;const E=clxEntries(est),cur=E.find(x=>x.key===clxCurKey());
+ const base=[cur&&cur.date,M.date,...E.map(x=>x.date)].filter(Boolean).sort().pop()||'';let nd=clxNextDay(base>ymd(new Date())?base:ymd(new Date()));while(E.some(x=>x.date===nd))nd=clxNextDay(nd);
+ M.date=nd;EDITED.date=true;const i=document.querySelector('#mfields .mf[data-k=date] input');if(i)i.value=nd;paintMsg();clxSave(false,'new')};
 ['mcopy','mwa'].forEach(i=>$(i).addEventListener('click',()=>clxSave()));
 setIc('#wkOpenMain','chart','جدول الأسبوع');
 
-var clxT=null;$('mfields').addEventListener('input',()=>{clearTimeout(clxT);clxT=setTimeout(()=>{const k='clx|'+String(M.reqNo||'').trim();if(approved&&(SVL[k]||(WK.remote||[]).some(x=>x.key===k)))clxSave(true)},800)});
+var clxT=null;$('mfields').addEventListener('input',()=>{clearTimeout(clxT);clxT=setTimeout(()=>{if(approved&&clxCurKey())clxSave(true)},800)});
 
 /* ---------- صور جاية من «مشاركة» في الاستوديو ---------- */
 (async function(){const q=new URLSearchParams(location.search);if(!q.has('shared')||!('caches' in window))return;
@@ -2048,8 +2071,7 @@ function mapUrl(link,coords){const l=String(link||'').trim();if(l&&/^https?:\/\/
 function locFor(est){est=String(est||'').trim();if(!est)return '';
  try{const r=typeof xlRow==='function'&&dataRows&&dataRows.length?xlRow(est):null;if(r){const c=cols(),u=mapUrl(buildLink(r[c.loc],r[c.coord]),r[c.coord]);if(u)return u}}catch(e){}
  try{if(approved&&String(approved[cols().estimate]||'').trim()===est){const u=mapUrl(M.link,M.coords);if(u)return u}}catch(e){}
- const x=SVL['clx|'+est];if(x){const d=clxParse(x);if(d){const u=mapUrl(d.link,d.coords);if(u)return u}}
- const w=(WK.remote||[]).find(y=>y.key==='clx|'+est);if(w){const d=clxParse(w);if(d){const u=mapUrl(d.link,d.coords);if(u)return u}}
+ for(const d of clxEntries(est)){const u=mapUrl(d.link,d.coords);if(u)return u}
  const lv=LVREG[est];if(lv&&lv.coords)return mapUrl('',lv.coords);return ''}
 function pinEl(est,cls){const u=locFor(est);if(!u)return null;const a=document.createElement('a');a.className=cls||'pin';a.href=u;a.target='_blank';a.rel='noopener';a.title='افتح موقع المحطة على الخريطة';a.textContent='📍';a.onclick=e=>e.stopPropagation();return a}
 /* زرار الموقع في شاشة تعديل المقايسة */

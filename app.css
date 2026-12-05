@@ -938,7 +938,13 @@ html[data-theme=dark] .esthero .eh-est{color:#fff}
  .mpipe span{display:none}
  .edhero{padding-left:50px}
 }
+.clxdays{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:var(--soft)}
+.clxdays>span{font-size:12.5px;color:var(--mut);font-weight:600;width:100%}
+.clxdays button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.wk-row .wk-dup{white-space:nowrap}
+@media (max-width:700px){.wk-row{flex-wrap:wrap;row-gap:6px}.wk-row>b{flex:1 1 100%;white-space:normal}.wk-row>span:not(.go){flex:1 1 100%;order:1}.wk-row>.go{order:2;margin-inline-start:0}.wk-row>.pin,.wk-row>button{order:3}.wk-row>.wk-dup{margin-inline-start:auto}.wk-row .wk-dup{font-size:11.5px;padding:4px 8px}.botnav button{font-size:10.5px}}
 /* ===== مسار المقايسات ===== */
+#ppModal{z-index:300}
 .ppbox{width:min(980px,100%)!important}
 .ppfilt{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
 .ppfilt button.on{background:var(--navy2);border-color:var(--navy2);color:#fff}
