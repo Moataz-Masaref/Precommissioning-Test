@@ -908,15 +908,19 @@ html[data-theme=dark] .lgtbl tbody tr.sel td{background:#3d3516!important}
 .bcempty{padding:14px;text-align:center;color:var(--mut);font-size:13px}
 @media(max-width:700px){.bcdef{grid-template-columns:1fr 1fr}.bcdef .full{grid-column:1/-1}.bcrow{grid-template-columns:1fr 1fr}.bcrow .bcest,.bcrow .bcdesc{grid-column:1/-1}.bcrow>button{justify-self:start}}
 /* ===== رأس المقايسة الكبير (ثابت فوق مع السكرول) ===== */
-.esthero{display:flex;flex-direction:column;gap:2px;min-width:0}
-.esthero .eh-l1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
-.esthero .eh-est{font-size:24px;font-weight:800;letter-spacing:.3px;line-height:1.15;color:var(--navy2);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.esthero{display:flex;flex-direction:row;align-items:center;gap:14px;min-width:0}
+.esthero .eh-id{display:flex;flex-direction:column;align-items:flex-start;flex:none;padding-inline-end:14px;border-inline-end:1px solid var(--line);line-height:1.1}
+.esthero .eh-est{font-size:28px;font-weight:800;letter-spacing:.4px;line-height:1.1;color:var(--navy2);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 .esthero .eh-est.none{font-size:18px;font-weight:700;color:var(--mut);direction:rtl}
+.esthero .eh-br{font-size:12.5px;font-weight:400;color:var(--mut);margin-top:3px;letter-spacing:.2px}
+.esthero .eh-info{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.esthero .eh-l1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .esthero .eh-tag{font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--soft);color:var(--mut);border:1px solid var(--line);white-space:nowrap}
 .esthero .eh-tag.lv{color:#0e7a6d;border-color:rgba(14,122,109,.3);background:rgba(14,122,109,.08)}
 .esthero .eh-sub{font-size:13px;font-weight:400;color:var(--mut);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .esthero .eh-sub i{font-style:normal;opacity:.45;padding:0 5px}
 html[data-theme=dark] .esthero .eh-est{color:#fff}
+#approvedBadge{display:none!important}
 .mpipe{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:inherit;min-height:0;box-shadow:none;color:var(--mut)}
 .mpipe:hover{border-color:var(--teal)}
 .mpipe s{display:block;width:8px;height:8px;border-radius:50%;background:var(--line);text-decoration:none}
@@ -932,8 +936,15 @@ html[data-theme=dark] .esthero .eh-est{color:#fff}
 .edhero .edclose{top:6px!important;left:2px!important;z-index:2}
 @media (max-width:700px){
  .curbar{padding:6px 12px}
- .esthero .eh-est{font-size:20px}
- .esthero .eh-sub{font-size:12px}
+ .esthero{gap:10px}
+ .curbar #cbReg,.curbar #cbChange{font-size:0;padding:8px 11px;min-width:42px;justify-content:center}
+ .curbar #cbReg::before{content:'📒';font-size:18px}
+ .curbar #cbChange::before{content:'🔄';font-size:18px}
+ .curbar #cbChange svg,.curbar #cbReg svg{display:none}
+ .esthero .eh-id{padding-inline-end:10px}
+ .esthero .eh-est{font-size:22px}
+ .esthero .eh-br{font-size:11.5px}
+ .esthero .eh-sub{font-size:11.5px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
  .esthero .eh-tag{display:none}
  .mpipe span{display:none}
  .edhero{padding-left:50px}
@@ -1016,10 +1027,6 @@ html[data-theme=dark] .locbtn{color:var(--txt)}
 /* ===== شريط المقايسة + أزرار الحفظ الثابتة + تنبيه الخانات ===== */
 .curbar{position:sticky;top:var(--hdrH,0px);z-index:55;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 4px 14px rgba(13,43,78,.06);padding:8px 5%;font-size:14px}
 .curbar.hidden{display:none}
-.curbar .cb-t{display:flex;align-items:center;gap:8px;min-width:0;flex:1;flex-wrap:wrap}
-.curbar .cb-t b{font-size:15px;color:var(--navy2)}
-.curbar .cb-t small{color:var(--mut)}
-html[data-theme=dark] .curbar .cb-t b{color:#fff}
 .curbar .cb-acts{display:flex;gap:6px;flex-wrap:wrap}
 .curbar .cb-acts button{padding:5px 11px;font-size:13px}
 .curbar .cb-acts button.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
@@ -1028,7 +1035,6 @@ html[data-theme=dark] .curbar .cb-t b{color:#fff}
 @media (max-width:700px){
  .curbar{padding:6px 12px;gap:6px;font-size:13px}
  .curbar .cb-acts .cb-opt{display:none}
- .curbar .cb-t small{display:none}
 }
 body.focusmode .curbar{display:none}
 /* أزرار الحفظ ثابتة تحت في شاشة التعديل */
