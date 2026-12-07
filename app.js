@@ -1526,9 +1526,9 @@ function edHeroPaint(cardId){const c=$(cardId);if(!c)return;let h=c.querySelecto
 /* ===================== مسار المقايسة ===================== */
 /* المراحل: كليشة ← فحص ← نماذج ← سجل ← توقيع الاستشاري ← الانتهاء
    الحالة بتتحسب من البيانات الموجودة (الكليشات، النماذج المحفوظة، السجلات)، والفحص/النماذج/الكليشة تقدر تعلّمهم بإيدك */
-var PIPE_ST=[['clx','💬','الكليشة'],['test','🧪','الفحص'],['forms','📋','النماذج'],['reg','📒','السجل'],['cons','✍','الاستشاري'],['done','🏁','الانتهاء']];
-var PIPE_WAIT={clx:'مستني الكليشة',test:'مستني الفحص',forms:'مستني النماذج',reg:'مستني التسجيل في السجل',cons:'مستني توقيع وختم الاستشاري',done:'مستني الاعتماد والانتهاء'};
-var PIPE_MAN={clx:1,test:1,forms:1};
+var PIPE_ST=[['clx','💬','الكليشة'],['forms','📋','النماذج'],['reg','📒','السجل'],['sig','✍','التوقيعات'],['email','📧','إيميل الاعتماد'],['done','🏁','الانتهاء']];
+var PIPE_WAIT={clx:'مستني الكليشة',forms:'مستني النماذج',reg:'مستني التسجيل في السجل',sig:'مستني التوقيعات',email:'مستني إيميل الاعتماد',done:'مستني الانتهاء'};
+var PIPE_MAN={clx:1,forms:1};
 function svAll(){const m={};(svRemote||[]).forEach(x=>m[x.key]=x);Object.values(SVL).forEach(x=>{if(!m[x.key]||(x.ts||0)>=(m[x.key].ts||0))m[x.key]=x});return Object.values(m).filter(x=>!PEND_DEL.sv.has(x.key))}
 function pipeMap(){const all=svAll(),M={};
  const get=est=>{const k=eqKey(est);if(!k)return null;return M[k]||(M[k]={k,est:String(est).trim(),lv:false,branch:'',station:'',region:'',consultant:'',clx:null,forms:0,reg:null,regLv:false,mk:{}})};
@@ -1542,15 +1542,15 @@ function pipeMap(){const all=svAll(),M={};
  return M}
 function pipeEval(o){const r=o.reg,today=ymd(new Date());let st=null;if(r)st=o.regLv?lvrStatus(r):recStatus(r);
  const raw={clx:!!o.clx||!!o.mk.clx,
-  test:!!o.mk.test||!!(st&&st.req.length&&!(o.regLv?st.un:st.untested).length)||o.forms>0||!!(r&&!o.regLv&&r.date&&r.date<=today),
   forms:!!o.mk.forms||o.forms>0,
   reg:!!r,
-  cons:!!(r&&(o.regLv?r.consSig==='OK':(r.sigC==='OK'&&r.stampC==='OK'))),
+  sig:!!(r&&(o.regLv?(r.consSig==='OK'&&r.assetSig==='OK'):(r.sigC==='OK'&&r.stampC==='OK'&&r.sigA==='OK'))),
+  email:!!(r&&r.email==='OK'),
   done:!!(r&&(o.regLv?isDoneLV(r):isDoneMV(r)))};
  const keys=PIPE_ST.map(x=>x[0]),done={},man={};let later=false;
  for(let i=keys.length-1;i>=0;i--){const k=keys[i];done[k]=raw[k]||later;if(raw[k])later=true;man[k]=!!o.mk[k]&&!(k==='clx'?o.clx:k==='forms'?o.forms:false)}
  /* السجل بيقول إن فيه معدات لسه ما اتختبرتش ← الفحص مش خلصان حتى لو المراحل اللي بعده متعلّمة */
- if(st&&st.req.length&&(o.regLv?st.un:st.untested).length&&!o.mk.test)done.test=false;
+ if(st&&st.req.length&&(o.regLv?st.un:st.untested).length&&!o.mk.forms&&!o.forms)done.forms=false;
  const cur=keys.find(k=>!done[k])||null;
  const tdate=(o.clx&&o.clx.date)||(r&&!o.regLv&&r.date)||'',age=tdate?tdAgeDays(tdate):null;
  return Object.assign(o,{done,raw,man,cur,idx:cur?keys.indexOf(cur):keys.length,tdate,age})}
@@ -1568,7 +1568,7 @@ var PP={f:'open',q:'',n:60};
 function ppOpen(o){o=o||{};PP.q=o.q||'';PP.f=o.f||(o.q?'all':'open');PP.n=60;PP.hl=o.q?eqKey(o.q):'';
  let m=$('ppModal');if(!m){m=document.createElement('div');m.className='svmodal hidden';m.id='ppModal';
   m.innerHTML='<div class="svbox ppbox"><div class="svhead"><h2>🧭 مسار المقايسات</h2><button class="ghost sm" type="button" data-x>✕</button></div>'
-   +'<p class="mnote">كل مقايسة واقفة فين: 💬 الكليشة ← 🧪 الفحص ← 📋 النماذج ← 📒 السجل ← ✍ توقيع الاستشاري ← 🏁 الانتهاء. المراحل بتتحسب لوحدها من الكليشات والنماذج المحفوظة والسجلات، والكليشة والفحص والنماذج تقدر تعلّمهم بإيدك بالضغط على الدايرة (✋ = متعلّمة بإيدك).</p>'
+   +'<p class="mnote">كل مقايسة واقفة فين: 💬 الكليشة ← 📋 النماذج ← 📒 السجل ← ✍ التوقيعات ← 📧 إيميل الاعتماد ← 🏁 الانتهاء. المراحل بتتحسب لوحدها من الكليشات والنماذج المحفوظة وخانات السجل، والكليشة والنماذج تقدر تعلّمهم بإيدك بالضغط على الدايرة (✋ = متعلّمة بإيدك).</p>'
    +'<div class="ppfilt"></div><input type="search" class="ppq" placeholder="🔎 ابحث برقم المقايسة أو الكود الداخلي أو المحطة أو الاستشاري"><div class="pplist"></div></div>';
   document.body.append(m);const close=()=>m.classList.add('hidden');m.querySelector('[data-x]').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
   m.querySelector('.ppq').addEventListener('input',e=>{PP.q=e.target.value;PP.n=60;ppRender()})}
@@ -1585,6 +1585,7 @@ function ppRender(){const m=$('ppModal');if(!m||m.classList.contains('hidden'))r
  L.replaceChildren();if(!L2.length){const e=document.createElement('div');e.className='ppmore';e.textContent=all.length?'مفيش مقايسات في الفلتر ده':'لسه مفيش مقايسات — اعمل كليشات أو احفظ نماذج أو سجّل مقايسات وهتظهر هنا.';L.append(e);return}
  L2.slice(0,PP.n).forEach(o=>L.append(ppRow(o)));
  if(L2.length>PP.n){const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='اعرض كمان ('+(L2.length-PP.n)+')';b.onclick=()=>{PP.n+=60;ppRender()};L.append(b)}}
+function ppRefresh(){ppRender();const g=$('gsModal');if(g&&!g.classList.contains('hidden'))gsRender()}
 function ppRow(o){const r=document.createElement('div');r.className='pprow'+(PP.hl&&o.k===PP.hl?' hl':'');
  const h=document.createElement('div');h.className='pp-h';const b=document.createElement('b');b.textContent=o.est;h.append(b);
  if(o.lv){const t=document.createElement('span');t.className='eh-tag';t.textContent='LV';h.append(t)}
@@ -1594,17 +1595,16 @@ function ppRow(o){const r=document.createElement('div');r.className='pprow'+(PP.
   const i=document.createElement('i');i.textContent=ic;const e=document.createElement('em');e.textContent=lb;d.append(i,e);
   const auto=o.raw[k]&&!o.man[k];
   if(PIPE_MAN[k]&&!auto&&!(o.done[k]&&!o.raw[k])){d.classList.add('tg');d.title=o.done[k]?'اضغط تشيل العلامة':'اضغط تعلّمها إنها خلصت';
-   d.onclick=()=>{const on=!o.done[k];pipeMark(o.est,k,on);ppRender();toast(on?'✔ اتعلّمت: '+lb+' — '+o.est:'اتشالت العلامة','ok',{label:'↶ تراجع',fn:()=>{pipeMark(o.est,k,!on);ppRender()}})}}
+   d.onclick=()=>{const on=!o.done[k];pipeMark(o.est,k,on);ppRefresh();toast(on?'✔ اتعلّمت: '+lb+' — '+o.est:'اتشالت العلامة','ok',{label:'↶ تراجع',fn:()=>{pipeMark(o.est,k,!on);ppRefresh()}})}}
   else d.title=lb+(o.done[k]?' ✔':'');
   st.append(d)});
  const f=document.createElement('div');f.className='pp-f';const w=document.createElement('span');
  if(!o.cur){w.className='ppwait ok';w.textContent='✔ خلصت كل المراحل'}
  else{w.className='ppwait'+(o.age!=null&&o.age>7&&o.idx>=1?' r':'');w.textContent=PIPE_WAIT[o.cur];
   const sm2=document.createElement('small');if(o.tdate){sm2.textContent=o.age==null?'':o.age<0?'الفحص يوم '+fmtDate(o.tdate):o.age===0?'الفحص النهارده':'الفحص من '+o.age+' يوم'}w.append(sm2)}
- const a=document.createElement('span');a.className='ppacts';const btn=(t,fn,cls)=>{const x=document.createElement('button');x.type='button';x.className='sm '+(cls||'ghost');x.textContent=t;x.onclick=fn;a.append(x)};
- if(o.cur==='clx')btn('✔ اتبعتت',()=>{pipeMark(o.est,'clx',true);ppRender()});
- if(o.cur==='test')btn('✔ اتعمل الفحص',()=>{pipeMark(o.est,'test',true);ppRender();toast('✔ الفحص اتعمل — '+o.est,'ok',{label:'↶ تراجع',fn:()=>{pipeMark(o.est,'test',false);ppRender()}})},'');
- if(o.cur==='forms')btn('✔ النماذج خلصت',()=>{pipeMark(o.est,'forms',true);ppRender();toast('✔ النماذج خلصت — '+o.est,'ok',{label:'↶ تراجع',fn:()=>{pipeMark(o.est,'forms',false);ppRender()}})},'');
+ const a=document.createElement('span');a.className='ppacts';const btn=(t,fn,cls)=>{const x=document.createElement('button');x.type='button';x.className='sm '+(cls||'ghost');x.textContent=t;x.onclick=()=>{const g=$('gsModal');if(g&&!g.classList.contains('hidden')&&!/^✔/.test(t))g.classList.add('hidden');fn()};a.append(x)};
+ if(o.cur==='clx')btn('✔ اتبعتت',()=>{pipeMark(o.est,'clx',true);ppRefresh()});
+ if(o.cur==='forms')btn('✔ النماذج خلصت',()=>{pipeMark(o.est,'forms',true);ppRefresh();toast('✔ النماذج خلصت — '+o.est,'ok',{label:'↶ تراجع',fn:()=>{pipeMark(o.est,'forms',false);ppRefresh()}})},'');
  if(o.clx)btn('💬 الكليشة',()=>{ppClose();edModal('edcard',false);edModal('lvrEd',false);clxOpen(o.clx)});
  if(o.reg)btn('📒 السجل',()=>{ppClose();if(o.regLv){setTab('lv');const t=document.querySelector('[data-lvt=reg]');if(t)t.click();lvrOpen(o.reg,'edit')}else{setTab('log');openEditor(o.reg,'edit')}});
  else btn('＋ للسجل',()=>{ppClose();const x={est:o.est,branch:o.branch,station:o.station,region:o.region,consultant:o.consultant};
@@ -1619,7 +1619,7 @@ $('ppBtn').onclick=()=>ppOpen();$('wkBtn').onclick=()=>wkOpen();
  try{new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(upd)}).observe(bar,{attributes:true,attributeFilter:['class']})}catch(e){}upd()})();
 
 /* فتح كليشة مقايسة من جدول الأسبوع */
-function clxOpen(d){try{edModal('edcard',false);edModal('lvrEd',false)}catch(e){}let row=xlRow(d.est);
+function clxOpen(d){['gsModal','ppModal','tdModal','wkModal'].forEach(i=>{const x=$(i);if(x)x.classList.add('hidden')});try{edModal('edcard',false);edModal('lvrEd',false)}catch(e){}let row=xlRow(d.est);
  if(!row){row={};const vals={estimate:d.est,branch:d.branch,station:d.station,region:d.region,consultant:d.consultant};   /* الملف مش مرفوع أو المقايسة مش فيه */
   MAN_F.forEach(([k,,canon])=>{if(vals[k]==null||vals[k]==='')return;let name=cols()[k];if(!name){name=canon;if(!headers.includes(name))headers.push(name)}row[name]=vals[k]});row.__manual=true}
  $('wkModal').classList.add('hidden');WK.userSet=false;chosen=row;$('approve').disabled=false;$('approve').click();
@@ -1729,6 +1729,9 @@ function gsRender(){const q=$('gsQ').value,box=$('gsRes');box.replaceChildren();
  const grp=(title,items,mk)=>{if(!items.length)return;const h=document.createElement('div');h.className='gsgrp';h.textContent=title+' ('+items.length+')';box.append(h);const w=document.createElement('div');w.className='lgres';items.slice(0,12).forEach(x=>w.append(mk(x)));box.append(w)};
  const row=(a,b,c,badgeEl,fn)=>{const d=document.createElement('div');d.className='res';d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>تفاصيل</small></span>';d.children[0].append(a||'—');if(badgeEl)d.children[0].append(badgeEl);d.children[1].append(b||'—');d.children[2].append(c||'');d.onclick=()=>{$('gsModal').classList.add('hidden');fn()};return d};
  const bd=(ok,t)=>{const s=document.createElement('span');s.className='bdg bl '+(ok?'ok':'bad');s.textContent=t;return s};
+ try{const pl=ppList().filter(o=>matchVals([o.est,o.branch,o.station,o.region],q));if(pl.length){PP.hl='';const h=document.createElement('div');h.className='gsgrp';h.textContent='🧭 مسار المقايسة ('+pl.length+')';box.append(h);
+  const w=document.createElement('div');w.className='pplist gspp';pl.slice(0,4).forEach(o=>w.append(ppRow(o)));box.append(w);
+  if(pl.length>4){const b=document.createElement('button');b.type='button';b.className='ghost sm';b.textContent='🧭 اعرض الكل في المسار ('+pl.length+')';b.onclick=()=>{$('gsModal').classList.add('hidden');ppOpen({q,f:'all'})};box.append(b)}}}catch(e){}
  grp('سجل الأصول MV',Object.values(LOG).filter(l=>matchVals([l.est,l.branch,l.station,l.region],q)),l=>{const st=recStatus(l);return row(l.est,l.branch,[l.station&&'محطة '+l.station,l.region,l.date].filter(Boolean).join(' · '),bd(st.complete,st.complete?'✔ تم الانتهاء':'⚠ ناقصة'),()=>{setTab('log');openEditor(l,'edit')})});
  grp('سجل LV',Object.values(LVREG).filter(r=>matchVals([r.est,r.branch,r.station],q)),r=>{const st=lvrStatus(r);return row(r.est,r.branch,[r.station&&'محطة '+r.station,r.region].filter(Boolean).join(' · '),bd(st.complete,st.complete?'✔ مكتمل':'⚠ ناقص'),()=>{setTab('lv');document.querySelector('[data-lvt=reg]').click();lvrOpen(r,'edit')})});
  grp('النماذج المحفوظة',Object.values(SVL).filter(x=>x.kind!=='clx'&&x.kind!=='cfg'&&x.kind!=='pipe'&&matchVals([x.est,x.branch,x.station],q)),x=>row(x.est,x.branch,(x.label||'')+' · '+(x.savedAt||''),null,()=>svOpenItem(x)));

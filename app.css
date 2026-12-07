@@ -994,6 +994,7 @@ html[data-theme=dark] .ppwait.ok{color:#8fe0b2;background:rgba(80,200,130,.12);b
 .ppsum{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
 .ppsum button{font-size:12.5px}
 .ppmore{text-align:center;color:var(--mut);font-size:12.5px;padding:8px}
+.gspp{margin:6px 0 10px}
 @media (max-width:700px){.pprow{grid-template-columns:1fr}.ppst em{font-size:9.5px}.ppst i{width:24px;height:24px;font-size:11px}.ppst::before{top:11px}}
 /* ===== الثيمات الفخمة ===== */
 html[data-theme="royal"]{--navy:#0a1430;--navy2:#142a5c;--teal:#1d4f9e;--teal-d:#163f80;--bg:#f5f3ee;--line:#e6dfcd;--soft:#f8f5ec;--txt:#14213d;--acc:#c8a24a;--accd:#a8842e;--hdr1:#0a1430;--hdr2:#142a5c;--hdr3:#1f3d7e}
