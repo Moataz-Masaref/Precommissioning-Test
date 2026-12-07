@@ -1242,7 +1242,7 @@ function toast(t,kind,act){if(kind==='bad'&&window.logErr)logErr('رسالة: '+
 function mkModal(cardId){const c=$(cardId);if(!c||c.parentElement.classList.contains('edmodal'))return;const m=document.createElement('div');m.className='edmodal';m.id=cardId+'M';document.body.append(m);m.append(c);
  const x=document.createElement('button');x.type='button';x.className='edclose';x.innerHTML=ic('x',20);x.title='قفل';x.onclick=()=>edModal(cardId,false);c.prepend(x);
  m.addEventListener('click',e=>{if(e.target===m)edModal(cardId,false)})}
-function edModal(cardId,on){const m=$(cardId+'M');if(!m)return;if(on)try{edHeroPaint(cardId)}catch(e){}m.classList.toggle('open',on);const any=!!document.querySelector('.edmodal.open');document.body.classList.toggle('modalopen',any);document.body.classList.toggle('splitopen',any);if(on)m.scrollTop=0;try{$('edcard').classList.toggle('adding',ED.mode==='add');$('lvrEd').classList.toggle('adding',LVE.mode==='add')}catch(e){}rtMark()}
+function edModal(cardId,on){const m=$(cardId+'M');if(!m)return;if(on)['wkModal','tdModal','ppModal','gsModal','bcModal','svModal'].forEach(i=>{const x=$(i);if(x&&!x.classList.contains('hidden')){if(i==='bcModal')x.remove();else x.classList.add('hidden')}});if(on)try{edHeroPaint(cardId)}catch(e){}m.classList.toggle('open',on);const any=!!document.querySelector('.edmodal.open');document.body.classList.toggle('modalopen',any);document.body.classList.toggle('splitopen',any);if(on)m.scrollTop=0;try{$('edcard').classList.toggle('adding',ED.mode==='add');$('lvrEd').classList.toggle('adding',LVE.mode==='add')}catch(e){}rtMark()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.edmodal.open').forEach(m=>edModal(m.id.slice(0,-1),false))});
 mkModal('edcard');mkModal('lvrEd');
 /* ---- كروت السجل على الموبايل ---- */
@@ -1619,7 +1619,7 @@ $('ppBtn').onclick=()=>ppOpen();$('wkBtn').onclick=()=>wkOpen();
  try{new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(upd)}).observe(bar,{attributes:true,attributeFilter:['class']})}catch(e){}upd()})();
 
 /* فتح كليشة مقايسة من جدول الأسبوع */
-function clxOpen(d){let row=xlRow(d.est);
+function clxOpen(d){try{edModal('edcard',false);edModal('lvrEd',false)}catch(e){}let row=xlRow(d.est);
  if(!row){row={};const vals={estimate:d.est,branch:d.branch,station:d.station,region:d.region,consultant:d.consultant};   /* الملف مش مرفوع أو المقايسة مش فيه */
   MAN_F.forEach(([k,,canon])=>{if(vals[k]==null||vals[k]==='')return;let name=cols()[k];if(!name){name=canon;if(!headers.includes(name))headers.push(name)}row[name]=vals[k]});row.__manual=true}
  $('wkModal').classList.add('hidden');WK.userSet=false;chosen=row;$('approve').disabled=false;$('approve').click();

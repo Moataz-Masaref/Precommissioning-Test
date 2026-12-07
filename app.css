@@ -130,7 +130,7 @@ table.lvrt{min-width:2300px;direction:ltr}
 .lvtypebox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:14px;color:var(--navy2)}
 .lvtypebox .filt{margin:0}
 .lvtypebox .filt button.on{background:var(--navy2,#0f3a64);color:#fff}
-.svmodal{position:fixed;inset:0;background:rgba(10,25,45,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px}
+.svmodal{position:fixed;inset:0;background:rgba(10,25,45,.45);z-index:260;display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px}
 .svmodal.hidden{display:none}
 .svbox{background:#fff;border-radius:16px;width:min(720px,100%);max-height:84vh;overflow:auto;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .svhead{display:flex;justify-content:space-between;align-items:center}
