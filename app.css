@@ -872,6 +872,8 @@ html[data-theme=dark] .lgtbl tbody tr.sel td{background:#3d3516!important}
  html:not([data-split="0"]) body.modalopen{overflow:auto}
  html:not([data-split="0"]) body.splitopen{padding-left:min(44vw,640px)}
  html:not([data-split="0"]) body.splitopen .lgtbl-wrap{max-height:calc(100vh - 220px)}
+ html:not([data-split="0"]) body.splitopen :is(#tdModal,#ppModal,#wkModal){left:min(44vw,640px);background:rgba(10,25,45,.22);padding:3vh 18px}
+ html:not([data-split="0"]) body.splitopen :is(#tdModal,#ppModal,#wkModal) .svbox{width:min(100%,980px)!important;max-height:94vh;overflow-y:auto}
 }
 @keyframes splitIn{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
 /* ===== قوالب وصف الفحص ===== */
@@ -995,6 +997,7 @@ html[data-theme=dark] .ppwait.ok{color:#8fe0b2;background:rgba(80,200,130,.12);b
 .ppsum button{font-size:12.5px}
 .ppmore{text-align:center;color:var(--mut);font-size:12.5px;padding:8px}
 .gspp{margin:6px 0 10px}
+.tdpp{margin-top:12px}
 @media (max-width:700px){.pprow{grid-template-columns:1fr}.ppst em{font-size:9.5px}.ppst i{width:24px;height:24px;font-size:11px}.ppst::before{top:11px}}
 /* ===== الثيمات الفخمة ===== */
 html[data-theme="royal"]{--navy:#0a1430;--navy2:#142a5c;--teal:#1d4f9e;--teal-d:#163f80;--bg:#f5f3ee;--line:#e6dfcd;--soft:#f8f5ec;--txt:#14213d;--acc:#c8a24a;--accd:#a8842e;--hdr1:#0a1430;--hdr2:#142a5c;--hdr3:#1f3d7e}
