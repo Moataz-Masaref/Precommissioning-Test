@@ -529,7 +529,12 @@ function statusBanner(){
  if(s.complete){b.className='edbanner ok';b.innerHTML='<b>✔ تم الانتهاء</b> كل البيانات مكتملة وتم الأختبار لكل المعدات.';return}
  b.className='edbanner bad';const h=document.createElement('b');h.textContent='⚠ ناقصة:';b.append(h);
  s.untested.forEach(e=>{const c=document.createElement('span');c.className='mchip u';c.textContent='معدة لم تُختبر: '+e;b.append(c)});
- s.miss.forEach(m=>{const c=document.createElement('span');c.className='mchip m';c.textContent=m;b.append(c)})}
+ s.miss.forEach(m=>{const c=document.createElement('span');c.className='mchip m';c.textContent=m;b.append(c)});missFold(b,s.untested.length+s.miss.length)}
+/* صندوق الناقص: سطر واحد «⚠ ناقص N» ويتفتح بدوسة (الحالة بتتفتكر) */
+var MISS_OPEN=false;try{MISS_OPEN=localStorage.getItem('secpc:missOpen')==='1'}catch(e){}
+function missFold(b,n){const h=b.querySelector('b');if(!h)return;b.classList.add('fold');b.classList.toggle('open',MISS_OPEN);h.textContent='⚠ ناقص '+(n===2?'حاجتين':n+(n>=3&&n<=10?' حاجات':' حاجة'));
+ const t=document.createElement('span');t.className='mtog';t.textContent=MISS_OPEN?'إخفاء ▴':'اعرض ▾';h.after(t);
+ b.onclick=e=>{if(e.target.closest('.mchip'))return;MISS_OPEN=!MISS_OPEN;try{localStorage.setItem('secpc:missOpen',MISS_OPEN?'1':'0')}catch(x){}document.querySelectorAll('.edbanner.fold').forEach(x=>{x.classList.toggle('open',MISS_OPEN);const tt=x.querySelector('.mtog');if(tt)tt.textContent=MISS_OPEN?'إخفاء ▴':'اعرض ▾'})}}
 function paintEditor(){
  statusBanner();
  document.querySelectorAll('#edForm .edf[data-k]').forEach(w=>{const k=w.dataset.k,v=ED.rec[k]||'';const isOk=OKF.some(o=>o[0]===k);
@@ -1028,7 +1033,7 @@ function lvrBanner(){const r=LVE.rec,s=lvrStatus(r),b=$('lvrBanner');b.replaceCh
  if(s.complete){b.className='edbanner ok';b.innerHTML='<b>✔ تم الانتهاء</b> كل المعدات اتختبرت وكل الاعتمادات OK.';return}
  b.className='edbanner bad';const h=document.createElement('b');h.textContent='⚠ ناقصة:';b.append(h);
  s.un.forEach(e=>{const c=document.createElement('span');c.className='mchip u';c.textContent='معدة لم تُختبر: '+e;b.append(c)});
- s.miss.forEach(m=>{const c=document.createElement('span');c.className='mchip m';c.textContent=m;b.append(c)})}
+ s.miss.forEach(m=>{const c=document.createElement('span');c.className='mchip m';c.textContent=m;b.append(c)});missFold(b,s.un.length+s.miss.length)}
 function lvrPaint(){lvrBanner();
  document.querySelectorAll('#lvrForm .edf[data-k]').forEach(w=>{const k=w.dataset.k,v=LVE.rec[k]||'',ok=LVR_OK.some(o=>o[0]===k);w.classList.toggle('okv',ok&&v==='OK');w.classList.toggle('nok',ok&&v==='NOT OK')});
  const d=LVE.mode==='add'?lvrFind(LVE.rec.est):null,box=$('lvrDup');box.replaceChildren();box.style.display=d?'':'none';
@@ -1276,7 +1281,7 @@ setIc('#toptabs [data-top=mv]','mv','الأصول MV');setIc('#toptabs [data-top
 setIc('#tabs [data-tab=msg]','msg','كليشة الأصول');setIc('#tabs [data-tab=forms]','forms','نماذج ما قبل التشغيل');setIc('#tabs [data-tab=log]','book','سجل الاختبارات');
 setIc('.lvsubtabs [data-lvt=form]','forms','نموذج LV Check List');setIc('.lvsubtabs [data-lvt=reg]','book','سجل اختبارات LV');
 $('gsBtn').innerHTML=ic('search',21);$('setBtn').innerHTML=ic('gear',21);
-setIc('#botnav [data-bn=today]','cal','النهارده');setIc('#botnav [data-bn=week]','chart','الأسبوع');setIc('#botnav [data-bn=mv]','mv','MV');setIc('#botnav [data-bn=lv]','lv','LV');setIc('#botnav [data-bn=search]','search','بحث');setIc('#botnav [data-bn=set]','gear','الإعدادات');
+setIc('#botnav [data-bn=today]','cal','شغلي');setIc('#botnav [data-bn=mv]','mv','MV');setIc('#botnav [data-bn=lv]','lv','LV');setIc('#botnav [data-bn=search]','search','بحث');setIc('#botnav [data-bn=set]','gear','الإعدادات');
 setIc('#svSaveMain','save','حفظ النماذج');setIc('#exportXlsx','xls','Excel فقط');setIc('#exportPdf','pdf','PDF فقط (قابل للتعديل)');setIc('#exportBoth','dl','تصدير Excel + PDF');setIc('#expToggle','dl','تصدير');
 setIc('#lvXlsx','xls','Excel');setIc('#lvPrint','print','طباعة');setIc('#lvPdf','dl','تحميل PDF');setIc('#svSaveLv','save','حفظ النموذج');
 setIc('label[for=lvCam]','cam','كاميرا');setIc('label[for=lvPhIn]','img','من الاستوديو');
@@ -1363,7 +1368,8 @@ function wkRows(){const [a]=wkRange(),b=wkEndAll();return wkItems().filter(d=>d.
 function wkRender(){const [a,b]=wkRange();$('wkTitle').textContent='من السبت '+fmtDate(a)+' إلى الخميس '+fmtDate(b);
  const box=$('wkList');box.replaceChildren();const rows=wkRows();let last='';
  rows.forEach(d=>{if(d.date!==last){last=d.date;const h=document.createElement('div');h.className='wk-day';const di=new Date(d.date+'T00:00').getDay();h.style.background='#'+WK_COL[di];h.textContent=WK_DAYS[di]+' — '+fmtDate(d.date);box.append(h)}
-  const r=document.createElement('div');r.className='wk-row';r.title='افتح الكليشة';r.innerHTML='<b></b><span></span><span class="go">فتح الكليشة ‹</span><button type="button" class="ghost sm wk-dup" title="كرّرها ليوم فحص تاني">⧉ يوم تاني</button><button type="button" class="ghost sm wk-del" title="شيلها من الجدول">✕</button>';r.onclick=()=>clxOpen(d);{const pn=pinEl(d.est);if(pn)r.querySelector('.go').before(pn)}
+  const r=document.createElement('div');r.className='wk-row';r.title='افتح الكليشة';r.innerHTML='<b></b><span></span><span class="go">‹</span><button type="button" class="ghost sm wk-more" title="خيارات" aria-label="خيارات">⋯</button><button type="button" class="wk-dup hidden"></button><button type="button" class="wk-del hidden"></button>';r.onclick=()=>clxOpen(d);
+  r.querySelector('.wk-more').onclick=ev=>{ev.stopPropagation();const u=locFor(d.est);popMenu(ev.currentTarget,[['⧉ كرّرها ليوم فحص تاني',()=>r.querySelector('.wk-dup').click()],u&&['📍 افتح موقع المحطة',()=>window.open(u,'_blank','noopener')],['✕ شيلها من الجدول',()=>r.querySelector('.wk-del').click(),'bad']].filter(Boolean))};
   {const E=clxEntries(d.est);r.children[0].textContent=(fmtTime(d.time)||'—')+' · '+d.est+(E.length>1?' · يوم '+(E.findIndex(x=>x.key===d.key)+1)+' من '+E.length:'')}
   r.querySelector('.wk-dup').onclick=ev=>{ev.stopPropagation();const E=clxEntries(d.est);let nd=clxNextDay(d.date||ymd(new Date()));while(E.some(x=>x.date===nd))nd=clxNextDay(nd);
    const n=Object.assign({},d,{date:nd});delete n.key;delete n.ts;const key=clxNewKey(d.est);svPut({key,kind:'clx',est:n.est,branch:n.branch||'',station:n.station||'',label:JSON.stringify(n)},n);wkRender();
@@ -1374,7 +1380,7 @@ function wkRender(){const [a,b]=wkRange();$('wkTitle').textContent='من الس�
  const nodate=wkItems().filter(d=>!d.date);$('wkWarn').textContent=nodate.length?'⚠ فيه '+nodate.length+' كليشة من غير تاريخ فحص ('+nodate.map(d=>d.est).slice(0,5).join('، ')+') — مش ظاهرين في أي أسبوع.':'';
  $('wkXlsx').disabled=$('wkPdf').disabled=!rows.length;$('wkCount').textContent=rows.length?rows.length+' مقايسة في '+new Set(rows.map(r=>r.date)).size+' يوم':''}
 function wkBest(){const cur=ymd(wkStartOf(new Date())),ws=[...new Set(wkItems().filter(d=>d.date).map(d=>ymd(wkStartOf(new Date(d.date+'T00:00')))))].sort();const up=ws.find(w=>w>=cur);const pick=up||ws[ws.length-1]||cur;return new Date(pick+'T00:00')}
-async function wkOpen(){if(!WK.userSet)WK.start=wkBest();$('wkModal').classList.remove('hidden');wkRender();
+async function wkOpen(){if(!WK.userSet)WK.start=wkBest();$('wkModal').classList.remove('hidden');try{wtStrip('wkModal')}catch(e){}wkRender();
  if(!SYNC_URL){$('wkSt').textContent='المزامنة مش مفعّلة — ظاهر كليشات الجهاز ده بس';return}
  const age=Date.now()-svRemoteAt;$('wkSt').textContent=svRemoteAt?'✔ آخر تحديث من الشيت '+(age<60000?'من أقل من دقيقة':'من '+Math.round(age/60000)+' دقيقة')+' · بيتحدّث…':'⏳ بيجيب الكليشات من الشيت…';
  if(age<20000){$('wkSt').textContent='✔ محدّث من كل الأجهزة';return}
@@ -1563,18 +1569,18 @@ function pipeMark(est,k,on){const cur=svAll().find(x=>x.key==='pipe|'+est);let m
 function pipeMini(est){const o=pipeFor(est);const b=document.createElement('button');b.type='button';b.className='mpipe';b.title='مسار المقايسة';
  const keys=PIPE_ST.map(x=>x[0]);
  keys.forEach(k=>{const d=document.createElement('s');if(o&&o.done[k])d.className='d';else if(o?o.cur===k:k==='clx')d.className='c';b.append(d)});
- const t=document.createElement('span');if(o&&!o.cur){b.classList.add('fin');t.textContent='✔ خلصت'}else t.textContent=PIPE_WAIT[o?o.cur:'clx'];b.append(t);
+ const lbl=o&&!o.cur?'✔ خلصت كل المراحل':PIPE_WAIT[o?o.cur:'clx'];if(o&&!o.cur)b.classList.add('fin');b.title='مسار المقايسة: '+lbl+' — اضغط للتفاصيل';b.setAttribute('aria-label',b.title);
  b.onclick=e=>{e.stopPropagation();ppOpen({q:est})};return b}
 
 var PP={f:'open',q:'',n:60};
 function ppOpen(o){o=o||{};PP.q=o.q||'';PP.f=o.f||(o.q?'all':'open');PP.n=60;PP.hl=o.q?eqKey(o.q):'';
  let m=$('ppModal');if(!m){m=document.createElement('div');m.className='svmodal hidden';m.id='ppModal';
-  m.innerHTML='<div class="svbox ppbox"><div class="svhead"><h2>🧭 مسار المقايسات</h2><button class="ghost sm" type="button" data-x>✕</button></div>'
+  m.innerHTML='<div class="svbox ppbox"><div class="svhead"><h2>📅 شغلي</h2><button class="ghost sm" type="button" data-x>✕</button></div>'
    +'<p class="mnote">كل مقايسة واقفة فين: 💬 الكليشة ← 📋 النماذج ← 📒 السجل ← 🧪 الفحص ← ✍ التوقيعات ← 📧 إيميل الاعتماد ← 🏁 الانتهاء. المراحل بتتحسب لوحدها من الكليشات والنماذج المحفوظة وخانات السجل (الفحص = كل المعدات المطلوبة متعلّمة تم الاختبار)، والكليشة والنماذج والفحص تقدر تعلّمهم بإيدك بالضغط على الدايرة (✋ = متعلّمة بإيدك).</p>'
    +'<div class="ppfilt"></div><input type="search" class="ppq" placeholder="🔎 ابحث برقم المقايسة أو الكود الداخلي أو المحطة أو الاستشاري"><div class="pplist"></div></div>';
   document.body.append(m);const close=()=>m.classList.add('hidden');m.querySelector('[data-x]').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
   m.querySelector('.ppq').addEventListener('input',e=>{PP.q=e.target.value;PP.n=60;ppRender()})}
- m.querySelector('.ppq').value=PP.q;m.classList.remove('hidden');ppRender();m.querySelector('.svbox').scrollTop=0}
+ m.querySelector('.ppq').value=PP.q;m.classList.remove('hidden');wtStrip('ppModal');ppRender();m.querySelector('.svbox').scrollTop=0}
 function ppClose(){const m=$('ppModal');if(m)m.classList.add('hidden')}
 function ppList(){return Object.values(pipeMap()).map(pipeEval)}
 function ppRender(){const m=$('ppModal');if(!m||m.classList.contains('hidden'))return;const all=ppList(),F=m.querySelector('.ppfilt'),L=m.querySelector('.pplist');
@@ -1613,6 +1619,18 @@ function ppRow(o){const r=document.createElement('div');r.className='pprow'+(PP.
  else btn('＋ للسجل',()=>{if(!splitOn())ppClose();const x={est:o.est,branch:o.branch,station:o.station,region:o.region,consultant:o.consultant};
   if(o.lv){setTab('lv');const t=document.querySelector('[data-lvt=reg]');if(t)t.click();lvrNew(x);edModal('lvrEd',true)}else{setTab('log');ED={mode:'add',rec:Object.assign(blankRec(),x),orig:null};renderEditor();edModal('edcard',true)}},o.cur==='reg'?'':'ghost');
  f.append(w,a);r.append(h,st,f);return r}
+/* قايمة «المزيد» في الكليشة: تتقفل بعد أي اختيار أو دوسة برّه */
+(function(){const d=$('mMore');if(!d)return;d.querySelectorAll('.mmenu button').forEach(b=>b.addEventListener('click',()=>{d.open=false}));
+ document.addEventListener('click',e=>{if(d.open&&!d.contains(e.target))d.open=false})})();
+/* قايمة صغيرة بتظهر جنب الزرار */
+function popMenu(anchor,items){document.querySelectorAll('.popmenu').forEach(x=>x.remove());const m=document.createElement('div');m.className='popmenu';
+ items.forEach(([t,fn,cls])=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b)});
+ document.body.append(m);const r=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;let left=Math.min(Math.max(8,r.left),innerWidth-w-8),top=r.bottom+4;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-4);m.style.left=left+'px';m.style.top=top+'px';
+ const off=e=>{if(!m.contains(e.target)){m.remove();document.removeEventListener('pointerdown',off,true);removeEventListener('scroll',sc,true)}},sc=()=>{m.remove();document.removeEventListener('pointerdown',off,true);removeEventListener('scroll',sc,true)};
+ setTimeout(()=>{document.addEventListener('pointerdown',off,true);addEventListener('scroll',sc,true)},0);return m}
+/* أقسام الإعدادات: بتفتكر اللي كان مفتوح (أول مرة: «الشغل» بس مفتوح) */
+(function(){let st={work:1};try{st=JSON.parse(localStorage.getItem('secpc:setgrp')||'null')||st}catch(e){}
+ document.querySelectorAll('#setModal .setgrp').forEach(d=>{d.open=!!st[d.dataset.g];d.addEventListener('toggle',()=>{st[d.dataset.g]=d.open?1:0;try{localStorage.setItem('secpc:setgrp',JSON.stringify(st))}catch(e){}})})})();
 $('ppBtn').onclick=()=>ppOpen();$('wkBtn').onclick=()=>wkOpen();
 /* الشريط بتاع المقايسة يفضل ظاهر فوق وانت بتنزل (من غير ما نغيّر سلوك باقي الصفحة) */
 (function(){const bar=$('curBar');if(!bar)return;const ph=document.createElement('div');ph.id='curBarPh';bar.before(ph);let raf=0;
@@ -1905,12 +1923,18 @@ function tdRender(){const box=$('tdBody');box.replaceChildren();const today=ymd(
   L.forEach(x=>{const inReg=!!(LOG[x.est]||LVREG[x.est]);sec.append(tdRow({est:x.est,tm:x.time||'—',title:'المقايسة '+x.est,sub:[x.branch,x.station&&'محطة '+x.station,x.consultant,x.desc].filter(Boolean).join(' · '),
    tags:inReg?[]:[['مش في السجل','w']],go:()=>tdRecOpen(x.est)}))})});
  /* ملخص */
- const tl=items.filter(x=>x.date===today).length,tn=items.filter(x=>x.date===nxt).length;$('tdSum').textContent=(tl?tl+' فحص النهارده':'مفيش فحوصات النهارده')+' · '+(tn?tn+' بكرة':'مفيش بكرة');
- const pb=document.createElement('button');pb.type='button';pb.className='ghost sm tdpp';pb.textContent='🧭 مسار المقايسات';pb.onclick=()=>{if(!splitOn())$('tdModal').classList.add('hidden');ppOpen()};box.append(pb)}
-function tdOpen(){$('tdModal').classList.remove('hidden');tdRender();bnPaint();
+ const tl=items.filter(x=>x.date===today).length,tn=items.filter(x=>x.date===nxt).length;$('tdSum').textContent=(tl?tl+' فحص النهارده':'مفيش فحوصات النهارده')+' · '+(tn?tn+' بكرة':'مفيش بكرة')}
+/* ===================== شغلي: تبويبات النهارده / الأسبوع / المسار ===================== */
+var WT=[['td','📅 النهارده','tdModal'],['wk','🗓 الأسبوع','wkModal'],['pp','🧭 المسار','ppModal']];
+function wtStrip(id){const m=$(id);if(!m)return;const box=m.querySelector('.svbox');if(!box)return;let st=box.querySelector(':scope > .worktabs');
+ if(!st){st=document.createElement('div');st.className='worktabs';WT.forEach(([k,t,mid])=>{const b=document.createElement('button');b.type='button';b.dataset.wt=k;b.textContent=t;b.onclick=()=>wtGo(k);st.append(b)});
+  const h=box.querySelector(':scope > .svhead');if(h)h.after(st);else box.prepend(st)}
+ st.querySelectorAll('button').forEach(b=>b.classList.toggle('on',WT.find(x=>x[0]===b.dataset.wt)[2]===id))}
+function wtGo(k){WT.forEach(([x,t,mid])=>{if(x!==k){const m=$(mid);if(m)m.classList.add('hidden')}});if(k==='td')tdOpen();else if(k==='wk')wkOpen();else ppOpen()}
+function tdOpen(){$('tdModal').classList.remove('hidden');wtStrip('tdModal');tdRender();bnPaint();
  const bt=document.querySelector('#botnav [data-bn=today]');if(bt)bt.classList.add('on')}
 (function(){const m=document.createElement('div');m.className='svmodal hidden';m.id='tdModal';
- m.innerHTML='<div class="svbox tdbox"><div class="svhead"><h2>📅 النهارده</h2><button class="ghost sm" id="tdClose" type="button">✕</button></div><div class="tdhead"><b id="tdDate"></b><span id="tdSum"></span></div><div id="tdBody"></div></div>';
+ m.innerHTML='<div class="svbox tdbox"><div class="svhead"><h2>📅 شغلي</h2><button class="ghost sm" id="tdClose" type="button">✕</button></div><div class="tdhead"><b id="tdDate"></b><span id="tdSum"></span></div><div id="tdBody"></div></div>';
  document.body.append(m);const close=()=>{m.classList.add('hidden');bnPaint()};$('tdClose').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
  $('tdBtn').onclick=tdOpen;
  let on=true;try{on=localStorage.getItem('secpc:todayOpen')!=='0'}catch(e){}$('optToday').checked=on;$('optToday').onchange=()=>lsSet('secpc:todayOpen',$('optToday').checked?'1':'0');
