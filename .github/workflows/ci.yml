@@ -1,0 +1,64 @@
+# فحص ونشر: مع كل تحديث على main الاختبارات بتشتغل، ولو نجحت بس الأداة بتتنشر على الموبايل والكمبيوتر وتتعلّم برقم نسختها
+name: فحص ونشر
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  test:
+    name: الاختبارات
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: المصدر مطابق للملفات المنشورة + رقم النسخة
+        run: python3 tools/build.py --check
+      - name: الكود مفيهوش أخطاء كتابة
+        run: node --check app.js && node --check layouts.js && node --check sw.js
+      - name: تجهيز المتصفح
+        run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: تجربة الأداة على كمبيوتر وموبايل
+        run: python3 tests/smoke.py
+  deploy:
+    name: النشر
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: ملفات الأداة بس (من غير المصدر والاختبارات)
+        run: |
+          mkdir _site
+          git ls-files | grep -vE '^(\.github|src|tests|tools)/|^README' | xargs -d '\n' -I{} cp --parents {} _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: d
+        uses: actions/deploy-pages@v4
+  tag:
+    name: تعليم النسخة
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: كل نسخة (vNN) تاخد علامة عشان نقدر نرجعلها
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git log --format='%H %s' | while read -r h s; do
+            v=$(echo "$s" | grep -oE '^v[0-9]+' || true)
+            if [ -n "$v" ] && ! git rev-parse -q --verify "refs/tags/$v" >/dev/null; then git tag "$v" "$h"; echo "علامة $v"; fi
+          done
+          git push origin --tags

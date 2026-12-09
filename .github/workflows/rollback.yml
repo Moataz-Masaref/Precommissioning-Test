@@ -1,0 +1,35 @@
+# الرجوع لنسخة قديمة: Actions ← «الرجوع لنسخة قديمة» ← Run workflow ← اكتب رقم النسخة (مثلاً v78) ← Run
+name: الرجوع لنسخة قديمة
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'رقم النسخة اللي ترجعلها (مثلاً v78)'
+        required: true
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  rollback:
+    name: نشر النسخة ${{ inputs.version }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.version }}' }
+      - name: ملفات الأداة من النسخة ${{ inputs.version }}
+        run: |
+          mkdir _site
+          git ls-files | grep -vE '^(\.github|src|tests|tools)/|^README' | xargs -d '\n' -I{} cp --parents {} _site/
+          ls _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: d
+        uses: actions/deploy-pages@v4
