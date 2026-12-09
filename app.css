@@ -995,6 +995,7 @@ html.dfx input[type=date]::-webkit-datetime-edit{opacity:0}
 .resnote{grid-column:1/-1;font-size:13px;color:#7a4b00;background:#fff6dd;border:1px solid #f1d58a;border-radius:8px;padding:6px 10px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 html[data-theme=dark] .resnote{color:#ffd78a;background:rgba(240,195,107,.12);border-color:rgba(240,195,107,.4)}
 .pp-h .resnote{margin-top:6px}
+.xldst{margin-top:8px;font-size:12.5px;color:var(--mut);background:var(--soft);border:1px dashed var(--line);border-radius:8px;padding:6px 10px}
 /* ===== مسار المقايسات ===== */
 #ppModal{z-index:300}
 .ppbox{width:min(980px,100%)!important}
