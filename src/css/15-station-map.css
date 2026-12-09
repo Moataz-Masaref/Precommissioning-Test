@@ -1,0 +1,7 @@
+/* ===== موقع المحطة ===== */
+.locbtn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;font-size:13.5px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--navy2);margin:0 0 10px}
+.locbtn:hover{border-color:var(--teal)}
+html[data-theme=dark] .locbtn{color:var(--txt)}
+.mbtns .locbtn{margin:0}
+.tdrow .pin,.wk-row .pin{flex:none;text-decoration:none;font-size:16px;padding:2px 6px;border-radius:8px}
+.tdrow .pin:hover,.wk-row .pin:hover{background:var(--soft)}

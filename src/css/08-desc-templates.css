@@ -1,0 +1,8 @@
+/* ===== قوالب وصف الفحص ===== */
+.dtpl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-4px}
+.dtpl .dt{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;min-height:0;box-shadow:none}
+.dtpl .dt:hover{border-color:var(--teal)}
+.dtpl .dt i{font-style:normal;color:var(--mut);font-size:11px;padding:0 2px;border-radius:50%}
+.dtpl .dt i:hover{color:#c0392b}
+.dtpl .dt.add{background:transparent;border-style:dashed;color:var(--teal)}
+.dtpl small{color:var(--mut);font-size:12px;width:100%}

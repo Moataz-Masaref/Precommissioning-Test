@@ -1,0 +1,25 @@
+/* ===== كليشات لكذا مقايسة ===== */
+.bcbox{width:min(900px,100%)!important}
+.bcdef{display:grid;grid-template-columns:150px 120px 1fr auto;gap:8px;align-items:end;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.bcdef label,.bcrow label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.bcdef input,.bcrow input{width:100%;min-width:0}
+.bcsrch{display:flex;gap:8px;align-items:center;margin:8px 0}
+.bcsrch input{flex:1}
+.bccand{max-height:28vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.bccand label{display:flex;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+.bccand label:last-child{border-bottom:0}
+.bccand label:hover{background:var(--soft)}
+.bccand label b{min-width:92px}
+.bccand label span{color:var(--mut);flex:1;min-width:0}
+.bccand label em{font-style:normal;font-size:11px;color:var(--teal);white-space:nowrap}
+.bcsrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}
+.bcsrc>span{font-size:12.5px;color:var(--mut)}
+.bcchips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;order:3}
+.bcsrc [data-upb]{margin-inline-start:auto}
+.bcchips button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.bcsel h3{margin:14px 0 6px;font-size:14px}
+.bcrow{display:grid;grid-template-columns:minmax(110px,150px) 140px 110px 1fr auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px dashed var(--line)}
+.bcrow .bcest b{display:block;font-size:14px}.bcrow .bcest small{color:var(--mut);font-size:11.5px}
+.bcfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.bcempty{padding:14px;text-align:center;color:var(--mut);font-size:13px}
+@media(max-width:700px){.bcdef{grid-template-columns:1fr 1fr}.bcdef .full{grid-column:1/-1}.bcrow{grid-template-columns:1fr 1fr}.bcrow .bcest,.bcrow .bcdesc{grid-column:1/-1}.bcrow>button{justify-self:start}}

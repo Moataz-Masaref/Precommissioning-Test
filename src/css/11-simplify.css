@@ -1,0 +1,32 @@
+/* ===== تبسيط الواجهة ===== */
+.worktabs{display:flex;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;margin:2px 0 12px}
+.worktabs button{flex:1;background:transparent;color:var(--mut);border:0;box-shadow:none;font-weight:700;padding:8px 6px;border-radius:9px;min-height:0;font-size:14px}
+.worktabs button.on{background:var(--card);color:var(--navy2);box-shadow:0 1px 4px rgba(13,43,78,.15)}
+html[data-theme=dark] .worktabs button.on{color:var(--txt)}
+.mmore{position:relative;flex:0 0 auto}
+.mmore>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:100%;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--navy2);font-weight:700;white-space:nowrap;user-select:none}
+.mmore>summary::-webkit-details-marker{display:none}
+.mmore[open]>summary{border-color:var(--teal)}
+.mmore .mmenu{position:absolute;bottom:calc(100% + 6px);left:0;z-index:60;min-width:250px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(13,43,78,.22);padding:6px;display:flex;flex-direction:column;gap:4px}
+.mmore .mmenu button{min-width:0;flex:none;width:100%;justify-content:flex-start;text-align:right;border:0;box-shadow:none;background:transparent}
+.mmore .mmenu button:hover{background:var(--soft)}
+.edbanner.fold{cursor:pointer;user-select:none}
+.edbanner.fold .mtog{font-size:12px;font-weight:700;color:var(--mut);margin-inline-start:auto;padding:0 6px}
+.edbanner.fold:not(.open) .mchip{display:none}
+.edbanner.fold:not(.open){padding-top:8px;padding-bottom:8px}
+.wk-row .go{flex:none;color:var(--mut);font-size:18px;padding:0 2px}
+.wk-row .wk-more{flex:none;font-size:18px;line-height:1;padding:4px 10px;min-height:0}
+.popmenu{position:fixed;z-index:400;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(13,43,78,.25);padding:6px;display:flex;flex-direction:column;gap:2px}
+.popmenu button{background:transparent;color:var(--txt);border:0;box-shadow:none;text-align:right;justify-content:flex-start;padding:9px 12px;border-radius:8px;font-weight:600;min-height:0}
+.popmenu button:hover{background:var(--soft)}
+.popmenu button.bad{color:#c0392b}
+.setgrp{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--card)}
+.setgrp>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:800;font-size:15.5px;color:var(--navy2);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.setgrp>summary::-webkit-details-marker{display:none}
+.setgrp>summary::after{content:"▾";margin-inline-start:auto;color:var(--mut);transition:transform .15s}
+.setgrp[open]>summary::after{transform:rotate(180deg)}
+.setgrp>summary small{font-weight:500;font-size:12px;color:var(--mut)}
+.setgrp[open]>summary{border-bottom:1px solid var(--line)}
+.setgrp>.setsec{margin:0 14px;padding:12px 0}
+html[data-theme=dark] .setgrp>summary{color:var(--txt)}
+@media (max-width:700px){.mmore{flex:1 1 100%}.mmore>summary{width:100%}.mmore .mmenu{left:0;right:0;min-width:0}.worktabs button{font-size:13px}}

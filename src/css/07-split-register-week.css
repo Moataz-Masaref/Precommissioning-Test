@@ -1,0 +1,47 @@
+/* ===== شاشة مقسومة + جدول السجل + جدول الأسبوع ===== */
+.lgtbl th.so{cursor:pointer;user-select:none}
+.lgtbl th.so:hover{filter:brightness(1.15)}
+.lgtbl th .ar{font-size:10px;opacity:.9;margin-inline-start:4px}
+.lgtbl .fx1,.lgtbl .fx2{position:sticky;z-index:1}
+.lgtbl .fx1{inset-inline-start:0;width:118px;min-width:118px;max-width:118px;overflow:hidden;text-overflow:ellipsis}
+.lgtbl .fx2{inset-inline-start:118px;box-shadow:inset -1px 0 0 var(--line)}
+.lgtbl[dir=ltr] .fx2{box-shadow:inset -1px 0 0 var(--line)}
+.lgtbl:not([dir=ltr]) .fx2{box-shadow:inset 1px 0 0 var(--line)}
+.lgtbl td.fx1,.lgtbl td.fx2{background:var(--card)}
+.lgtbl tr:nth-child(even) td.fx1,.lgtbl tr:nth-child(even) td.fx2{background:#f9fbfd}
+html[data-theme=dark] .lgtbl tr:nth-child(even) td.fx1,html[data-theme=dark] .lgtbl tr:nth-child(even) td.fx2{background:var(--card)}
+.lgtbl th.fx1,.lgtbl th.fx2{z-index:3}
+.lgtbl tbody tr.sel td{background:#fff3c4!important}
+.lgtbl tbody tr.sel td.fx2{box-shadow:inset 0 0 0 0 transparent}
+html[data-theme=dark] .lgtbl tbody tr.sel td{background:#3d3516!important}
+.rtbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 8px;position:relative}
+.rtsort{font-size:13px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}
+.rtsort button{padding:2px 8px;font-size:12px}
+.rtmenu{position:absolute;top:100%;inset-inline-start:0;z-index:40;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(13,43,78,.18);padding:12px;width:min(520px,92vw);max-height:60vh;overflow:auto}
+.rtmenu h4{margin:10px 0 6px;font-size:13px;color:var(--mut)}
+.rtmenu h4:first-child{margin-top:0}
+.rtmenu .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rtmenu select{flex:1;min-width:160px}
+.rtmenu .cks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px}
+.rtmenu label{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer;padding:3px 0}
+.rtmenu .g{grid-column:1/-1;font-weight:700;font-size:12.5px;color:var(--navy2);margin-top:4px}
+@media (max-width:700px){
+ .rtmenu .colsec{display:none}
+}
+.wk-row{cursor:pointer;transition:border-color .15s}
+.wk-row:hover{border-color:var(--teal)}
+.wk-row .go{color:var(--teal);font-size:12px;white-space:nowrap;margin-inline-start:auto}
+.wk-foot .btns{display:flex;gap:8px;flex-wrap:wrap}
+.wk-hint{font-size:12.5px;color:var(--mut);margin:2px 0 6px}
+/* شاشة مقسومة على الشاشات الكبيرة: المقايسة تفتح جنب السجل بدل ما تغطيه */
+@media (min-width:1100px){
+ html:not([data-split="0"]) .edmodal{left:0;right:auto;width:min(44vw,640px);background:transparent;padding:0;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html:not([data-split="0"]) .edmodal.open{animation:splitIn .22s ease-out}
+ html:not([data-split="0"]) .edmodal>.card{max-width:none;margin:0;min-height:100%;border-radius:0;box-shadow:10px 0 40px rgba(13,43,78,.2);border:0;border-inline-end:1px solid var(--line)}
+ html:not([data-split="0"]) body.modalopen{overflow:auto}
+ html:not([data-split="0"]) body.splitopen{padding-left:min(44vw,640px)}
+ html:not([data-split="0"]) body.splitopen .lgtbl-wrap{max-height:calc(100vh - 220px)}
+ html:not([data-split="0"]) body.splitopen :is(#tdModal,#ppModal,#wkModal){left:min(44vw,640px);background:rgba(10,25,45,.22);padding:3vh 18px}
+ html:not([data-split="0"]) body.splitopen :is(#tdModal,#ppModal,#wkModal) .svbox{width:min(100%,980px)!important;max-height:94vh;overflow-y:auto}
+}
+@keyframes splitIn{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
