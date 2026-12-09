@@ -988,6 +988,10 @@ html[data-theme=dark] .worktabs button.on{color:var(--txt)}
 .setgrp>.setsec{margin:0 14px;padding:12px 0}
 html[data-theme=dark] .setgrp>summary{color:var(--txt)}
 @media (max-width:700px){.mmore{flex:1 1 100%}.mmore>summary{width:100%}.mmore .mmenu{left:0;right:0;min-width:0}.worktabs button{font-size:13px}}
+/* ===== خانات التاريخ DD-MM-YYYY ===== */
+html.dfx input[type=date]::-webkit-datetime-edit{opacity:0}
+.dfov{position:absolute;display:flex;align-items:center;pointer-events:none;white-space:nowrap;overflow:hidden;direction:ltr;box-sizing:border-box;font-variant-numeric:tabular-nums;z-index:1}
+.dfov.ph{opacity:.55}
 /* ===== مسار المقايسات ===== */
 #ppModal{z-index:300}
 .ppbox{width:min(980px,100%)!important}

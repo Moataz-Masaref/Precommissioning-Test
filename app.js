@@ -457,10 +457,13 @@ function initMsg(){
  Object.keys(saved).forEach(k=>{M[k]=saved[k];EDITED[k]=true});
  renderMsg(true)}
 function onQtyChange(){}
-function fmtDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?m[3]+'-'+m[2]+'-'+m[1]:''}
+function fmtDateRaw(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?m[3]+'-'+m[2]+'-'+m[1]:''}
+/* صيغة التاريخ في الأداة كلها: DD-MM-YYYY (العلامة الخفية في الأول بتمنع إن التاريخ يتقلب جنب الكلام العربي) */
+function fmtDate(d){const r=fmtDateRaw(d);return r?'\u200E'+r.replace(/-/g,'\u2011'):''}
+function fmtDateMsg(d){const r=fmtDateRaw(d);return r?'\u200E'+r:''}  /* للرسايل والإكسيل: شرطة عادية */
 function fmtTime(t){const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return '';let h=+m[1];const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+m[2]+' '+ap}
 function msgText(){return ['طلب اختبار ما قبل التشغيل','المقاول: '+M.contractor,'الاستشاري : '+M.consultant,'رقم الطلب: '+M.reqNo,'المكتب : '+M.office,'الحي: '+M.district,
- 'الموقع ( رابط ):',M.link||'','الأحداثيات: ',M.coords||'',' وصف الفحص: '+M.desc,'رقم الأشعار: '+(M.notice||''),'رقم التواصل: '+M.phone,'تاريخ الفحص: '+fmtDate(M.date),'موعد الفحص: '+fmtTime(M.time)].join('\n')}
+ 'الموقع ( رابط ):',M.link||'','الأحداثيات: ',M.coords||'',' وصف الفحص: '+M.desc,'رقم الأشعار: '+(M.notice||''),'رقم التواصل: '+M.phone,'تاريخ الفحص: '+fmtDateMsg(M.date),'موعد الفحص: '+fmtTime(M.time)].join('\n')}
 const MFIELDS=[['consultant','الاستشاري','text'],['reqNo','رقم الطلب (المقايسة)','text'],['district','الحي','text'],['notice','رقم الأشعار (رقم الفصل)','text'],['link','الموقع (رابط)','text','full'],['coords','الأحداثيات','text','full'],
  ['desc','وصف الفحص (اكتبه أنت)','text','full'],['phone','رقم التواصل','text'],['date','تاريخ الفحص','date'],['time','موعد الفحص','time'],['office','المكتب (ثابت)','text'],['contractor','المقاول (ثابت)','text']];
 const FROM_XL=['consultant','reqNo','district','link','coords','notice'];
@@ -645,7 +648,7 @@ document.querySelectorAll('#lgfilt button').forEach(b=>b.onclick=()=>{lgFilter=b
 function dl(name,blob){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 $('lgcsv').onclick=()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
  const rows=[['الكود الداخلي للفرع','رقم المقايسه','نوع أمر العمل','نوع الشبكة','تاريخ الفحص','الأستشاري','المنطقة','رقم المحطة','مشرف الأصول'].concat(EQS,['عدد الكابلات','تم أختبار','توقيع الأستشاري','ختم الأستشاري','توقيع الأصول','أرسال الأيميل لأعتماد الأصول','إضافة البنود وكشف الإنجاز في Odoo','تم الأنتهاء','ملاحظات','الحالة'])];
- Object.values(LOG).sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(l=>{const s=recStatus(l);rows.push([l.branch,l.est,l.wtype,l.net,l.date,l.consultant,l.region,l.station,l.supervisor].concat(EQS.map(e=>{const v=(l.eq||{})[e];return v==='done'?'✔':(v==='req'?'مطلوب':'')}),[l.cabTotal,l.cabDone,l.sigC,l.stampC,l.sigA,l.email,l.odoo,l.done,l.note,s.complete?'مكتملة':'ناقصة']))});
+ Object.values(LOG).sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(l=>{const s=recStatus(l);rows.push([l.branch,l.est,l.wtype,l.net,fmtDateRaw(l.date)||l.date,l.consultant,l.region,l.station,l.supervisor].concat(EQS.map(e=>{const v=(l.eq||{})[e];return v==='done'?'✔':(v==='req'?'مطلوب':'')}),[l.cabTotal,l.cabDone,l.sigC,l.stampC,l.sigA,l.email,l.odoo,l.done,l.note,s.complete?'مكتملة':'ناقصة']))});
  dl('سجل-الأصول.csv',new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))};
 $('lgjson').onclick=()=>dl('سجل-الأصول-نسخة-احتياطية.json',new Blob([JSON.stringify(LOG)],{type:'application/json'}));
 $('lgimp').onclick=()=>$('lgfile').click();
@@ -781,7 +784,7 @@ function regAlertFill(el){
  if(rec){
   const s=recStatus(rec);
   if(s.complete){el.classList.add('ok');ttl.textContent='✔ المقايسة '+est+' موجودة في سجل الأصول — تم الانتهاء';
-   const p=document.createElement('span');p.textContent='كل البيانات مكتملة وتم الأختبار لكل المعدات'+(rec.date?' (تاريخ الفحص '+rec.date+')':'')+'.';el.append(p)}
+   const p=document.createElement('span');p.textContent='كل البيانات مكتملة وتم الأختبار لكل المعدات'+(rec.date?' (تاريخ الفحص '+(fmtDate(rec.date)||rec.date)+')':'')+'.';el.append(p)}
   else{el.classList.add('bad');ttl.textContent='⚠ المقايسة '+est+' موجودة في سجل الأصول — وناقصة';
    s.untested.forEach(e=>{const m=document.createElement('span');m.className='mchip u';m.textContent='معدة لم تُختبر: '+e;el.append(m)});
    s.miss.forEach(x=>{const m=document.createElement('span');m.className='mchip m';m.textContent='ناقص: '+x;el.append(m)})}
@@ -1202,7 +1205,7 @@ function dupInfo(r,st){return (st.complete||r.done==='OK')?'✔ حالتها: ت
 function manDupCheck(){const est=$('man_estimate').value.trim(),w=$('manWarn'),l=est?Object.values(LOG).find(x=>eqKey(x.est)===eqKey(est)):null;
  if(!l){w.classList.add('hidden');return null}const st=recStatus(l);w.replaceChildren();
  const b=document.createElement('b');b.textContent='⚠ المقايسة '+l.est+' مسجلة بالفعل في سجل الأصول';const p=document.createElement('div');
- p.textContent=dupInfo(l,st)+' · الكود: '+(l.branch||'—')+' · المحطة: '+(l.station||'—')+(l.date?' · تاريخ الفحص: '+l.date:'');
+ p.textContent=dupInfo(l,st)+' · الكود: '+(l.branch||'—')+' · المحطة: '+(l.station||'—')+(l.date?' · تاريخ الفحص: '+(fmtDate(l.date)||l.date):'');
  const o=document.createElement('button');o.type='button';o.className='ghost sm';o.textContent='فتحها في السجل';o.onclick=()=>{$('manModal').classList.add('hidden');setTab('log');openEditor(l,'edit')};
  w.append(b,p,o);w.classList.remove('hidden');return l}
 function manGo(){const v={};MAN_F.forEach(([k])=>v[k]=$('man_'+k).value.trim());
@@ -1399,11 +1402,11 @@ async function wkXlsx(){const rows=wkRows();if(!rows.length)return;progStart('ج
   +WK_COL.map((c,i)=>'<xf numFmtId="0" fontId="0" fillId="'+(3+i)+'" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="'+(3+i)+'" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1" readingOrder="2"/></xf>').join('')
   +'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
  const cell=(r,ci,v,s)=>'<c r="'+L[ci]+r+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+xesc(v)+'</t></is></c>';
- let sd='<row r="1" ht="30" customHeight="1">'+cell(1,0,'الجدول الأسبوعي لاختبارات ما قبل التشغيل — من السبت '+fmtDate(a)+' إلى الخميس '+fmtDate(b),1)+'</row>';
+ let sd='<row r="1" ht="30" customHeight="1">'+cell(1,0,'الجدول الأسبوعي لاختبارات ما قبل التشغيل — من السبت '+fmtDateMsg(a)+' إلى الخميس '+fmtDateMsg(b),1)+'</row>';
  sd+='<row r="2" ht="26" customHeight="1">'+H.map((h,i)=>cell(2,i,h,2)).join('')+'</row>';
  const merges=['A1:I1'];let r=3,gStart=3,gDate=null;
  rows.forEach((d,k)=>{const di=new Date(d.date+'T00:00').getDay(),sc=3+2*di,sr=sc+1;
-  const v=[WK_DAYS[di],fmtDate(d.date),fmtTime(d.time),d.branch,d.est,d.station,d.region,d.consultant,d.desc];
+  const v=[WK_DAYS[di],fmtDateRaw(d.date),fmtTime(d.time),d.branch,d.est,d.station,d.region,d.consultant,d.desc];
   sd+='<row r="'+r+'" ht="22" customHeight="1">'+v.map((x,i)=>cell(r,i,x,i===8?sr:sc)).join('')+'</row>';
   if(gDate!==d.date){if(gDate&&r-1>gStart){merges.push('A'+gStart+':A'+(r-1),'B'+gStart+':B'+(r-1))}gDate=d.date;gStart=r}r++});
  if(r-1>gStart)merges.push('A'+gStart+':A'+(r-1),'B'+gStart+':B'+(r-1));
@@ -1419,7 +1422,7 @@ async function wkXlsx(){const rows=wkRows();if(!rows.length)return;progStart('ج
  z.file('xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
  z.file('xl/styles.xml',styles);z.file('xl/worksheets/sheet1.xml',sheet);
  progSet(80,'بيحفظ الملف…');const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
- const fn='جدول-الأسبوع-'+fmtDate(a)+'.xlsx';saveBlob(blob,fn);progEnd(true,'✔ اتحمّل '+fn);toast('✔ اتحمّل جدول الأسبوع ('+rows.length+' مقايسة)')}
+ const fn='جدول-الأسبوع-'+fmtDateRaw(a)+'.xlsx';saveBlob(blob,fn);progEnd(true,'✔ اتحمّل '+fn);toast('✔ اتحمّل جدول الأسبوع ('+rows.length+' مقايسة)')}
  catch(e){console.error(e);progEnd(false,'⚠ '+(e.message||e))}}
 $('wkPrev').onclick=()=>{WK.userSet=true;WK.start.setDate(WK.start.getDate()-7);wkRender()};$('wkNext').onclick=()=>{WK.userSet=true;WK.start.setDate(WK.start.getDate()+7);wkRender()};$('wkModal').addEventListener('click',e=>{if(e.target.id==='wkClose'||e.target.id==='wkModal')WK.userSet=false});
 
@@ -1631,6 +1634,29 @@ function popMenu(anchor,items){document.querySelectorAll('.popmenu').forEach(x=>
 /* أقسام الإعدادات: بتفتكر اللي كان مفتوح (أول مرة: «الشغل» بس مفتوح) */
 (function(){let st={work:1};try{st=JSON.parse(localStorage.getItem('secpc:setgrp')||'null')||st}catch(e){}
  document.querySelectorAll('#setModal .setgrp').forEach(d=>{d.open=!!st[d.dataset.g];d.addEventListener('toggle',()=>{st[d.dataset.g]=d.open?1:0;try{localStorage.setItem('secpc:setgrp',JSON.stringify(st))}catch(e){}})})})();
+/* ===================== خانات التاريخ: تظهر DD-MM-YYYY مهما كانت لغة الجهاز ===================== */
+/* الخانة نفسها بتفضل خانة تاريخ عادية (والتقويم بيفتح زي ما هو)، بس الرقم المكتوب جواها بيتعرض بصيغتنا */
+(function(){let ok=false;try{ok=CSS.supports('selector(::-webkit-datetime-edit)')}catch(e){}if(!ok)return;
+ document.documentElement.classList.add('dfx');
+ const VD=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+ const ro=typeof ResizeObserver==='function'?new ResizeObserver(es=>es.forEach(e=>place(e.target))):null;
+ function place(i){const o=i._dov;if(!o)return;if(!i.isConnected||!i.offsetWidth){o.style.display='none';return}
+  const cs=getComputedStyle(i),rtlIn=cs.direction==='rtl';o.style.display='';
+  o.style.left=i.offsetLeft+'px';o.style.top=i.offsetTop+'px';o.style.width=i.offsetWidth+'px';o.style.height=i.offsetHeight+'px';
+  o.style.fontSize=cs.fontSize;o.style.fontFamily=cs.fontFamily;o.style.fontWeight=cs.fontWeight;o.style.color=cs.color;
+  const pl=parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth),pr=parseFloat(cs.paddingRight)+parseFloat(cs.borderRightWidth);
+  o.style.paddingLeft=(pl+(rtlIn?26:0))+'px';o.style.paddingRight=(pr+(rtlIn?0:26))+'px';
+  const ta=cs.textAlign;o.style.justifyContent=ta==='center'?'center':(ta==='left'||(ta==='start'&&!rtlIn)||(ta==='end'&&rtlIn))?'flex-start':'flex-end'}
+ function paint(i){const o=i._dov;if(!o)return;const v=VD.get.call(i);const t=fmtDateRaw(v);o.textContent=t||'يوم-شهر-سنة';o.classList.toggle('ph',!t);place(i)}
+ function hook(i){if(i._dov||i.type!=='date')return;const par=i.parentElement;if(par&&getComputedStyle(par).position==='static')par.style.position='relative';const o=document.createElement('span');o.className='dfov';o.setAttribute('aria-hidden','true');i._dov=o;i.after(o);
+  Object.defineProperty(i,'value',{configurable:true,get(){return VD.get.call(this)},set(v){VD.set.call(this,v);paint(this)}});
+  i.addEventListener('input',()=>paint(i));i.addEventListener('change',()=>paint(i));
+  i.addEventListener('click',()=>{try{if(!i.disabled&&!i.readOnly)i.showPicker()}catch(e){}});
+  if(ro)ro.observe(i);paint(i)}
+ const scan=root=>{if(root.matches&&root.matches('input[type=date]'))hook(root);if(root.querySelectorAll)root.querySelectorAll('input[type=date]').forEach(hook)};
+ scan(document.body);
+ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true});
+ addEventListener('resize',()=>document.querySelectorAll('input[type=date]').forEach(i=>{if(i._dov)place(i)}))})();
 $('ppBtn').onclick=()=>ppOpen();$('wkBtn').onclick=()=>wkOpen();
 /* الشريط بتاع المقايسة يفضل ظاهر فوق وانت بتنزل (من غير ما نغيّر سلوك باقي الصفحة) */
 (function(){const bar=$('curBar');if(!bar)return;const ph=document.createElement('div');ph.id='curBarPh';bar.before(ph);let raf=0;
@@ -1674,7 +1700,7 @@ async function wkPdf(){const rows=wkRows();if(!rows.length)return;const [a,b]=wk
   const pages=[];for(let i=0;i<chunks.length;i++){progSet(20+70*i/chunks.length,'بيرسم صفحة '+(i+1)+' من '+chunks.length+'…');host.replaceChildren(page(chunks[i],i+1,chunks.length));
    await Promise.all([...host.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):0));
    const cv=await domToCanvas(host.firstChild,2);pages.push({w:842,h:595,ops:[{img:{bytes:dataUrlBytes(cv.toDataURL('image/jpeg',0.9)),iw:cv.width,ih:cv.height},x:0,y:0,w:842,h:595}]});cv.width=cv.height=1}
-  const fn='جدول-الأسبوع-'+fmtDate(a)+'.pdf';saveBlob(buildPdf(pages),fn);progEnd(true,'✔ اتحمّل '+fn);toast('✔ اتحمّل جدول الأسبوع PDF ('+pages.length+' صفحة)')}
+  const fn='جدول-الأسبوع-'+fmtDateRaw(a)+'.pdf';saveBlob(buildPdf(pages),fn);progEnd(true,'✔ اتحمّل '+fn);toast('✔ اتحمّل جدول الأسبوع PDF ('+pages.length+' صفحة)')}
  catch(e){console.error(e);progEnd(false,'⚠ تعذر عمل PDF: '+(e.message||e))}finally{host.remove()}}
 $('wkXlsx').onclick=wkXlsx;$('wkPdf').onclick=wkPdf;$('wkClose').onclick=()=>$('wkModal').classList.add('hidden');$('wkModal').onclick=e=>{if(e.target.id==='wkModal')$('wkModal').classList.add('hidden')};
 ['wkOpenMsg','wkOpenMain'].forEach(i=>{const b=$(i);if(b)b.onclick=wkOpen});
@@ -1753,7 +1779,7 @@ function gsRender(){const q=$('gsQ').value,box=$('gsRes');box.replaceChildren();
  try{const pl=ppList().filter(o=>matchVals([o.est,o.branch,o.station,o.region],q));if(pl.length){PP.hl='';const h=document.createElement('div');h.className='gsgrp';h.textContent='🧭 مسار المقايسة ('+pl.length+')';box.append(h);
   const w=document.createElement('div');w.className='pplist gspp';pl.slice(0,4).forEach(o=>w.append(ppRow(o)));box.append(w);
   if(pl.length>4){const b=document.createElement('button');b.type='button';b.className='ghost sm';b.textContent='🧭 اعرض الكل في المسار ('+pl.length+')';b.onclick=()=>{$('gsModal').classList.add('hidden');ppOpen({q,f:'all'})};box.append(b)}}}catch(e){}
- grp('سجل الأصول MV',Object.values(LOG).filter(l=>matchVals([l.est,l.branch,l.station,l.region],q)),l=>{const st=recStatus(l);return row(l.est,l.branch,[l.station&&'محطة '+l.station,l.region,l.date].filter(Boolean).join(' · '),bd(st.complete,st.complete?'✔ تم الانتهاء':'⚠ ناقصة'),()=>{setTab('log');openEditor(l,'edit')})});
+ grp('سجل الأصول MV',Object.values(LOG).filter(l=>matchVals([l.est,l.branch,l.station,l.region],q)),l=>{const st=recStatus(l);return row(l.est,l.branch,[l.station&&'محطة '+l.station,l.region,fmtDate(l.date)||l.date].filter(Boolean).join(' · '),bd(st.complete,st.complete?'✔ تم الانتهاء':'⚠ ناقصة'),()=>{setTab('log');openEditor(l,'edit')})});
  grp('سجل LV',Object.values(LVREG).filter(r=>matchVals([r.est,r.branch,r.station],q)),r=>{const st=lvrStatus(r);return row(r.est,r.branch,[r.station&&'محطة '+r.station,r.region].filter(Boolean).join(' · '),bd(st.complete,st.complete?'✔ مكتمل':'⚠ ناقص'),()=>{setTab('lv');document.querySelector('[data-lvt=reg]').click();lvrOpen(r,'edit')})});
  grp('النماذج المحفوظة',Object.values(SVL).filter(x=>x.kind!=='clx'&&x.kind!=='cfg'&&x.kind!=='pipe'&&matchVals([x.est,x.branch,x.station],q)),x=>row(x.est,x.branch,(x.label||'')+' · '+(x.savedAt||''),null,()=>svOpenItem(x)));
  if(!box.children.length){const d=document.createElement('div');d.className='res none';d.textContent='لا توجد نتائج';box.append(d)}
@@ -1901,7 +1927,7 @@ function applyTheme(t){if(!THEMES.some(x=>x[0]===t))t='blue';const D=document.do
 
 /* ===================== صفحة النهارده ===================== */
 const AR_DAYS=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
-function tdDayLbl(iso){const d=new Date(iso+'T00:00');return AR_DAYS[d.getDay()]+' '+d.getDate()+'-'+(d.getMonth()+1)}
+function tdDayLbl(iso){const d=new Date(iso+'T00:00');return AR_DAYS[d.getDay()]+' '+fmtDate(iso)}
 function tdNextWork(){const d=new Date();d.setDate(d.getDate()+1);if(d.getDay()===5)d.setDate(d.getDate()+1);return ymd(d)}   /* بكرة (ولو جمعة يبقى السبت) */
 function tdRecOpen(est,kind){const m=LOG[est],l=LVREG[est];if(!splitOn())$('tdModal').classList.add('hidden');
  if(kind!=='lv'&&m){setTab('log');openEditor(m,'edit')}else if(l){setTab('lv');const t=document.querySelector('[data-lvt=reg]');if(t)t.click();lvrOpen(l,'edit')}else if(m){setTab('log');openEditor(m,'edit')}
@@ -1914,7 +1940,7 @@ function tdEmpty(sec,t){const e=document.createElement('div');e.className='tdemp
 function tdMissMV(l){const s=recStatus(l);return s.untested.map(e=>e+' لم يُختبر').concat(OKF.filter(([k])=>l[k]!=='OK').map(x=>x[1]))}
 function tdAgeDays(d){if(!d)return null;const t=new Date(String(d).slice(0,10)+'T00:00');if(isNaN(t))return null;return Math.floor((Date.now()-t)/86400000)}
 function tdRender(){const box=$('tdBody');box.replaceChildren();const today=ymd(new Date()),nxt=tdNextWork();
- $('tdDate').textContent=tdDayLbl(today)+'-'+new Date().getFullYear();
+ $('tdDate').textContent=tdDayLbl(today);
  /* 1) الفحوصات */
  const items=wkItems().sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
  [[today,'🗓','فحوصات النهارده'],[nxt,'⏭','فحوصات '+(new Date(nxt+'T00:00').getDay()===6&&new Date().getDay()===4?'السبت':'بكرة')+' ('+tdDayLbl(nxt)+')']].forEach(([d,ic,t])=>{
@@ -1998,10 +2024,10 @@ function rtCols(kind){
   .concat(LVR_OK.map(([k,l])=>({id:k,l,v:r=>r[k]||'',cls:r=>'ok '+rtOkCls(r[k],'g','r')})))
   .concat([{id:'note',l:'ملاحظات'},{id:'status',l:'الحالة',sv:r=>lvrStatus(r).complete?1:0,badge:r=>{const s=lvrStatus(r),b=document.createElement('span');b.className='sbdg '+(s.complete?'ok':'bad');b.textContent=s.complete?'✔ مكتمل':'ناقص'+(s.un.length?' · '+s.un.join('، '):'');return b}}])}
 function rtHidden(kind){try{return new Set(JSON.parse(localStorage.getItem('secpc:cols:'+kind)||'[]'))}catch(e){return new Set()}}
-function rtVal(c,r){return c.v?c.v(r):(r[c.id]==null?'':r[c.id])}
+function rtVal(c,r){const v=c.v?c.v(r):(r[c.id]==null?'':r[c.id]);return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?fmtDate(v):v}
 function rtCmp(a,b){const ea=a===''||a==null,eb=b===''||b==null;if(ea||eb)return ea&&eb?0:ea?1:-1;if(typeof a==='number'&&typeof b==='number')return a-b;return String(a).localeCompare(String(b),'ar',{numeric:true})}
 function rtSort(kind,rows){rtInit();const S=RT[kind].sort,c=S&&rtCols(kind).find(x=>x.id===S.id);
- if(!c)return rows.slice().sort((a,b)=>(b.ts||0)-(a.ts||0));const f=c.sv||(r=>rtVal(c,r));
+ if(!c)return rows.slice().sort((a,b)=>(b.ts||0)-(a.ts||0));const f=c.sv||(r=>c.v?c.v(r):(r[c.id]==null?'':r[c.id]));
  return rows.slice().sort((a,b)=>{const x=f(a),y=f(b),ex=x===''||x==null,ey=y===''||y==null;if(ex||ey)return ex&&ey?0:ex?1:-1;return S.dir*rtCmp(x,y)||((b.ts||0)-(a.ts||0))})}
 function rtSetSort(kind,id,dir){rtInit();RT[kind].sort=id?{id,dir:dir||1}:null;lsSet('secpc:rtsort',JSON.stringify({mv:RT.mv.sort,lv:RT.lv.sort}));if(kind==='mv')renderTable();else lvrRender()}
 function rtBuild(kind,rows,o){rtInit();const H=rtHidden(kind),cols=rtCols(kind).filter(c=>c.fixed||!H.has(c.id)),S=RT[kind].sort,th=o.head,tb=o.body;
