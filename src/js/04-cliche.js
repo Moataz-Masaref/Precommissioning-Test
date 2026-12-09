@@ -1,0 +1,73 @@
+/* ---------- Tab 2: consultant WhatsApp message ---------- */
+let tab='forms',M={},EDITED={};
+let lastMv='forms';
+var MOTION=true,HAPTIC=true,TAB_ORDER={msg:0,forms:1,log:2,lv:3},lastTabIdx=null;
+try{const m=localStorage.getItem('secpc:motion');MOTION=m?m==='1':!matchMedia('(prefers-reduced-motion: reduce)').matches;const h=localStorage.getItem('secpc:haptic');HAPTIC=h?h==='1':true}catch(e){}
+function setTab(x){const was=tab;tab=x;if((x==='log'&&was!=='log')&&typeof SYNC_URL!=='undefined'&&SYNC_URL)setTimeout(syncPull,50);if(typeof lvTitle==='function')try{lvTitle()}catch(e){}if(x!=='lv')lastMv=x;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===x));document.querySelectorAll('#toptabs button').forEach(b=>b.classList.toggle('on',b.dataset.top===(x==='lv'?'lv':'mv')));$('tabs').classList.toggle('hidden',x==='lv');
+ const ok=!!approved;
+ $('panelLV').classList.toggle('hidden',x!=='lv');['s1','sum'].forEach(i=>{const e=$(i);if(e)e.classList.toggle('lvhide',x==='lv')});
+ $('panelForms').classList.toggle('hidden',x!=='forms'||!ok);$('panelMsg').classList.toggle('hidden',x!=='msg'||!ok);$('panelLog').classList.toggle('hidden',x!=='log');
+ $('panelNeed').classList.toggle('hidden',!((x==='forms'||x==='msg')&&!ok));
+ $('steps').classList.toggle('hidden',x!=='forms');$('exportbar').classList.toggle('hidden',!(ok&&x==='forms'));
+ if((x==='msg'||x==='forms')&&ok)paintRegAlert();if(x==='msg'&&ok)renderMsg();if(x==='log')renderLog();if(x==='lv')lvRender();
+ document.body.dataset.tab=x;['s1','sum'].forEach(i=>{const e=$(i);if(e)e.classList.toggle('tabhide',x==='log')});bnPaint();
+ const prev=lastTabIdx,i=TAB_ORDER[x];lastTabIdx=i;
+ cbPaint();
+ if(prev!=null&&prev!==i)tabAnim([...document.querySelectorAll('main.wrap > section')].filter(s=>!s.classList.contains('hidden')&&!s.classList.contains('tabhide')&&s.id!=='s1'&&s.id!=='sum'),i>prev?1:-1)}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.querySelectorAll('#toptabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.top==='lv'?'lv':lastMv));
+function showTabs(){initMsg();setTab(tab==='forms'?'forms':'msg')}
+const MG='secmsg:global';
+function mgLoad(){try{return JSON.parse(localStorage.getItem(MG)||'{}')}catch(e){return{}}}
+function mgSave(){try{const g=mgLoad();['contractor','office','phone'].forEach(k=>{if(EDITED[k])g[k]=M[k]});localStorage.setItem(MG,JSON.stringify(g));
+ const r={};Object.keys(EDITED).forEach(k=>{if(!['contractor','office','phone'].includes(k))r[k]=M[k]});localStorage.setItem('secmsg:'+draftKey(),JSON.stringify(r))}catch(e){}}
+function cleanConsultant(s){s=String(s||'');if(/مكيال/.test(s))return 'المكيال السعودي';if(/سعود/.test(s))return 'سعود كونسلت';if(/الصخر/.test(s))return 'الصخرة';return cleanConsultant0(s)}
+function cleanConsultant0(s){return String(s||'').replace(/شركة\s*تطوير\s*المشاريع/g,' ').replace(/PDC/gi,' ').replace(/\b\d{4,}\b/g,' ').replace(/\s+/g,' ').trim()}
+function buildLink(loc,coord){loc=String(loc||'').trim();const bad=!loc||/search\/0\/?$/.test(loc)||/[\s"'°]/.test(loc);
+ if(!bad)return loc;const cc=String(coord||'').replace(/\s+/g,'');return cc?'https://www.google.com/maps?q='+cc:loc}
+function initMsg(){
+ const c=cols(),a=approved,g=mgLoad();let saved={};try{saved=JSON.parse(localStorage.getItem('secmsg:'+draftKey())||'{}')}catch(e){}
+ EDITED={};
+ M={contractor:g.contractor||'الأساس العريض',office:g.office||'الخرج',phone:g.phone||'',time:'',date:'',desc:'',
+  consultant:cleanConsultant(a[c.consultant]),reqNo:a[c.estimate]||'',district:a[c.region]||'',link:buildLink(a[c.loc],a[c.coord]),coords:a[c.coord]||'',notice:a[c.notice]||''};
+ ['contractor','office','phone'].forEach(k=>{if(g[k])EDITED[k]=true});
+ Object.keys(saved).forEach(k=>{M[k]=saved[k];EDITED[k]=true});
+ renderMsg(true)}
+function onQtyChange(){}
+function fmtDateRaw(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?m[3]+'-'+m[2]+'-'+m[1]:''}
+/* صيغة التاريخ في الأداة كلها: DD-MM-YYYY (العلامة الخفية في الأول بتمنع إن التاريخ يتقلب جنب الكلام العربي) */
+function fmtDate(d){const r=fmtDateRaw(d);return r?'\u200E'+r.replace(/-/g,'\u2011'):''}
+function fmtDateMsg(d){const r=fmtDateRaw(d);return r?'\u200E'+r:''}  /* للرسايل والإكسيل: شرطة عادية */
+function fmtTime(t){const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return '';let h=+m[1];const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+m[2]+' '+ap}
+function msgText(){return ['طلب اختبار ما قبل التشغيل','المقاول: '+M.contractor,'الاستشاري : '+M.consultant,'رقم الطلب: '+M.reqNo,'المكتب : '+M.office,'الحي: '+M.district,
+ 'الموقع ( رابط ):',M.link||'','الأحداثيات: ',M.coords||'',' وصف الفحص: '+M.desc,'رقم الأشعار: '+(M.notice||''),'رقم التواصل: '+M.phone,'تاريخ الفحص: '+fmtDateMsg(M.date),'موعد الفحص: '+fmtTime(M.time)].join('\n')}
+const MFIELDS=[['consultant','الاستشاري','text'],['reqNo','رقم الطلب (المقايسة)','text'],['district','الحي','text'],['notice','رقم الأشعار (رقم الفصل)','text'],['link','الموقع (رابط)','text','full'],['coords','الأحداثيات','text','full'],
+ ['desc','وصف الفحص (اكتبه أنت)','text','full'],['phone','رقم التواصل','text'],['date','تاريخ الفحص','date'],['time','موعد الفحص','time'],['office','المكتب (ثابت)','text'],['contractor','المقاول (ثابت)','text']];
+const FROM_XL=['consultant','reqNo','district','link','coords','notice'];
+function renderMsg(rebuild){
+ if(!approved)return;
+ const box=$('mfields');
+ if(rebuild||!box.children.length){
+  box.replaceChildren();
+  MFIELDS.forEach(([k,lbl,type,full,eq])=>{
+   const w=document.createElement('label');w.className='mf'+(full?' full':'');w.dataset.k=k;
+   const sp=document.createElement('span');sp.textContent=lbl;
+   const inp=document.createElement('input');inp.type=type;inp.value=M[k]||'';inp.autocomplete='off';
+   inp.addEventListener('input',()=>{M[k]=inp.value;EDITED[k]=true;
+    if(k==='coords'&&!EDITED.link){M.link=buildLink('',M.coords);const l=box.querySelector('.mf[data-k=link] input');if(l)l.value=M.link}
+    mgSave();paintMsg()});
+   w.append(sp,inp);
+   box.append(w);if(k==='desc')box.append(dtplRow(inp))})}
+ paintMsg()}
+function paintMsg(){try{clxStrip()}catch(e){}
+ document.querySelectorAll('#mfields .mf').forEach(w=>{const k=w.dataset.k;w.classList.toggle('edited',!!EDITED[k]);w.classList.toggle('auto',!EDITED[k]&&FROM_XL.includes(k)&&!!M[k])});
+ if(!String(M.link||'').trim()&&String(M.coords||'').trim())M.link=buildLink('',M.coords);
+ $('mpreview').textContent=msgText();
+ {const a=$('mloc'),u=mapUrl(M.link,M.coords);if(a){a.classList.toggle('hidden',!u);if(u)a.href=u}}
+ const need=[['consultant','الاستشاري'],['reqNo','رقم الطلب'],['district','الحي'],['coords','الأحداثيات'],['desc','وصف الفحص'],['phone','رقم التواصل'],['date','تاريخ الفحص'],['time','موعد الفحص']].filter(([k])=>!String(M[k]||'').trim()).map(x=>x[1]);
+ $('mwarn').textContent=need.length?'⚠ ناقص: '+need.join('، '):''}
+async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;left:-9999px';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
+$('mcopy').onclick=async()=>{const ok=await copyText(msgText());const b=$('mcopy'),old='📋 نسخ للواتساب';b.textContent=ok?'✔ تم النسخ':'تعذر النسخ';setTimeout(()=>b.textContent=old,1800)};
+$('mwa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(msgText()),'_blank','noopener');
+$('mreset').onclick=()=>{if(!confirm('مسح التعديلات اليدوية وإعادة الملء من الإكسيل؟'))return;try{localStorage.removeItem('secmsg:'+draftKey())}catch(e){}initMsg()};
+
