@@ -93,7 +93,7 @@ $('search').oninput=()=>{
  hits.slice(0,40).forEach(r=>{
   const d=document.createElement('div');d.className='res';
   d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>المحطة</small></span>';
-  const sp=d.children;sp[0].append(r[c.estimate]||'—');{const L=regFind(r[c.estimate]);if(L){const s=recStatus(L),bd=document.createElement('span');bd.className='bdg bl '+(s.complete?'ok':'bad');bd.textContent=s.complete?'✔ في السجل — تم الانتهاء':'⚠ في السجل — ناقصة';sp[0].append(bd)}}sp[1].append(r[c.branch]||'—');sp[2].append(r[c.station]||'—');
+  const sp=d.children;sp[0].append(r[c.estimate]||'—');{const L=regFind(r[c.estimate]);if(L){const s=recStatus(L),bd=document.createElement('span');bd.className='bdg bl '+(s.complete?'ok':'bad');bd.textContent=s.complete?'✔ في السجل — تم الانتهاء':'⚠ في السجل — ناقصة';sp[0].append(bd)}}sp[1].append(r[c.branch]||'—');sp[2].append(r[c.station]||'—');{const ne=noteEl(noteOf(r[c.estimate]));if(ne)d.append(ne)}
   d.title='اضغط لاعتماد المقايسة';d.onclick=()=>{box.querySelectorAll('.res').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');chosen=r;$('approve').disabled=false;$('approve').click()};
   box.append(d)});
  if(!hits.length){const d=document.createElement('div');d.className='res none';d.textContent='لا توجد نتائج';box.append(d)}
@@ -1601,6 +1601,7 @@ function ppRow(o){const r=document.createElement('div');r.className='pprow'+(PP.
  const h=document.createElement('div');h.className='pp-h';const b=document.createElement('b');b.textContent=o.est;h.append(b);
  if(o.lv){const t=document.createElement('span');t.className='eh-tag';t.textContent='LV';h.append(t)}
  const sm=document.createElement('small');sm.textContent=[o.branch,o.station&&'محطة '+o.station,o.region,o.consultant&&cleanConsultant(o.consultant)].filter(Boolean).join(' · ')||'—';h.append(sm);
+ {const ne=noteEl(o.reg&&o.reg.note);if(ne)h.append(ne)}
  const st=document.createElement('div');st.className='ppsteps';
  PIPE_ST.forEach(([k,ic,lb])=>{const d=document.createElement('button');d.type='button';d.className='ppst'+(o.done[k]?' d':o.cur===k?' c':'')+(o.man[k]?' m':'');
   const i=document.createElement('i');i.textContent=ic;const e=document.createElement('em');e.textContent=lb;d.append(i,e);
@@ -1772,15 +1773,18 @@ function cardBar(c,p,i){const pct=p.t?Math.round(p.d*100/p.t):0;const w=document
 
 
 /* ---------- بحث شامل ---------- */
+/* ملاحظة السجل تحت نتيجة البحث */
+function noteOf(est){const l=est&&regFind(est),v=est&&lvrFind(est);return String((l&&l.note)||(v&&v.note)||'').trim()}
+function noteEl(t){t=String(t||'').trim();if(!t)return null;const d=document.createElement('div');d.className='resnote';d.textContent='📝 '+t;d.title=t;return d}
 function gsRender(){const q=$('gsQ').value,box=$('gsRes');box.replaceChildren();if(!norm(q))return;
  const grp=(title,items,mk)=>{if(!items.length)return;const h=document.createElement('div');h.className='gsgrp';h.textContent=title+' ('+items.length+')';box.append(h);const w=document.createElement('div');w.className='lgres';items.slice(0,12).forEach(x=>w.append(mk(x)));box.append(w)};
- const row=(a,b,c,badgeEl,fn)=>{const d=document.createElement('div');d.className='res';d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>تفاصيل</small></span>';d.children[0].append(a||'—');if(badgeEl)d.children[0].append(badgeEl);d.children[1].append(b||'—');d.children[2].append(c||'');d.onclick=()=>{$('gsModal').classList.add('hidden');fn()};return d};
+ const ppShown=new Set(),row=(a,b,c,badgeEl,fn,note)=>{const d=document.createElement('div');d.className='res';d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>تفاصيل</small></span>';d.children[0].append(a||'—');if(badgeEl)d.children[0].append(badgeEl);d.children[1].append(b||'—');d.children[2].append(c||'');{const ne=!ppShown.has(eqKey(a))&&noteEl(note);if(ne)d.append(ne)}d.onclick=()=>{$('gsModal').classList.add('hidden');fn()};return d};
  const bd=(ok,t)=>{const s=document.createElement('span');s.className='bdg bl '+(ok?'ok':'bad');s.textContent=t;return s};
  try{const pl=ppList().filter(o=>matchVals([o.est,o.branch,o.station,o.region],q));if(pl.length){PP.hl='';const h=document.createElement('div');h.className='gsgrp';h.textContent='🧭 مسار المقايسة ('+pl.length+')';box.append(h);
-  const w=document.createElement('div');w.className='pplist gspp';pl.slice(0,4).forEach(o=>w.append(ppRow(o)));box.append(w);
+  const w=document.createElement('div');w.className='pplist gspp';pl.slice(0,4).forEach(o=>{ppShown.add(o.k);w.append(ppRow(o))});box.append(w);
   if(pl.length>4){const b=document.createElement('button');b.type='button';b.className='ghost sm';b.textContent='🧭 اعرض الكل في المسار ('+pl.length+')';b.onclick=()=>{$('gsModal').classList.add('hidden');ppOpen({q,f:'all'})};box.append(b)}}}catch(e){}
- grp('سجل الأصول MV',Object.values(LOG).filter(l=>matchVals([l.est,l.branch,l.station,l.region],q)),l=>{const st=recStatus(l);return row(l.est,l.branch,[l.station&&'محطة '+l.station,l.region,fmtDate(l.date)||l.date].filter(Boolean).join(' · '),bd(st.complete,st.complete?'✔ تم الانتهاء':'⚠ ناقصة'),()=>{setTab('log');openEditor(l,'edit')})});
- grp('سجل LV',Object.values(LVREG).filter(r=>matchVals([r.est,r.branch,r.station],q)),r=>{const st=lvrStatus(r);return row(r.est,r.branch,[r.station&&'محطة '+r.station,r.region].filter(Boolean).join(' · '),bd(st.complete,st.complete?'✔ مكتمل':'⚠ ناقص'),()=>{setTab('lv');document.querySelector('[data-lvt=reg]').click();lvrOpen(r,'edit')})});
+ grp('سجل الأصول MV',Object.values(LOG).filter(l=>matchVals([l.est,l.branch,l.station,l.region],q)),l=>{const st=recStatus(l);return row(l.est,l.branch,[l.station&&'محطة '+l.station,l.region,fmtDate(l.date)||l.date].filter(Boolean).join(' · '),bd(st.complete,st.complete?'✔ تم الانتهاء':'⚠ ناقصة'),()=>{setTab('log');openEditor(l,'edit')},l.note)});
+ grp('سجل LV',Object.values(LVREG).filter(r=>matchVals([r.est,r.branch,r.station],q)),r=>{const st=lvrStatus(r);return row(r.est,r.branch,[r.station&&'محطة '+r.station,r.region].filter(Boolean).join(' · '),bd(st.complete,st.complete?'✔ مكتمل':'⚠ ناقص'),()=>{setTab('lv');document.querySelector('[data-lvt=reg]').click();lvrOpen(r,'edit')},r.note)});
  grp('النماذج المحفوظة',Object.values(SVL).filter(x=>x.kind!=='clx'&&x.kind!=='cfg'&&x.kind!=='pipe'&&matchVals([x.est,x.branch,x.station],q)),x=>row(x.est,x.branch,(x.label||'')+' · '+(x.savedAt||''),null,()=>svOpenItem(x)));
  if(!box.children.length){const d=document.createElement('div');d.className='res none';d.textContent='لا توجد نتائج';box.append(d)}
  gsAddBox(box,q)}
