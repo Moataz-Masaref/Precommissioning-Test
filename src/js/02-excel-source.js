@@ -8,7 +8,7 @@ async function readFile(file){
  }catch(err){note('خطأ: '+err.message,'bad')}
 }
 /* تحميل جدول المقايسات (من ملف على الجهاز أو من الدرايف). silent = تحديث في الخلفية من غير ما يلغي المقايسة المفتوحة */
-function loadGrid(grid,name,o){o=o||{};
+function loadGrid(grid,name,o){o=o||{};let oldXl=null;try{oldXl=clxXlMap(dataRows)}catch(e){}
  const idx=grid.findIndex(r=>r.some(v=>['العنوان','الكودالداخليللفرع','رقمالمقايسة'].includes(norm(v))));
  if(idx<0)throw Error('لم أجد صف عناوين المقايسات في أول شيت');
  headers=grid[idx].map((v,i)=>String(v).trim()||'عمود '+i);
@@ -17,6 +17,7 @@ function loadGrid(grid,name,o){o=o||{};
  note((o.drive?'☁ اتحدّث ملف المقايسات من الدرايف: ':'')+'تم تحميل '+dataRows.length+' صف. ابحث برقم المقايسة أو الكود الداخلي أو رقم المحطة.','good');
  try{idbSet('mvdata',{f:name,h:headers,r:dataRows,t:Date.now(),dt:o.dt||0}).catch(()=>{})}catch(e){}try{if(window.bcRefresh)bcRefresh()}catch(e){}
  {const nb=logBackfill();if(nb)note('تم تحميل '+dataRows.length+' صف، وكمّلت بيانات '+nb+' مقايسة في السجل.','good')}renderLog();
+ try{const nc=clxFromExcel(oldXl);if(nc)note('📅 اتحدّثت بيانات '+nc+' كليشة في جدول الأسبوع من ملف المقايسات الجديد.','good')}catch(e){}
  if(!o.silent&&$('search').value)try{$('search').oninput()}catch(e){}}
 /* ☁ ملف المقايسات من فولدر على Google Drive: الأداة بتسحب أحدث ملف لوحدها */
 var XLD={busy:false,last:0};try{XLD.t=Number(localStorage.getItem('secpc:xldt')||0)}catch(e){XLD.t=0}

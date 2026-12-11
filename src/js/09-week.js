@@ -11,8 +11,21 @@ function clxSave(silent,mode){if(!approved)return;const d=clxData();if(!d.est)re
  let key=mode==='new'?null:clxCurKey();
  if(!key&&mode!=='new'){const same=E.find(x=>x.date&&x.date===d.date);if(same)key=same.key;else if(!E.length)key='clx|'+d.est}
  const isNew=!key;if(isNew)key=clxNewKey(d.est);
- svPut({key,kind:'clx',est:d.est,branch:d.branch,station:d.station,label:JSON.stringify(d)},d);CLX.key=key;try{clxStrip()}catch(e){}
+ svPut({key,kind:'clx',est:d.est,branch:d.branch,station:d.station,label:JSON.stringify(d)},d);CLX.key=key;clxSyncEst(d,key);try{clxStrip()}catch(e){}
  if(!silent)toast('📅 '+(isNew&&E.length?'اتضاف يوم فحص تاني للمقايسة':'اتضافت لجدول الأسبوع')+(d.date?' — '+WK_DAYS[new Date(d.date+'T00:00').getDay()]+' '+fmtDate(d.date):' (من غير تاريخ)'))}
+/* المنطقة والاستشاري والمحطة والإحداثيات… بيانات للمقايسة كلها: لو اتعدّلت في يوم تتعدّل في كل أيام فحصها */
+var CLX_EST=['region','consultant','branch','station','coords','link','notice','phone'];
+function clxSyncEst(d,exceptKey){let n=0;clxEntries(d.est).forEach(x=>{if(x.key===exceptKey)return;const ch=CLX_EST.filter(f=>d[f]!==undefined&&String(d[f]||'')&&String(x[f]||'')!==String(d[f]||''));if(!ch.length)return;
+ const y=Object.assign({},x);ch.forEach(f=>y[f]=d[f]);const key=y.key;delete y.key;delete y.ts;svPut({key,kind:'clx',est:y.est,branch:y.branch||'',station:y.station||'',label:JSON.stringify(y)},y);n++});return n}
+/* ملف المقايسات اتغيّر (من الجهاز أو الدرايف): اللي جاي من الإكسيل في الجدول يتحدّث، واللي إنت عدّلته بإيدك يفضل زي ما هو */
+function clxXlFields(a){const c=cols();return {region:String(a[c.region]||'').trim(),consultant:cleanConsultant(a[c.consultant]||''),branch:String(a[c.branch]||'').trim(),station:String(a[c.station]||'').trim(),coords:String(a[c.coord]||'').trim(),notice:String(a[c.notice]||'').trim()}}
+function clxXlMap(rows){const m={},c=cols();(rows||[]).forEach(r=>{const k=eqKey(r[c.estimate]);if(k)m[k]=clxXlFields(r)});return m}
+function clxFromExcel(oldMap,force){let n=0;if(!dataRows||!dataRows.length)return 0;const nw=clxXlMap(dataRows),from=ymd(wkStartOf(new Date()));
+ wkItems().forEach(x=>{const k=eqKey(x.est),nv=nw[k];if(!nv)return;if(!force&&x.date&&x.date<from)return;const ov=(oldMap||{})[k];
+  const ch=Object.keys(nv).filter(f=>nv[f]&&String(x[f]||'')!==nv[f]&&(force||!x[f]||(ov&&String(x[f]||'')===ov[f])));if(!ch.length)return;
+  const y=Object.assign({},x);ch.forEach(f=>y[f]=nv[f]);if(ch.includes('coords')&&(force||!x.link||(ov&&x.link===buildLink('',ov.coords))))y.link=buildLink('',nv.coords);
+  const key=y.key;delete y.key;delete y.ts;svPut({key,kind:'clx',est:y.est,branch:y.branch||'',station:y.station||'',label:JSON.stringify(y)},y);n++});
+ if(n){try{if(!$('wkModal').classList.contains('hidden'))wkRender()}catch(e){}}return n}
 function clxNextDay(base){const d=base?new Date(base+'T00:00'):new Date();d.setDate(d.getDate()+1);while(d.getDay()===5)d.setDate(d.getDate()+1);return ymd(d)}
 /* أيام المقايسة في الجدول (تحت أزرار الكليشة) */
 function clxStrip(){const box=$('clxDays'),add=$('clxAddDay');if(!box)return;const est=approved?String(M.reqNo||'').trim():'';const E=est?clxEntries(est):[];
@@ -35,7 +48,7 @@ function wkRender(){const [a,b]=wkRange();$('wkTitle').textContent='من الس�
  const box=$('wkList');box.replaceChildren();const rows=wkRows();let last='';
  rows.forEach(d=>{if(d.date!==last){last=d.date;const h=document.createElement('div');h.className='wk-day';const di=new Date(d.date+'T00:00').getDay();h.style.background='#'+WK_COL[di];h.textContent=WK_DAYS[di]+' — '+fmtDate(d.date);box.append(h)}
   const r=document.createElement('div');r.className='wk-row';r.title='افتح الكليشة';r.innerHTML='<b></b><span></span><span class="go">‹</span><button type="button" class="ghost sm wk-more" title="خيارات" aria-label="خيارات">⋯</button><button type="button" class="wk-dup hidden"></button><button type="button" class="wk-del hidden"></button>';r.onclick=()=>clxOpen(d);
-  r.querySelector('.wk-more').onclick=ev=>{ev.stopPropagation();const u=locFor(d.est);popMenu(ev.currentTarget,[['⧉ كرّرها ليوم فحص تاني',()=>r.querySelector('.wk-dup').click()],u&&['📍 افتح موقع المحطة',()=>window.open(u,'_blank','noopener')],['✕ شيلها من الجدول',()=>r.querySelector('.wk-del').click(),'bad']].filter(Boolean))};
+  r.querySelector('.wk-more').onclick=ev=>{ev.stopPropagation();const u=locFor(d.est);popMenu(ev.currentTarget,[['⧉ كرّرها ليوم فحص تاني',()=>r.querySelector('.wk-dup').click()],xlRowOf(d.est)&&['↻ هات المنطقة والبيانات من ملف المقايسات',()=>{const nv=clxXlFields(xlRowOf(d.est));const y=Object.assign({},d,nv);if(nv.coords)y.link=buildLink('',nv.coords);svPut({key:d.key,kind:'clx',est:d.est,branch:y.branch||'',station:y.station||'',label:JSON.stringify((()=>{const z=Object.assign({},y);delete z.key;delete z.ts;return z})())},(()=>{const z=Object.assign({},y);delete z.key;delete z.ts;return z})());clxSyncEst(y,d.key);wkRender();toast('↻ اتحدّثت '+d.est+' من ملف المقايسات'+(nv.region?' — المنطقة: '+nv.region:''))}],u&&['📍 افتح موقع المحطة',()=>window.open(u,'_blank','noopener')],['✕ شيلها من الجدول',()=>r.querySelector('.wk-del').click(),'bad']].filter(Boolean))};
   {const E=clxEntries(d.est);r.children[0].textContent=(fmtTime(d.time)||'—')+' · '+d.est+(E.length>1?' · يوم '+(E.findIndex(x=>x.key===d.key)+1)+' من '+E.length:'')}
   r.querySelector('.wk-dup').onclick=ev=>{ev.stopPropagation();const E=clxEntries(d.est);let nd=clxNextDay(d.date||ymd(new Date()));while(E.some(x=>x.date===nd))nd=clxNextDay(nd);
    const n=Object.assign({},d,{date:nd});delete n.key;delete n.ts;const key=clxNewKey(d.est);svPut({key,kind:'clx',est:n.est,branch:n.branch||'',station:n.station||'',label:JSON.stringify(n)},n);wkRender();
@@ -45,6 +58,7 @@ function wkRender(){const [a,b]=wkRange();$('wkTitle').textContent='من الس�
  if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent='مفيش كليشات في الأسبوع ده. الكليشة بتتضاف لوحدها لما تدوس «نسخ للواتساب» أو «فتح واتساب»، أو «＋ أضفها للجدول».';box.append(e)}
  const nodate=wkItems().filter(d=>!d.date);$('wkWarn').textContent=nodate.length?'⚠ فيه '+nodate.length+' كليشة من غير تاريخ فحص ('+nodate.map(d=>d.est).slice(0,5).join('، ')+') — مش ظاهرين في أي أسبوع.':'';
  $('wkXlsx').disabled=$('wkPdf').disabled=!rows.length;$('wkCount').textContent=rows.length?rows.length+' مقايسة في '+new Set(rows.map(r=>r.date)).size+' يوم':''}
+function xlRowOf(est){if(!dataRows||!dataRows.length)return null;const c=cols(),k=eqKey(est);return dataRows.find(r=>eqKey(r[c.estimate])===k)||null}
 function wkBest(){const cur=ymd(wkStartOf(new Date())),ws=[...new Set(wkItems().filter(d=>d.date).map(d=>ymd(wkStartOf(new Date(d.date+'T00:00')))))].sort();const up=ws.find(w=>w>=cur);const pick=up||ws[ws.length-1]||cur;return new Date(pick+'T00:00')}
 async function wkOpen(){if(!WK.userSet)WK.start=wkBest();$('wkModal').classList.remove('hidden');try{wtStrip('wkModal')}catch(e){}wkRender();
  if(!SYNC_URL){$('wkSt').textContent='المزامنة مش مفعّلة — ظاهر كليشات الجهاز ده بس';return}

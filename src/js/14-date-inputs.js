@@ -83,7 +83,7 @@ $('clxAddDay').onclick=()=>{const est=String(M.reqNo||'').trim();if(!est)return;
 ['mcopy','mwa'].forEach(i=>$(i).addEventListener('click',()=>clxSave()));
 setIc('#wkOpenMain','chart','جدول الأسبوع');
 
-var clxT=null;$('mfields').addEventListener('input',()=>{clearTimeout(clxT);clxT=setTimeout(()=>{if(approved&&clxCurKey())clxSave(true)},800)});
+var clxT=null;$('mfields').addEventListener('input',()=>{clearTimeout(clxT);clxT=setTimeout(()=>{if(!approved)return;if(clxCurKey())clxSave(true);else{const d=clxData();if(d.est&&clxEntries(d.est).length)clxSyncEst(d,null)}},800)});
 
 /* ---------- صور جاية من «مشاركة» في الاستوديو ---------- */
 (async function(){const q=new URLSearchParams(location.search);if(!q.has('shared')||!('caches' in window))return;
