@@ -61,6 +61,16 @@ with sync_playwright() as p:
         pg.evaluate("""()=>{const d={est:'26131001',branch:'D1',date:'2026-12-10'};svPut({key:'clx|26131001',kind:'clx',est:d.est,branch:'D1',station:'',label:JSON.stringify(d)},d)}""")
         before = pg.evaluate("pipeFor('26131001').cur"); pg.evaluate("pipeFormsDone(['26131001'])"); after = pg.evaluate("pipeFor('26131001').cur")
         check('المسار: «النماذج» بتتعلّم بعد التصدير', before == 'forms' and after != 'forms', (before, after))
+        # جدول الأسبوع: المنطقة واحدة في كل أيام المقايسة + بتتحدّث من ملف المقايسات الجديد
+        r = pg.evaluate("""()=>{const t=ymd(new Date()),mk=(k,d)=>{const x={est:'26131002',branch:'D2',station:'502',region:'الخرج',consultant:'الصخرة',date:d};svPut({key:k,kind:'clx',est:x.est,branch:'D2',station:'502',label:JSON.stringify(x)},x)};
+          mk('clx|26131002|a',t);mk('clx|26131002|b',t);clxSyncEst({est:'26131002',region:'الدلم'},null);const r1=clxEntries('26131002').map(x=>x.region).join(',');
+          svPut({key:'clx|26131003|c',kind:'clx',est:'26131003',branch:'D3',station:'503',label:JSON.stringify({est:'26131003',region:'الخرج',date:t})},{est:'26131003',region:'الخرج',date:t});
+          return r1}""")
+        check('المنطقة بتتعدّل في كل أيام المقايسة', r == 'الدلم,الدلم', r)
+        g2 = [row[:] for row in GRID]; g2[5][4] = 'الخرج الجديدة'
+        pg.evaluate("g=>loadGrid(g,'new.xlsx',{silent:true})", g2)
+        r = pg.evaluate("clxEntries('26131003').map(x=>x.region).join(',')")
+        check('جدول الأسبوع بياخد المنطقة الجديدة من ملف المقايسات', r == 'الخرج الجديدة', r)
         check('مفيش أخطاء في الصفحة', not errs, errs[:3])
         c.close()
     b.close()
