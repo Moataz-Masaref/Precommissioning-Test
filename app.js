@@ -1854,7 +1854,7 @@ function rastInline(src,dst){const cs=getComputedStyle(src);let t='';RAST_PROPS.
  for(let i=0;i<src.children.length;i++)rastInline(src.children[i],dst.children[i])}
 async function domToCanvas(node,scale){
  const w=Math.ceil(node.scrollWidth),h=Math.ceil(node.scrollHeight),cl=node.cloneNode(true);rastInline(node,cl);
- const si=node.querySelectorAll('img'),ci=cl.querySelectorAll('img');si.forEach((im,i)=>{const s=im.getAttribute('src')||'';if(!s||s.startsWith('data:')||!im.naturalWidth||!ci[i])return;try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);ci[i].setAttribute('src',c.toDataURL('image/png'))}catch(e){}});cl.style.margin='0';cl.style.position='relative';cl.style.left='0';cl.style.top='0';
+ const si=node.querySelectorAll('img'),ci=cl.querySelectorAll('img');si.forEach((im,i)=>{const s=im.getAttribute('src')||'';if(!s||s.startsWith('data:')||!im.naturalWidth||!ci[i])return;try{const k=/\.svg(\?|$)/i.test(s)?4:1,c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ci[i].setAttribute('src',c.toDataURL('image/png'))}catch(e){}});cl.style.margin='0';cl.style.position='relative';cl.style.left='0';cl.style.top='0';
  const xml=new XMLSerializer().serializeToString(cl);
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><foreignObject x="0" y="0" width="'+w+'" height="'+h+'">'+xml+'</foreignObject></svg>';
  const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();
