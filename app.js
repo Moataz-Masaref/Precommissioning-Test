@@ -395,7 +395,7 @@ async function makeXlsx(arr){
  }
  const views=workbook.getElementsByTagNameNS(NS,'workbookView');if(views.length)views[0].setAttribute('activeTab',String(sheets.length));
  zip.file('xl/workbook.xml',xmlString(workbook));zip.file('xl/_rels/workbook.xml.rels',xmlString(rels));zip.file('[Content_Types].xml',xmlString(types));
- return zip.generateAsync({type:'blob',compression:'DEFLATE'});
+ await fixVmlIds(zip);return zip.generateAsync({type:'blob',compression:'DEFLATE'});
 }
 
 let photos=[];
@@ -980,6 +980,25 @@ async function lvPrintAll(){
  window.addEventListener('afterprint',()=>{const r=$('printRoot');if(r)r.remove();const x=$('lvPrintCss');if(x)x.textContent=''},{once:true});
  await new Promise(r=>setTimeout(r,150));window.print()}
 $('lvPrint').onclick=async()=>{if(lvForms[0]&&!(await reviewOk(lvIssues(lvForms[0]))))return;$('lvMsg').textContent='افتح نافذة الطباعة: A4 عرضي ووجه واحد — أو Save as PDF (الاسم: '+lvFname(lvForms[0])+')';lvPrintAll()};
+/* كل نسخة من نموذج فيه Check Boxes لازم أرقام أشكالها تبقى مختلفة عن باقي الشيتات،
+   وإلا Excel بيلخبطها لما تحفظ الملف وتفتحه تاني (بيظهر «Check Box 3» فوق كل مربع) */
+async function fixVmlIds(zip){
+ const num=k=>+(/sheet(\d+)\.xml$/.exec(k)||[0,0])[1];
+ const sheetsF=Object.keys(zip.files).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a,b)=>num(a)-num(b));
+ const items=[];
+ for(const ws of sheetsF){const rp=ws.replace('worksheets/','worksheets/_rels/')+'.rels';if(!zip.file(rp))continue;const rt=await zip.file(rp).async('string');
+  const tg=re=>{const m=re.exec(rt);return m?'xl/'+m[1].replace(/^\.\.\//,''):null};
+  const vml=tg(/Target="([^"]*vmlDrawing\d+\.vml)"/),drw=tg(/Target="([^"]*drawings\/drawing\d+\.xml)"/);
+  if(!vml||!zip.file(vml))continue;const vt=await zip.file(vml).async('string');const m=/idmap v:ext="edit" data="([^"]*)"/.exec(vt);if(!m)continue;
+  items.push({ws,vml,drw,vt,blocks:m[1].split(',').map(x=>+x.trim()).filter(x=>!isNaN(x))})}
+ let mx=0;items.forEach(it=>it.blocks.forEach(b=>mx=Math.max(mx,b)));
+ const used=new Set();
+ for(const it of items){if(!it.blocks.length)continue;if(it.blocks.every(b=>!used.has(b))){it.blocks.forEach(b=>used.add(b));continue}
+  const map={};it.blocks.forEach(b=>{mx++;map[b]=mx;used.add(mx)});
+  const nid=n=>{n=+n;const b=Math.floor(n/1024);return map[b]!==undefined?map[b]*1024+n%1024:n};
+  zip.file(it.vml,it.vt.replace(/(idmap v:ext="edit" data=")[^"]*(")/,'$1'+it.blocks.map(b=>map[b]).join(',')+'$2').replace(/_x0000_s(\d+)/g,(a,n)=>'_x0000_s'+nid(n)));
+  if(it.drw&&zip.file(it.drw))zip.file(it.drw,(await zip.file(it.drw).async('string')).replace(/_x0000_s(\d+)/g,(a,n)=>'_x0000_s'+nid(n)));
+  zip.file(it.ws,(await zip.file(it.ws).async('string')).replace(/(<control\b[^>]*\bshapeId=")(\d+)(")/g,(a,x,n,y)=>x+nid(n)+y))}}
 async function lvMakeXlsx(arr){
  await libs;if(typeof JSZip==='undefined')throw Error('مكتبة تصدير Excel غير متاحة؛ يلزم إنترنت');
  const zip=await JSZip.loadAsync(await getTpl('lv')),parser=xmlParse;
@@ -1040,7 +1059,7 @@ async function lvMakeXlsx(arr){
  }
  const views=workbook.getElementsByTagNameNS(NS,'workbookView');if(views.length)views[0].setAttribute('activeTab',String(sheets.length));
  zip.file('xl/workbook.xml',xmlString(workbook));zip.file('xl/_rels/workbook.xml.rels',xmlString(rels));zip.file('[Content_Types].xml',xmlString(types));
- return zip.generateAsync({type:'blob',compression:'DEFLATE'});
+ await fixVmlIds(zip);return zip.generateAsync({type:'blob',compression:'DEFLATE'});
 }
 $('lvXlsx').onclick=async()=>{if(lvForms[0]&&!(await reviewOk(lvIssues(lvForms[0]))))return;const b=$('lvXlsx');b.disabled=true;$('lvMsg').textContent='جارٍ إنشاء ملف Excel…';progStart('تصدير Excel');progSet(30,'بيجهّز ملف Excel…');
  try{const blob=await lvMakeXlsx(lvForms);const f1=lvForms[0];progSet(85,'بيحفظ الملف…');saveBlob(blob,lvFname(f1)+'.xlsx');$('lvMsg').textContent='✔ تم إنشاء ملف Excel ('+lvForms.length+' نموذج)';progEnd(true,'✔ اتحمّل '+lvFname(f1)+'.xlsx');pipeFormsLV()}
