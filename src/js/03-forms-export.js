@@ -233,7 +233,7 @@ async function makeXlsx(arr){
  }
  const views=workbook.getElementsByTagNameNS(NS,'workbookView');if(views.length)views[0].setAttribute('activeTab',String(sheets.length));
  zip.file('xl/workbook.xml',xmlString(workbook));zip.file('xl/_rels/workbook.xml.rels',xmlString(rels));zip.file('[Content_Types].xml',xmlString(types));
- return zip.generateAsync({type:'blob',compression:'DEFLATE'});
+ await fixVmlIds(zip);return zip.generateAsync({type:'blob',compression:'DEFLATE'});
 }
 
 let photos=[];
