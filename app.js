@@ -90,16 +90,25 @@ function loadGrid(grid,name,o){o=o||{};let oldXl=null;try{oldXl=clxXlMap(dataRow
 /* ☁ ملف المقايسات من فولدر على Google Drive: الأداة بتسحب أحدث ملف لوحدها */
 var XLD={busy:false,last:0};try{XLD.t=Number(localStorage.getItem('secpc:xldt')||0)}catch(e){XLD.t=0}
 function xldSt(t,link){const e=$('xlDriveSt');if(e){e.textContent=t||'';if(link){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent=' 📂 افتح الفولدر';e.appendChild(a)}e.classList.toggle('hidden',!t)}}
-async function xlDriveCheck(force){if(XLD.busy||!SYNC_URL||!navigator.onLine)return;if(!force&&Date.now()-XLD.last<10*60e3)return;XLD.busy=true;XLD.last=Date.now();
+/* LV بياخد نفس ملف المقايسات من الدرايف، إلا لو إنت اخترت ملف LV تاني بإيدك */
+function lvSrc(){try{return localStorage.getItem('secpc:lvsrc')||''}catch(e){return ''}}
+function lvWantsDrive(){return lvSrc()!=='file'||!lvRows.length}
+function lvDriveT(){try{return Number(localStorage.getItem('secpc:lvdt')||0)}catch(e){return 0}}
+function lvdSt(t,link){const e=$('lvDriveSt');if(e){e.textContent=t||'';if(link){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent=' 📂 افتح الفولدر';e.appendChild(a)}e.classList.toggle('hidden',!t)}}
+async function xlDriveCheck(force,which){if(XLD.busy||!SYNC_URL||!navigator.onLine)return;if(!force&&Date.now()-XLD.last<10*60e3)return;XLD.busy=true;XLD.last=Date.now();
+ const forLv=which==='lv';
  try{const m=await (await fetchT(svUrl('xl=meta'),null,20000)).json();if(!m.ok)throw Error(m.error==='unauthorized'?AUTH_MSG:(m.error||'سكريبت جوجل محتاج تحديث'));
-  XLD.folder=m.folder||'';const f=m.file;if(!f){xldSt('☁ فولدر الدرايف فاضي — حط ملف المقايسات (Excel) في فولدر «ملف المقايسات - Precommissioning» على الدرايف.',XLD.folder);if(force)toast('الفولدر لسه فاضي','bad');return}
-  if(!force&&f.t<=XLD.t){xldSt('☁ آخر ملف من الدرايف: '+f.name+' · '+fmtDate(ymd(new Date(f.t))));return}
-  xldSt('☁ بيحمّل '+f.name+' من الدرايف…');const j=await (await fetchT(svUrl('xl=get'),null,60000)).json();if(!j.ok)throw Error(j.error||'');
-  let grid=j.grid;if(!grid){await libs;if(typeof XLSX==='undefined')throw Error('مكتبة قراءة Excel غير متاحة');const bin=atob(j.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-   const wb=XLSX.read(u,{type:'array'});grid=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}
-  loadGrid(grid,j.name,{silent:true,drive:true,dt:j.t});XLD.t=j.t;try{localStorage.setItem('secpc:xldt',String(j.t))}catch(e){}
-  xldSt('☁ آخر ملف من الدرايف: '+j.name+' · '+fmtDate(ymd(new Date(j.t))));if(force||dataRows.length)toast('☁ ملف المقايسات اتحدّث من الدرايف ('+dataRows.length+' صف)')}
- catch(e){xldSt('☁ مش قادر يوصل لفولدر الدرايف: '+(e.message||e));if(force)toast('⚠ '+(e.message||e),'bad')}
+  XLD.folder=m.folder||'';const f=m.file;if(!f){const t='☁ فولدر الدرايف فاضي — حط ملف المقايسات (Excel) في فولدر «ملف المقايسات - Precommissioning» على الدرايف.';xldSt(t,XLD.folder);lvdSt(t,XLD.folder);if(force)toast('الفولدر لسه فاضي','bad');return}
+  const okT='☁ آخر ملف من الدرايف: '+f.name+' · '+fmtDate(ymd(new Date(f.t)));
+  const needMV=!forLv&&(force||f.t>XLD.t),needLV=lvWantsDrive()&&(forLv||(force&&!forLv&&lvSrc()!=='file')||f.t>lvDriveT());
+  if(!needMV&&!needLV){xldSt(okT);if(lvSrc()!=='file')lvdSt(okT);return}
+  (needMV?xldSt:lvdSt)('☁ بيحمّل '+f.name+' من الدرايف…');const j=await (await fetchT(svUrl('xl=get'),null,60000)).json();if(!j.ok)throw Error(j.error||'');
+  let grid=j.grid,lvGrid=j.grid;if(!grid){await libs;if(typeof XLSX==='undefined')throw Error('مكتبة قراءة Excel غير متاحة');const bin=atob(j.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+   const wb=XLSX.read(u,{type:'array'}),sh=wb.Sheets[wb.SheetNames[0]];grid=XLSX.utils.sheet_to_json(sh,{header:1,defval:'',raw:false});lvGrid=XLSX.utils.sheet_to_json(sh,{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'})}
+  const doneT='☁ آخر ملف من الدرايف: '+j.name+' · '+fmtDate(ymd(new Date(j.t)));
+  if(needMV){loadGrid(grid,j.name,{silent:true,drive:true,dt:j.t});XLD.t=j.t;try{localStorage.setItem('secpc:xldt',String(j.t))}catch(e){}xldSt(doneT);if(force||dataRows.length)toast('☁ ملف المقايسات اتحدّث من الدرايف ('+dataRows.length+' صف)')}
+  if(needLV){try{lvLoadGrid(lvGrid,j.name+' (من الدرايف)');try{localStorage.setItem('secpc:lvdt',String(j.t));localStorage.setItem('secpc:lvsrc','drive')}catch(e){}lvdSt(doneT);if(forLv)toast('☁ ملف LV اتحدّث من الدرايف ('+lvRows.length+' صف)')}catch(e){lvdSt('⚠ ملف الدرايف مش مناسب لـ LV: '+e.message)}}}
+ catch(e){const t='☁ مش قادر يوصل لفولدر الدرايف: '+(e.message||e);(forLv?lvdSt:xldSt)(t);if(force)toast('⚠ '+(e.message||e),'bad')}
  finally{XLD.busy=false}}
 $('source').onchange=e=>{if(e.target.files[0])readFile(e.target.files[0])};
 const drop=$('drop');
@@ -850,7 +859,7 @@ function lvLoadGrid(grid,name){
 async function lvReadFile(file){
  try{await libs;if(typeof XLSX==='undefined')throw Error('مكتبة قراءة Excel غير متاحة، اتصل بالإنترنت');
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
-  lvLoadGrid(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'}),file.name)
+  lvLoadGrid(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'}),file.name);try{localStorage.setItem('secpc:lvsrc','file')}catch(e){}lvdSt('📂 LV شغال على الملف اللي اخترته — دوس «☁ من الدرايف» لو عايز ترجع لملف الدرايف.')
  }catch(e){lvNote('خطأ: '+e.message,'bad')}}
 let lvType='';try{lvType=localStorage.getItem('secpc:lvtype')||''}catch(e){}
 const LV_EQMAP={'MP':'MP','MP800':'Panel 800','PANEL':'LV Panel','LV Cable':'LV Cable'};
@@ -1693,6 +1702,7 @@ function popMenu(anchor,items){document.querySelectorAll('.popmenu').forEach(x=>
  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true});
  addEventListener('resize',()=>document.querySelectorAll('input[type=date]').forEach(i=>{if(i._dov)place(i)}))})();
 /* ☁ الدرايف: أول ما التطبيق يفتح، وكل 10 دقايق وهو مفتوح، ولما ترجعله */
+(function(){const l=$('lvDrive');if(l)l.onclick=()=>{if(!SYNC_URL){toast('اربط المزامنة الأول من الإعدادات','bad');return}try{localStorage.setItem('secpc:lvsrc','drive')}catch(e){}xlDriveCheck(true,'lv')}})();
 (function(){const b=$('xlDrive');if(b)b.onclick=()=>{if(!SYNC_URL){toast('اربط المزامنة الأول من الإعدادات','bad');return}xlDriveCheck(true)};
  setTimeout(()=>xlDriveCheck(false),4000);setInterval(()=>{if(document.visibilityState==='visible')xlDriveCheck(false)},60e3);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')xlDriveCheck(false)});addEventListener('online',()=>xlDriveCheck(false))})();
