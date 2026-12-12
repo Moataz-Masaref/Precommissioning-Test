@@ -34,6 +34,7 @@ with sync_playwright() as p:
         print('—', dev)
         errs = []
         c = b.new_context(**kw); c.route('https://script.google.com/**', gas)
+        if os.environ.get('JSZIP_FILE'): c.route('**/jszip*.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=open(os.environ['JSZIP_FILE']).read()))
         pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(URL); pg.wait_for_timeout(2500)
         check('الأداة بتفتح', pg.evaluate("typeof setTab==='function' && !!document.getElementById('search')"))
@@ -78,6 +79,12 @@ with sync_playwright() as p:
         pg.evaluate("g=>loadGrid(g,'new.xlsx',{silent:true})", g2)
         r = pg.evaluate("clxEntries('26131003').map(x=>x.region).join(',')")
         check('جدول الأسبوع بياخد المنطقة الجديدة من ملف المقايسات', r == 'الخرج الجديدة', r)
+        # تصدير MV: كل نسخة من نموذج فيه Check Boxes ليها أرقام أشكال مختلفة (وإلا Excel بيبوّظها بعد الحفظ)
+        r = pg.evaluate("""async()=>{try{chosen=dataRows[0];$('approve').disabled=false;$('approve').click();const L=FORMS.find(f=>/LV/i.test(f.name));
+          const bl=await makeXlsx([{f:L,key:'a',j:0},{f:L,key:'b',j:1}]);const z=await JSZip.loadAsync(bl);const ids=[];
+          for(const k of Object.keys(z.files).filter(k=>/vmlDrawing\\d+\\.vml$/.test(k))){const t=await z.file(k).async('string');const m=/idmap v:ext="edit" data="([^"]*)"/.exec(t);if(m)ids.push(m[1])}
+          return ids.length>=3&&new Set(ids).size===ids.length?'ok':ids.join(',')}catch(e){return 'err '+e.message}}""")
+        check('Check Boxes في الإكسيل المتصدّر مش بتتلخبط', r == 'ok', r)
         check('مفيش أخطاء في الصفحة', not errs, errs[:3])
         c.close()
     b.close()
