@@ -31,7 +31,7 @@ function lvLoadGrid(grid,name){
 async function lvReadFile(file){
  try{await libs;if(typeof XLSX==='undefined')throw Error('مكتبة قراءة Excel غير متاحة، اتصل بالإنترنت');
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
-  lvLoadGrid(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'}),file.name)
+  lvLoadGrid(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'}),file.name);try{localStorage.setItem('secpc:lvsrc','file')}catch(e){}lvdSt('📂 LV شغال على الملف اللي اخترته — دوس «☁ من الدرايف» لو عايز ترجع لملف الدرايف.')
  }catch(e){lvNote('خطأ: '+e.message,'bad')}}
 let lvType='';try{lvType=localStorage.getItem('secpc:lvtype')||''}catch(e){}
 const LV_EQMAP={'MP':'MP','MP800':'Panel 800','PANEL':'LV Panel','LV Cable':'LV Cable'};
