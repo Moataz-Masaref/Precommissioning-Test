@@ -22,6 +22,7 @@
  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true});
  addEventListener('resize',()=>document.querySelectorAll('input[type=date]').forEach(i=>{if(i._dov)place(i)}))})();
 /* ☁ الدرايف: أول ما التطبيق يفتح، وكل 10 دقايق وهو مفتوح، ولما ترجعله */
+(function(){const a=document.querySelector('.asaslogo'),c=$('crLogo');if(a&&c)c.src=a.getAttribute('src')})();
 (function(){const l=$('lvDrive');if(l)l.onclick=()=>{if(!SYNC_URL){toast('اربط المزامنة الأول من الإعدادات','bad');return}try{localStorage.setItem('secpc:lvsrc','drive')}catch(e){}xlDriveCheck(true,'lv')}})();
 (function(){const b=$('xlDrive');if(b)b.onclick=()=>{if(!SYNC_URL){toast('اربط المزامنة الأول من الإعدادات','bad');return}xlDriveCheck(true)};
  setTimeout(()=>xlDriveCheck(false),4000);setInterval(()=>{if(document.visibilityState==='visible')xlDriveCheck(false)},60e3);
