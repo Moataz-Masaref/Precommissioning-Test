@@ -55,8 +55,15 @@ with sync_playwright() as p:
         pg.evaluate("dataRows=[];XLD.t=0;try{localStorage.removeItem('secpc:xldt')}catch(e){};SYNC_URL='https://script.google.com/macros/s/TEST/exec'")
         pg.evaluate('xlDriveCheck(true)'); pg.wait_for_timeout(1500)
         check('ملف المقايسات بيتسحب من الدرايف', pg.evaluate('dataRows.length') == 6, pg.inner_text('#xlDriveSt'))
+        check('LV بياخد نفس ملف الدرايف', pg.evaluate('lvRows.length') == 6, pg.evaluate('lvRows.length'))
         n = DRIVE['gets']; pg.evaluate('XLD.last=0;xlDriveCheck(false)'); pg.wait_for_timeout(1000)
         check('مش بيعيد التحميل لو الملف ماتغيرش', DRIVE['gets'] == n)
+        # LV: لو اخترت ملف بإيدك، الدرايف مايغيّرهوش إلا لو دوست «من الدرايف»
+        pg.evaluate("lvLoadGrid([['العنوان','الكود الداخلي للفرع','رقم المحطة'],['999','Z9','9']],'mine.xlsx');localStorage.setItem('secpc:lvsrc','file')")
+        DRIVE['t'] += 5000; pg.evaluate('XLD.last=0;xlDriveCheck(false)'); pg.wait_for_timeout(1500)
+        check('ملف LV اللي اخترته بإيدك مش بيتغيّر لوحده', pg.evaluate('lvRows.length') == 1, pg.evaluate('lvRows.length'))
+        pg.evaluate("$('lvDrive').click()"); pg.wait_for_timeout(1500)
+        check('زرار «☁ من الدرايف» في LV بيرجّع ملف الدرايف', pg.evaluate('lvRows.length') == 6, pg.evaluate('lvRows.length'))
         # المسار: النماذج تتعلّم لوحدها بعد التصدير
         pg.evaluate("""()=>{const d={est:'26131001',branch:'D1',date:'2026-12-10'};svPut({key:'clx|26131001',kind:'clx',est:d.est,branch:'D1',station:'',label:JSON.stringify(d)},d)}""")
         before = pg.evaluate("pipeFor('26131001').cur"); pg.evaluate("pipeFormsDone(['26131001'])"); after = pg.evaluate("pipeFor('26131001').cur")
