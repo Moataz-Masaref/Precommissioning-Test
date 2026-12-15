@@ -1118,13 +1118,13 @@ html[data-theme=dark] .rvlist button,html[data-theme=dark] .rvlist div{backgroun
 html[data-theme="dark"] .xlmini .xlm-t{color:var(--txt)}
 .card.xlloaded>.sub,.card.xlloaded .drop{display:none}
 @media (max-width:700px){
- /* تنقّل واحد: الشريط اللي تحت بس */
- .tabs{display:none!important}
+ /* تبويبات MV (كليشة · نماذج · السجل): سطر واحد صغير فوق الصفحة */
+ .tabs{display:grid;grid-template-columns:repeat(3,1fr)!important;gap:6px;margin:0 0 12px}
+ .tabs button{min-height:42px;padding:6px 4px;font-size:14px;gap:6px;white-space:nowrap}
+ .tabs button .ic{width:17px;height:17px}
  /* الهيدر: العنوان سطر واحد، والإصدار واسم الشركة تحته */
- .topleft #setBtn{display:inline-flex!important;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px}
- .topleft #setBtn .ic{width:19px;height:19px}
  .seclogo,.brand img.asaslogo{height:26px}
- .brand{max-width:calc(100% - 112px);min-width:0}
+ .brand{max-width:calc(100% - 76px);min-width:0}
  .brand>div{min-width:0}
  .brand h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .brand h1 .h1long,.brand h1 .vbadge{display:none}
@@ -1138,5 +1138,4 @@ html[data-theme="dark"] .xlmini .xlm-t{color:var(--txt)}
  .filt{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
  .filt::-webkit-scrollbar{display:none}
  .filt button{flex:none;white-space:nowrap}
- .botnav button{font-size:11px;padding:6px 0}
 }

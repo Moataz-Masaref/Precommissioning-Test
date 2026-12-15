@@ -16,6 +16,10 @@
    if(ok){const n=count?count():0,nm=document.createElement('bdi');nm.textContent=s.replace(/^✔\s*/,'').replace(/\s*—\s*اضغط لتغيير الملف\s*$/,'');t.replaceChildren('📄 ',nm);if(n)t.append(' · '+n+' مقايسة')}};
   new MutationObserver(upd).observe(title,{childList:true,characterData:true,subtree:true});upd();
  }
+ // تبويبات MV على الموبايل بأسماء قصيرة عشان تبقى سطر واحد
+ const TL={msg:['كليشة الأصول','الكليشة'],forms:['نماذج ما قبل التشغيل','النماذج'],log:['سجل الاختبارات','السجل']};
+ function tabLabels(){document.querySelectorAll('#tabs button').forEach(b=>{const l=TL[b.dataset.tab],s=b.querySelector('span');if(l&&s)s.textContent=l[MQ.matches?1:0]})}
+ tabLabels();if(MQ.addEventListener)MQ.addEventListener('change',tabLabels);else if(MQ.addListener)MQ.addListener(tabLabels);
  mini('drop','dropTitle','source',()=>dataRows.length);
  mini('lvDrop','lvDropTitle','lvFile',null);
 })();
