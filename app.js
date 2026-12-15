@@ -1316,8 +1316,8 @@ function lvCards(rows,total){const box=$('lvrcards');if(!box)return;box.replaceC
 /* ---- تحميل السجل (شكل رمادي بدل الفاضي) ---- */
 function skel(box,n){if(!box)return;box.replaceChildren();for(let i=0;i<n;i++){const d=document.createElement('div');d.className='rcard skel';d.innerHTML='<i></i><i></i><i></i>';box.append(d)}}
 /* ---- الشريط السفلي ---- */
-function bnPaint(){document.querySelectorAll('#botnav button').forEach(b=>b.classList.toggle('on',(b.dataset.bn==='lv'&&tab==='lv')||(b.dataset.bn==='mv'&&tab!=='lv')))}
-document.querySelectorAll('#botnav button').forEach(b=>b.onclick=()=>{const k=b.dataset.bn;if(k==='mv')setTab(lastMv);else if(k==='lv')setTab('lv');else if(k==='search')$('gsBtn').click();else if(k==='today'){tdOpen();return}else if(k==='week'){wkOpen();return}else if(k==='set')$('setBtn').click();bnPaint();scrollTo({top:0,behavior:'smooth'})});
+function bnPaint(){document.querySelectorAll('#botnav button').forEach(b=>b.classList.toggle('on',b.dataset.bn===tab))}
+document.querySelectorAll('#botnav button').forEach(b=>b.onclick=()=>{const k=b.dataset.bn;if(k==='msg'||k==='forms'||k==='log'||k==='lv')setTab(k);else if(k==='search')$('gsBtn').click();else if(k==='today'){tdOpen();return}else if(k==='week'){wkOpen();return}else if(k==='set')$('setBtn').click();bnPaint();scrollTo({top:0,behavior:'smooth'})});
 /* ---- الهيدر بيصغر مع النزول (موبايل) ---- */
 addEventListener('scroll',()=>{const y=scrollY,b=document.body;if(y>90&&!b.classList.contains('scrolled'))b.classList.add('scrolled');else if(y<20&&b.classList.contains('scrolled'))b.classList.remove('scrolled')},{passive:true});
 /* ---- زرار التصدير المجمّع (موبايل) ---- */
@@ -1332,7 +1332,7 @@ setIc('#toptabs [data-top=mv]','mv','الأصول MV');setIc('#toptabs [data-top
 setIc('#tabs [data-tab=msg]','msg','كليشة الأصول');setIc('#tabs [data-tab=forms]','forms','نماذج ما قبل التشغيل');setIc('#tabs [data-tab=log]','book','سجل الاختبارات');
 setIc('.lvsubtabs [data-lvt=form]','forms','نموذج LV Check List');setIc('.lvsubtabs [data-lvt=reg]','book','سجل اختبارات LV');
 $('gsBtn').innerHTML=ic('search',21);$('setBtn').innerHTML=ic('gear',21);
-setIc('#botnav [data-bn=today]','cal','شغلي');setIc('#botnav [data-bn=mv]','mv','MV');setIc('#botnav [data-bn=lv]','lv','LV');setIc('#botnav [data-bn=search]','search','بحث');setIc('#botnav [data-bn=set]','gear','الإعدادات');
+setIc('#botnav [data-bn=msg]','msg','كليشة');setIc('#botnav [data-bn=forms]','forms','نماذج');setIc('#botnav [data-bn=log]','book','السجل');setIc('#botnav [data-bn=lv]','lv','LV');setIc('#botnav [data-bn=today]','cal','شغلي');setIc('#botnav [data-bn=search]','search','بحث');
 setIc('#svSaveMain','save','حفظ النماذج');setIc('#exportXlsx','xls','Excel فقط');setIc('#exportPdf','pdf','PDF فقط (قابل للتعديل)');setIc('#exportBoth','dl','تصدير Excel + PDF');setIc('#expToggle','dl','تصدير');
 setIc('#lvXlsx','xls','Excel');setIc('#lvPrint','print','طباعة');setIc('#lvPdf','dl','تحميل PDF');setIc('#svSaveLv','save','حفظ النموذج');
 setIc('label[for=lvCam]','cam','كاميرا');setIc('label[for=lvPhIn]','img','من الاستوديو');
@@ -1528,7 +1528,7 @@ function bcOpen(){const old=$('bcModal');if(old)old.remove();
   +'<p class="mnote">اختار المقايسات، وحدّد لكل واحدة اليوم والموعد والوصف، واحفظهم كلهم في جدول الأسبوع مرة واحدة. بعد كده افتح أي واحدة من الجدول وابعتها.</p>'
   +'<div class="bcdef"><label>التاريخ<input type="date" data-d="date"></label><label>الموعد<input type="time" data-d="time"></label><label class="full">وصف الفحص<input type="text" data-d="desc" list="dtplList" placeholder="اختار قالب أو اكتب"></label><button type="button" class="ghost sm" data-apply>طبّق على الكل</button></div>'
   +'<div class="bcsrc"><span>المصدر:</span><div class="bcchips"></div><button type="button" class="ghost sm" data-upb title="ارفع ملف إكسيل المقايسات MV">📂 ارفع ملف المقايسات</button><input type="file" accept=".xlsx,.xls,.csv" hidden data-up></div>'
-  +'<div class="bcsrch"><input type="search" placeholder="🔎 ابحث برقم المقايسة أو الكود الداخلي أو المحطة أو الحي" data-q><span class="mnote" data-n></span></div>'
+  +'<div class="bcsrch"><input type="search" placeholder="🔎 مقايسة / كود الفرع / محطة / حي" data-q><span class="mnote" data-n></span></div>'
   +'<div class="bccand"></div><div class="bcsel"><h3></h3><div class="bclist"></div></div>'
   +'<div class="bcfoot"><span class="mnote" data-st></span><div class="btns"><button type="button" class="ghost" data-x>إلغاء</button><button type="button" data-save>📅 احفظهم في جدول الأسبوع</button></div></div></div>';
  document.body.append(m);
@@ -1642,7 +1642,7 @@ function ppOpen(o){o=o||{};PP.q=o.q||'';PP.f=o.f||(o.q?'all':'open');PP.n=60;PP.
  let m=$('ppModal');if(!m){m=document.createElement('div');m.className='svmodal hidden';m.id='ppModal';
   m.innerHTML='<div class="svbox ppbox"><div class="svhead"><h2>📅 شغلي</h2><button class="ghost sm" type="button" data-x>✕</button></div>'
    +'<p class="mnote">كل مقايسة واقفة فين: 💬 الكليشة ← 📋 النماذج ← 📒 السجل ← 🧪 الفحص ← ✍ التوقيعات ← 📧 إيميل الاعتماد ← 🏁 الانتهاء. المراحل بتتحسب لوحدها من الكليشات والنماذج المحفوظة والمتصدّرة وخانات السجل (الفحص = كل المعدات المطلوبة متعلّمة تم الاختبار)، والكليشة والنماذج والفحص تقدر تعلّمهم بإيدك بالضغط على الدايرة (✋ = متعلّمة بإيدك).</p>'
-   +'<div class="ppfilt"></div><input type="search" class="ppq" placeholder="🔎 ابحث برقم المقايسة أو الكود الداخلي أو المحطة أو الاستشاري"><div class="pplist"></div></div>';
+   +'<div class="ppfilt"></div><input type="search" class="ppq" placeholder="🔎 مقايسة / كود الفرع / محطة / استشاري"><div class="pplist"></div></div>';
   document.body.append(m);const close=()=>m.classList.add('hidden');m.querySelector('[data-x]').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
   m.querySelector('.ppq').addEventListener('input',e=>{PP.q=e.target.value;PP.n=60;ppRender()})}
  m.querySelector('.ppq').value=PP.q;m.classList.remove('hidden');wtStrip('ppModal');ppRender();m.querySelector('.svbox').scrollTop=0}
@@ -2238,3 +2238,24 @@ idbGet('mvdata').then(d=>{if(!d||!Array.isArray(d.r)||dataRows.length)return;hea
  note('ملف المقايسات «'+(d.f||'')+'» محمّل ('+dataRows.length+' صف) — ابحث برقم المقايسة أو الكود الداخلي أو رقم المحطة، أو ارفع ملف أحدث.','good');try{if(window.bcRefresh)bcRefresh()}catch(e){}}).catch(()=>{});
 setTab('log');
 syncInit();
+/* ===================== v85: ترتيب الواجهة (هيدر الموبايل + كارت ملف الإكسيل) ===================== */
+(function(){
+ const MQ=matchMedia('(max-width:700px)'),p=document.querySelector('.brand p'),h1=document.querySelector('.brand h1'),ins=$('appInstall');
+ // رقم الإصدار بيظهر في سطر الشركة على الموبايل عشان العنوان يفضل سطر واحد
+ if(p&&!p.querySelector('.vmini')){const v=document.createElement('span');v.className='vmini';v.textContent=(window.APPV||'')+' · ';p.prepend(v)}
+ // زرار «تثبيت كتطبيق»: على الموبايل بيتحط تحت العنوان بدل ما يكسره
+ function placeIns(){if(!ins||!p||!h1)return;if(MQ.matches){if(ins.parentNode!==p.parentNode)p.after(ins)}else if(ins.parentNode!==h1)h1.append(ins)}
+ placeIns();if(MQ.addEventListener)MQ.addEventListener('change',placeIns);else if(MQ.addListener)MQ.addListener(placeIns);
+ // كارت ملف الإكسيل: بعد ما الملف يتحمّل بيصغر لشريط فيه اسم الملف وزرار «تغيير الملف»
+ function mini(dropId,titleId,fileId,count){
+  const drop=$(dropId),title=$(titleId),file=$(fileId);if(!drop||!title||!file)return;
+  const card=drop.closest('.card'),bar=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button');
+  bar.className='xlmini hidden';t.className='xlm-t';b.type='button';b.className='ghost sm';b.textContent='تغيير الملف';b.onclick=()=>file.click();
+  bar.append(t,b);drop.after(bar);
+  const upd=()=>{const s=title.textContent.trim(),ok=s.charAt(0)==='✔';if(card)card.classList.toggle('xlloaded',ok);bar.classList.toggle('hidden',!ok);
+   if(ok){const n=count?count():0,nm=document.createElement('bdi');nm.textContent=s.replace(/^✔\s*/,'').replace(/\s*—\s*اضغط لتغيير الملف\s*$/,'');t.replaceChildren('📄 ',nm);if(n)t.append(' · '+n+' مقايسة')}};
+  new MutationObserver(upd).observe(title,{childList:true,characterData:true,subtree:true});upd();
+ }
+ mini('drop','dropTitle','source',()=>dataRows.length);
+ mini('lvDrop','lvDropTitle','lvFile',null);
+})();

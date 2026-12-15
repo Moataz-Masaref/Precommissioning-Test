@@ -45,7 +45,7 @@ function ppOpen(o){o=o||{};PP.q=o.q||'';PP.f=o.f||(o.q?'all':'open');PP.n=60;PP.
  let m=$('ppModal');if(!m){m=document.createElement('div');m.className='svmodal hidden';m.id='ppModal';
   m.innerHTML='<div class="svbox ppbox"><div class="svhead"><h2>📅 شغلي</h2><button class="ghost sm" type="button" data-x>✕</button></div>'
    +'<p class="mnote">كل مقايسة واقفة فين: 💬 الكليشة ← 📋 النماذج ← 📒 السجل ← 🧪 الفحص ← ✍ التوقيعات ← 📧 إيميل الاعتماد ← 🏁 الانتهاء. المراحل بتتحسب لوحدها من الكليشات والنماذج المحفوظة والمتصدّرة وخانات السجل (الفحص = كل المعدات المطلوبة متعلّمة تم الاختبار)، والكليشة والنماذج والفحص تقدر تعلّمهم بإيدك بالضغط على الدايرة (✋ = متعلّمة بإيدك).</p>'
-   +'<div class="ppfilt"></div><input type="search" class="ppq" placeholder="🔎 ابحث برقم المقايسة أو الكود الداخلي أو المحطة أو الاستشاري"><div class="pplist"></div></div>';
+   +'<div class="ppfilt"></div><input type="search" class="ppq" placeholder="🔎 مقايسة / كود الفرع / محطة / استشاري"><div class="pplist"></div></div>';
   document.body.append(m);const close=()=>m.classList.add('hidden');m.querySelector('[data-x]').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
   m.querySelector('.ppq').addEventListener('input',e=>{PP.q=e.target.value;PP.n=60;ppRender()})}
  m.querySelector('.ppq').value=PP.q;m.classList.remove('hidden');wtStrip('ppModal');ppRender();m.querySelector('.svbox').scrollTop=0}

@@ -15,7 +15,7 @@ function bcOpen(){const old=$('bcModal');if(old)old.remove();
   +'<p class="mnote">اختار المقايسات، وحدّد لكل واحدة اليوم والموعد والوصف، واحفظهم كلهم في جدول الأسبوع مرة واحدة. بعد كده افتح أي واحدة من الجدول وابعتها.</p>'
   +'<div class="bcdef"><label>التاريخ<input type="date" data-d="date"></label><label>الموعد<input type="time" data-d="time"></label><label class="full">وصف الفحص<input type="text" data-d="desc" list="dtplList" placeholder="اختار قالب أو اكتب"></label><button type="button" class="ghost sm" data-apply>طبّق على الكل</button></div>'
   +'<div class="bcsrc"><span>المصدر:</span><div class="bcchips"></div><button type="button" class="ghost sm" data-upb title="ارفع ملف إكسيل المقايسات MV">📂 ارفع ملف المقايسات</button><input type="file" accept=".xlsx,.xls,.csv" hidden data-up></div>'
-  +'<div class="bcsrch"><input type="search" placeholder="🔎 ابحث برقم المقايسة أو الكود الداخلي أو المحطة أو الحي" data-q><span class="mnote" data-n></span></div>'
+  +'<div class="bcsrch"><input type="search" placeholder="🔎 مقايسة / كود الفرع / محطة / حي" data-q><span class="mnote" data-n></span></div>'
   +'<div class="bccand"></div><div class="bcsel"><h3></h3><div class="bclist"></div></div>'
   +'<div class="bcfoot"><span class="mnote" data-st></span><div class="btns"><button type="button" class="ghost" data-x>إلغاء</button><button type="button" data-save>📅 احفظهم في جدول الأسبوع</button></div></div></div>';
  document.body.append(m);

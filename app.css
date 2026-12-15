@@ -1109,3 +1109,34 @@ html[data-theme=dark] td.need{background:#4a1f1a!important}
 .rvlist div{padding:9px 12px;border-radius:10px;background:#fff3f1;color:#8f2418;border:1px solid #f2c4bd}
 html[data-theme=dark] .rvlist button,html[data-theme=dark] .rvlist div{background:#3a1f1a;color:#ffc9c0;border-color:#6b2f27}
 .rvbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start}
+/* ===================== v85: ترتيب الواجهة ===================== */
+.vmini{display:none}
+/* كارت ملف الإكسيل بعد التحميل */
+.xlmini{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 8px;margin:2px 0 10px}
+.xlmini .xlm-t{font-weight:700;font-size:14px;color:var(--navy2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xlmini button{flex:none}
+html[data-theme="dark"] .xlmini .xlm-t{color:var(--txt)}
+.card.xlloaded>.sub,.card.xlloaded .drop{display:none}
+@media (max-width:700px){
+ /* تنقّل واحد: الشريط اللي تحت بس */
+ .tabs{display:none!important}
+ /* الهيدر: العنوان سطر واحد، والإصدار واسم الشركة تحته */
+ .topleft #setBtn{display:inline-flex!important;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px}
+ .topleft #setBtn .ic{width:19px;height:19px}
+ .seclogo,.brand img.asaslogo{height:26px}
+ .brand{max-width:calc(100% - 112px);min-width:0}
+ .brand>div{min-width:0}
+ .brand h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .brand h1 .h1long,.brand h1 .vbadge{display:none}
+ .brand p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .vmini{display:inline;font-weight:700}
+ #appInstall{margin-top:4px}
+ /* لوحة المتابعة: لو عدد الكروت فردي، الأول بياخد السطر كله */
+ .dashrow{grid-template-columns:1fr 1fr}
+ .dashrow>.tile:first-child:nth-last-child(2n+1){grid-column:1/-1}
+ /* الفلاتر: سطر واحد بيتسحب */
+ .filt{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+ .filt::-webkit-scrollbar{display:none}
+ .filt button{flex:none;white-space:nowrap}
+ .botnav button{font-size:11px;padding:6px 0}
+}
