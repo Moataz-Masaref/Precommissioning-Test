@@ -1818,11 +1818,11 @@ document.querySelectorAll('.edmodal>.card').forEach(card=>{const h=document.crea
  h.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);card.style.transform='translateY('+dy+'px)'},{passive:true});
  h.addEventListener('touchend',()=>{card.style.transition='';card.style.transform='';if(dy>110)edModal(id,false);y0=null;dy=0})});
 /* 7) اسحب لتحت للتحديث */
-(function(){const ptr=document.createElement('div');ptr.className='ptr';ptr.innerHTML=ic('swap',20);document.body.append(ptr);let y0=null,d=0;
+(function(){const ptr=document.createElement('div');ptr.className='ptr';ptr.innerHTML=ic('swap',20);document.body.append(ptr);let y0=null,x0=0,d=0,dx=0;
  const ok=()=>innerWidth<=700&&SYNC_URL&&!document.body.classList.contains('modalopen')&&(tab==='log'||(tab==='lv'&&!$('lvRegPane').classList.contains('hidden')))&&scrollY<=0;
- addEventListener('touchstart',e=>{y0=ok()?e.touches[0].clientY:null;d=0},{passive:true});
- addEventListener('touchmove',e=>{if(y0==null)return;d=e.touches[0].clientY-y0;if(d<=0){ptr.style.opacity=0;return}const k=Math.min(d,130);ptr.style.opacity=Math.min(1,k/80);ptr.style.transform='translate(-50%,'+(k*.55)+'px) rotate('+(k*3)+'deg)'},{passive:true});
- addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(d>85){ptr.classList.add('spin');ptr.style.transform='translate(-50%,46px)';hap(15);syncPull();const w=setInterval(()=>{if(!syncBusy){clearInterval(w);ptr.classList.remove('spin');ptr.style.opacity=0;ptr.style.transform='';toast('✔ السجل اتحدّث')}},250)}else{ptr.style.opacity=0;ptr.style.transform=''}})})();
+ addEventListener('touchstart',e=>{y0=ok()?e.touches[0].clientY:null;x0=y0==null?0:e.touches[0].clientX;d=0;dx=0},{passive:true});
+ addEventListener('touchmove',e=>{if(y0==null)return;d=e.touches[0].clientY-y0;dx=Math.abs(e.touches[0].clientX-x0);/* v87: السحب الجانبي في الجدول أو أي سكرول مش تحديث */if(scrollY>0||(dx>10&&dx>Math.abs(d))){y0=null;ptr.style.opacity=0;ptr.style.transform='';return}if(d<=0){ptr.style.opacity=0;return}const k=Math.min(d,130);ptr.style.opacity=Math.min(1,k/80);ptr.style.transform='translate(-50%,'+(k*.55)+'px) rotate('+(k*3)+'deg)'},{passive:true});
+ addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(d>140&&dx<40){ptr.classList.add('spin');ptr.style.transform='translate(-50%,46px)';hap(15);syncPull();const w=setInterval(()=>{if(!syncBusy){clearInterval(w);ptr.classList.remove('spin');ptr.style.opacity=0;ptr.style.transform=''}},250)}else{ptr.style.opacity=0;ptr.style.transform=''}})})();
 /* 12) اهتزاز عند العلامات والحذف */
 document.addEventListener('click',e=>{if(e.target.closest('#lvPaper div[title],.fl-okb button,.eqchip'))hap(10)},true);
 /* 8) الأرقام بتعدّ */
@@ -1869,7 +1869,7 @@ function gsAddBox(box,q){const v=String(q||'').trim();if(v.length<3)return;const
  if(!inLv)mk('＋ أضف لسجل LV',()=>{setTab('lv');const t=document.querySelector('[data-lvt=reg]');if(t)t.click();lvrNew({[f]:val});edModal('lvrEd',true)});
  w.append(bt);box.append(w)}
 $('gsBtn').onclick=()=>{$('gsModal').classList.remove('hidden');$('gsQ').value='';gsRender();setTimeout(()=>$('gsQ').focus(),50);if(SYNC_URL)syncPull()};
-$('gsQ').oninput=gsRender;$('gsClose').onclick=()=>$('gsModal').classList.add('hidden');$('gsModal').onclick=e=>{if(e.target.id==='gsModal')$('gsModal').classList.add('hidden')};
+$('gsQ').oninput=gsRender;$('gsClose').onclick=()=>$('gsModal').classList.add('hidden');/* v87: شاشة البحث بتتقفل من ✕ بس، مش لما تدوس براها */
 /* ---------- تنبيه النسخة الجديدة ---------- */
 (function(){if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
  const had=!!navigator.serviceWorker.controller;let shown=false;
