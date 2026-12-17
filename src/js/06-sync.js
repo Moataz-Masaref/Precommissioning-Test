@@ -66,7 +66,7 @@ async function syncPull(full){
 var CONFLICTS=[];try{CONFLICTS=JSON.parse(localStorage.getItem('secpc:conflicts')||'[]')||[]}catch(e){CONFLICTS=[]}
 function cfSave(){lsSet('secpc:conflicts',JSON.stringify(CONFLICTS))}
 function cfAdd(list){list.forEach(c=>{CONFLICTS=CONFLICTS.filter(x=>!(x.kind===c.kind&&x.est===c.est));CONFLICTS.push(c)});cfSave();
- if(window.logErr)logErr('تعارض مزامنة: '+list.map(c=>(c.kind==='lv'?'LV ':'MV ')+c.est).join('، '));setTimeout(cfShow,200)}
+ if(window.logErr)logErr('تعارض مزامنة: '+[...new Set(list.map(c=>(c.kind==='lv'?'LV ':'MV ')+c.est))].join('، '));setTimeout(cfShow,200)}
 const CF_LBL={branch:'الكود الداخلي',est:'رقم المقايسة',wtype:'نوع أمر العمل',net:'الشبكة',date:'تاريخ الفحص',consultant:'الاستشاري',region:'المنطقة',station:'رقم المحطة',supervisor:'المشرف',cabTotal:'كابلات الاختبار (الإجمالي)',cabDone:'كابلات الاختبار (تم)',odoo:'Odoo',note:'ملاحظات',ssloc:'Substation Loc.',feeder:'الفيدر',serial:'السيريال',instdate:'تاريخ التركيب',coords:'الإحداثيات'};
 function cfDiff(a,b){const lbl=Object.assign({},CF_LBL);(typeof OKF!=='undefined'?OKF:[]).concat(typeof LVR_OK!=='undefined'?LVR_OK:[]).forEach(([k,l])=>lbl[k]=l);
  const v=x=>x==='done'?'✔':x==='req'?'مطلوب':(x==null||x===''?'—':String(x)),out=[];
