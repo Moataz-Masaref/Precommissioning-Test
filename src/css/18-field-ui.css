@@ -1,0 +1,91 @@
+/* ===== واجهة الموقع ===== */
+:root{--now:#c94a10;--now-l:#f36621}
+html[data-theme=dark]{--now:#ff9a66}
+.regalert.futrack{display:block;border:1px solid var(--line);background:var(--card);color:var(--txt);padding:16px}
+.fu-line{display:grid;grid-template-columns:repeat(7,1fr);list-style:none;margin:0 0 14px;padding:0}
+.fu-line li{position:relative;text-align:center;font-size:12px;line-height:1.35;color:var(--mut);padding-top:24px}
+.fu-line li::before{content:'';position:absolute;top:7px;inset-inline-start:-50%;width:100%;height:3px;background:var(--line)}
+.fu-line li:first-child::before{display:none}
+.fu-line li.d::before,.fu-line li.c::before{background:var(--ok)}
+.fu-line i{position:absolute;top:1px;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--line);z-index:1}
+.fu-line .d i{background:var(--ok);border-color:var(--ok)}
+.fu-line .c i{border-color:var(--now-l);box-shadow:0 0 0 4px color-mix(in srgb,var(--now-l) 22%,transparent)}
+.fu-line .c{color:var(--now);font-weight:700}
+.fu-now b{display:block;font-size:17px;color:var(--now)}
+.fu-now p{margin:4px 0 0;font-size:14px;line-height:1.7}
+.fu-now p span{color:var(--mut)}
+.regalert.futrack button{margin:12px 0 0;padding:10px 18px;font-size:14px}
+.curbar .cb-acts button{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:700px){
+ .wrap{margin-top:12px;padding:0 12px}
+ .card{padding:16px}
+ /* المقايسة مفتوحة: رقمها وبياناتها في الشريط، فمش محتاجين نكررهم */
+ body.has-est #steps,body.has-est #sum,body.has-est .autobar{display:none!important}
+ .curbar .cb-acts button{width:44px;height:44px;padding:0;justify-content:center;background:var(--soft);color:var(--navy2);border:1px solid var(--line)}
+ .curbar .cb-acts button span{display:none}
+ html[data-theme=dark] .curbar .cb-acts button{color:var(--txt)}
+ .regalert.futrack{padding:14px 8px}.fu-now,.regalert.futrack button{margin-inline:8px}
+ .regalert.futrack button{width:calc(100% - 16px)}
+ .fu-line li{font-size:11px}
+ /* السجل: الأرقام هي الفلتر، والقايمة تبان من أول شاشة */
+ :is(#panelLog,#lvRegPane) .dashcard{padding:0;border:0;background:none;box-shadow:none;margin-bottom:10px}
+ :is(#panelLog,#lvRegPane) .dashcard h2,.dash .ringtile{display:none}
+ .dash{gap:6px}
+ .dash>.dashrow{grid-template-columns:repeat(5,1fr)!important;gap:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+ .dash>.dashrow>.tile,.dash>.dashrow>.tile:first-child:nth-last-child(2n+1){grid-column:auto;border:0;border-radius:0;border-bottom:4px solid transparent;padding:10px 3px 7px;align-items:center;text-align:center;justify-content:flex-start;background:none}
+ .dash>.dashrow>.tile span{font-size:11px;line-height:1.35}
+ .dash>.dashrow>.tile.bad b{color:#b3261e}.dash>.dashrow>.tile.ok b{color:var(--ok)}
+ .dash>.dashrow>.tile.on{outline:0;background:var(--soft);border-bottom-color:var(--teal)}
+ :is(#panelLog,#lvRegPane) .dashcard+.card{padding:0;border:0;background:none;box-shadow:none;margin-bottom:10px}
+ :is(#panelLog,#lvRegPane) .dashcard+.card>h2,:is(#panelLog,#lvRegPane) .dashcard+.card>.sub{display:none}
+ :is(#panelLog,#lvRegPane) .lgcheck{padding:0;border:0;background:none;margin:0}
+ #lgfilt,#lvrFilt{display:none}
+ .regcards .rcard{padding:12px}
+ /* الإدخال: اسم الخانة جنب القيمة */
+ .stage .tools{padding:10px 12px;gap:6px}
+ .stage .tools .ttl{flex-basis:100%}
+ .flist{padding:0;gap:0;background:var(--card);border-radius:0}
+ .flist .fl-head{position:sticky;top:calc(var(--hdrH,0px) + 57px);z-index:5;margin:0;padding:8px 12px;background:var(--card);border-bottom:3px solid var(--line);border-image:linear-gradient(to left,var(--ok) var(--p,0%),var(--line) var(--p,0%)) 1}
+ .flist .fl-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);direction:ltr;align-items:center;gap:10px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 12px}
+ .flist .fl-row>span{text-align:left;font-size:14px;color:var(--txt);line-height:1.35}
+ .flist .fl-row input{width:100%;min-width:0;height:46px;padding:0 10px}
+ .flist .fl-row.done input{background:var(--card);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+ html[data-theme=dark] .flist .fl-row.done input{color:var(--txt)}
+}
+@media (max-width:700px){
+ .curbar #cbReg::before,.curbar #cbChange::before{content:none}
+ .curbar #cbChange svg,.curbar #cbReg svg{display:block}
+ .dash>.dashrow>.tile.on{background:color-mix(in srgb,var(--teal) 12%,var(--card))!important;border-bottom-color:var(--teal)!important}
+ .stage .tools button{padding:8px 10px;font-size:12.5px;gap:4px}
+ .stage .tools button .ic{width:15px;height:15px}
+}
+@media (max-width:700px){
+ .workspace .stage{overflow:clip}
+ #s3 #copyPrev:disabled{display:none}
+ html[data-theme=dark] .flist .fl-row:not(.done) input{background:#4a3f1c!important;border-color:#8a7430!important;color:#fff!important}
+}
+/* body بـ overflow:hidden كان بيمنع أي حاجة تثبت فوق أثناء النزول */
+@media (max-width:700px){
+ body:is(.has-est,.has-lv){overflow-x:clip;--hdrH:0px}
+ body:is(.has-est,.has-lv) .top{position:relative}
+}
+/* ===== LV ===== */
+#lvTrack{margin-bottom:12px}
+@media (max-width:700px){
+ .curbar .eh-sub{white-space:nowrap;flex-wrap:nowrap;overflow:hidden}
+ /* نموذج LV مفتوح: كارت الاختيار بيتطوي ويفضل منه نوع المعدة. زرار «تغيير» فوق بيفتحه تاني */
+ body.has-lv:not(.lv-pick) #lvFormPane>.card:not(#lvTrack)>:not(.lvtypebox,.note){display:none!important}
+ body.has-lv:not(.lv-pick).lv-tracked #lvNote{display:none}
+ body.has-lv:not(.lv-pick) #lvFormPane>.card:not(#lvTrack){padding:10px 14px;margin-bottom:12px}
+ body.has-lv:not(.lv-pick) .lvtypebox{margin:0}
+ .flist .fl-sec{margin:0;padding:18px 12px 4px;font-size:17px}
+ .flist .fl-eq{margin:0;padding:10px 12px 6px;font-size:14px;direction:ltr;text-align:left}
+ .flist .fl-chk{display:grid;grid-template-columns:1fr;gap:8px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 12px;direction:ltr}
+ .flist .fl-chk span{font-size:15px;line-height:1.4}
+ .flist .fl-okb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .flist .fl-okb button{min-height:46px;font-size:14px;color:var(--txt);background:var(--card);border-color:#c4d3e2}
+ .flist .fl-chk:not(:has(.on)) .fl-okb button{background:var(--field);border-color:var(--field-b);color:#3a2f06}
+ html[data-theme=dark] .flist .fl-chk:not(:has(.on)) .fl-okb button{background:#4a3f1c;border-color:#8a7430;color:#fff}
+ .flist .fl-okb button.ok.on{background:#0a7a4b;color:#fff;border-color:#0a7a4b}
+ .flist .fl-okb button.nok.on{background:#b3261e;color:#fff;border-color:#b3261e}
+}

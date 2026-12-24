@@ -82,7 +82,7 @@ function lvRowsInfo(){const L=LVD.layout,g={},order=[];L.imgs.filter(m=>m.cb).fo
   return {sec,txt,ok:lvCbKey(ms[0]),nok:ms[1]?lvCbKey(ms[1]):null}})}
 function buildList(paper,box,lvForm){box.replaceChildren();const src=[...paper.querySelectorAll('input[data-a]')];
  const head=document.createElement('div');head.className='fl-head';const prog=document.createElement('span');const nx=document.createElement('button');nx.type='button';nx.className='ghost sm';nx.textContent='التالي الفاضي ⤵';head.append(prog,nx);box.append(head);
- const mir=[];const paint=()=>{const n=mir.filter(m=>m.value.trim()).length;prog.textContent='اتملى '+n+' من '+mir.length+' خانة'};
+ const mir=[];const paint=()=>{const n=mir.filter(m=>m.value.trim()).length;const lf=mir.length-n;const ck=[...box.querySelectorAll('.fl-chk')],cl=ck.filter(c=>!c.querySelector('.on')).length,all=mir.length+ck.length;prog.textContent=lf||cl?'فاضل '+[lf&&lf+(ck.length?'':' من '+mir.length)+' خانة',cl&&cl+' بند فحص'].filter(Boolean).join(' و'):'✔ كله اتملى';head.style.setProperty('--p',(all?(all-lf-cl)/all*100:0)+'%')};
  src.forEach((s,i)=>{const lab=(s.getAttribute('aria-label')||s.dataset.a).replace(/\s*[:=]\s*$/,'');const w=document.createElement('label');w.className='fl-row';const t=document.createElement('span');t.textContent=lab;
   const m=document.createElement('input');m.type='text';m.value=s.value;m.autocomplete='off';m.enterKeyHint='next';
   m.addEventListener('input',()=>{s.value=m.value;s.dispatchEvent(new Event('input',{bubbles:true}));w.classList.toggle('done',!!m.value.trim());paint()});
@@ -90,7 +90,7 @@ function buildList(paper,box,lvForm){box.replaceChildren();const src=[...paper.q
   m.addEventListener('focus',()=>{s.dispatchEvent(new Event('focus'));if(s.getAttribute('list'))m.setAttribute('list',s.getAttribute('list'))});
   m.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const n=mir[i+1];if(n)n.focus();else m.blur()}});
   if(CO_RE.test(lab))coHook(m);w.classList.toggle('done',!!m.value.trim());w.append(t,m);box.append(w);mir.push(m)});
- nx.onclick=()=>{const cur=mir.indexOf(document.activeElement);const n=mir.slice(cur+1).concat(mir.slice(0,cur+1)).find(m=>!m.value.trim());if(n){n.focus();n.scrollIntoView({block:'center',behavior:'smooth'})}else toast('✔ كل الخانات متملية')};
+ nx.onclick=()=>{const cur=mir.indexOf(document.activeElement);const n=mir.slice(cur+1).concat(mir.slice(0,cur+1)).find(m=>!m.value.trim());if(n){n.focus();n.scrollIntoView({block:'center',behavior:'smooth'})}else{const k=[...box.querySelectorAll('.fl-chk')].find(c=>!c.querySelector('.on'));if(k)k.scrollIntoView({block:'center',behavior:'smooth'});else toast('✔ كل الخانات متملية')}};
  if(lvForm){const f=lvForm;f.chk=f.chk||{};const h=document.createElement('div');h.className='fl-sec';h.textContent='بنود الفحص';box.append(h);let last='';
   lvRowsInfo().forEach(r=>{if(r.sec!==last){last=r.sec;const s=document.createElement('div');s.className='fl-eq';s.textContent=r.sec;box.append(s)}
    const w=document.createElement('div');w.className='fl-chk';const t=document.createElement('span');t.textContent=r.txt;const bs=document.createElement('div');bs.className='fl-okb';
