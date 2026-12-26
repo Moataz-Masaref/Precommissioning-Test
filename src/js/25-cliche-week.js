@@ -11,7 +11,9 @@ function cwLayout(){const box=$('mfields');if(!box||!box.children.length||box.qu
   b.onclick=()=>{const k=clxCurKey(),old=k&&(clxEntries(M.reqNo).find(x=>x.key===k)||{}).date;if(old&&old!==d)toast('📅 موعدها في الجدول اتنقل من '+fmtDate(old)+' إلى '+fmtDate(d));M.date=d;EDITED.date=true;const i=f('date').querySelector('input');if(i)i.value=d;mgSave();paintMsg();box.dispatchEvent(new Event('input'))};days.append(b)});
  box.prepend(f('date'),f('time'),days,f('desc'),...(tpl?[tpl]:[]),f('phone'));box.append(det)}
 var cwR0=renderMsg;renderMsg=function(r){cwR0(r);cwLayout();cwPaint()};
-var cwP0=paintMsg;paintMsg=function(){cwP0();cwPaint()};
+var cwP0=paintMsg;paintMsg=function(){cwP0();const l=document.querySelector('#mfields .mf[data-k=link] input');if(l&&l!==document.activeElement&&l.value!==(M.link||''))l.value=M.link||'';cwPaint()};
+/* المقايسة اليدوي: نفس الفكرة */
+$('manForm').addEventListener('input',e=>{if(e.target.id==='man_coord'){const l=$('man_loc');if(l)l.value=coLink(e.target.value)}});
 function cwPaint(){const box=$('mfields'),det=box&&box.querySelector('.cw-xl');if(!det)return;
  box.querySelectorAll('.mf').forEach(w=>w.classList.toggle('cw-empty',!String(M[w.dataset.k]||'').trim()));
  box.querySelectorAll('.cw-days button').forEach(b=>b.classList.toggle('on',b.dataset.d===M.date));

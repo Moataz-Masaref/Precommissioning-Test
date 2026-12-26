@@ -181,9 +181,11 @@ function msg(t){$('exportMsg').textContent=t}
 function baseName(){const c=cols();return safe(approved[c.branch]||'بدون-كود')+'-'+safe(approved[c.estimate]||'بدون-مقايسة')+'-Equip. Test'}
 function saveBlob(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
 
-async function makeXlsx(arr){
+/* X اختياري: بيانات مقايسة تانية غير المفتوحة قدامك {h,row,v} */
+async function makeXlsx(arr,X){
+ const vals=X?X.v:values,app=X?X.row:approved;
  await libs;if(typeof JSZip==='undefined')throw Error('مكتبة تصدير Excel غير متاحة؛ يلزم إنترنت');
- const zip=await JSZip.loadAsync(await getTpl('main')),c=cols(),parser=xmlParse;
+ const c=X?colsFor(X.h):cols(),zip=await JSZip.loadAsync(await getTpl('main')),parser=xmlParse;
  const workbook=parser(await zip.file('xl/workbook.xml').async('string'));
  const rels=parser(await zip.file('xl/_rels/workbook.xml.rels').async('string'));
  const types=parser(await zip.file('[Content_Types].xml').async('string'));
@@ -198,8 +200,8 @@ async function makeXlsx(arr){
  for(const u of arr){
   const f=u.f,basePath='xl/worksheets/sheet'+f.index+'.xml';
   const doc=parser(await zip.file(basePath).async('string'));
-  for(const a of f.fields)setCell(doc,a,values[u.key]?.[a]);
-  for(const [k,a] of Object.entries(f.footer))setCell(doc,a,values[u.key]?.[a]??(approved[c[k]]||''));
+  for(const a of f.fields)setCell(doc,a,vals[u.key]?.[a]);
+  for(const [k,a] of Object.entries(f.footer))setCell(doc,a,vals[u.key]?.[a]??(app[c[k]]||''));
   const ps=doc.getElementsByTagNameNS(NS,'pageSetup')[0];
   if(ps){ps.removeAttributeNS(rns,'id');ps.setAttribute('fitToWidth','1');ps.setAttribute('fitToHeight','1');ps.setAttribute('paperSize','9');ps.setAttribute('copies','1')}
   const newPath='xl/worksheets/sheet'+nextSheet+'.xml';zip.file(newPath,xmlString(doc));

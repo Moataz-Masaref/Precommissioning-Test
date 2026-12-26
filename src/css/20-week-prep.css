@@ -1,0 +1,50 @@
+/* ===== تجهيز الأسبوع ===== */
+.wpeq{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.wpe{display:inline-flex;border:1px solid #c4d3e2;border-radius:10px;overflow:hidden;background:var(--card)}
+.wpe button{border:0;border-radius:0;box-shadow:none;background:transparent;color:var(--txt);min-height:40px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.wpe button:hover:not(:disabled){background:var(--soft)}
+.wpe.on .add:hover:not(:disabled){background:var(--teal);color:#fff}.wpe.on{border-color:var(--navy2)}.wpe.on .add{background:var(--navy2);color:#fff}
+.wpe .sub{min-width:40px;font-size:18px;padding:0}
+html[data-theme=dark] .wpe{border-color:var(--line)}
+html[data-theme=dark] .wpe.on .add{background:var(--teal)}
+.bcrow{padding:12px 0}
+.wpbox .bad,.wpeq .bad{color:var(--now)}
+.wpsec{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;background:var(--card)}
+.wpsec h3{margin:0;font-size:17px;color:var(--navy2)}html[data-theme=dark] .wpsec h3{color:var(--txt)}
+.wpsec p{margin:4px 0 0;font-size:14px;color:var(--mut);line-height:1.7}
+.wpsec.ask{border:2px solid var(--now-l)}
+.wpbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.wpbtns button{min-height:46px;padding:0 20px}
+.wpcons{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.wpcl{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.wpcl:last-child{border-bottom:0;padding-bottom:0}
+.wpcl>div{flex:1;min-width:0}.wpcl b{font-size:15.5px;display:block}.wpcl small{display:block;font-size:13px;color:var(--mut);line-height:1.6}
+.wpcl .ok{color:var(--ok);font-size:12.5px;margin-inline-start:8px}.wpcl button,.wpcons button{min-height:40px}
+.wpcl .wa{background:#137a3d;color:#fff}
+@media (max-width:700px){
+ #bcModal,#wpModal{padding:0}
+ #bcModal .svbox,#wpModal .svbox{width:100%!important;height:100%;max-height:none;border-radius:0}
+ .bcfoot{position:sticky;bottom:-16px;background:var(--card);padding:10px 0 14px;border-top:1px solid var(--line);z-index:2}
+ .bcfoot .btns{display:flex;gap:8px;width:100%}.bcfoot [data-save]{flex:1;min-height:48px}
+ .wpbtns button{flex:1;padding:0 10px}
+}
+.bcdef input,.bcrow label input{height:42px;border:1px solid #c4d3e2;border-radius:9px;padding:0 10px;background:var(--card);color:var(--txt);font-size:14px}
+html[data-theme=dark] :is(.bcdef input,.bcrow label input){border-color:var(--line)}
+@media (max-width:700px){.bcrow .bcest{grid-column:1;grid-row:1}.bcrow>button{grid-column:2;grid-row:1;justify-self:end;min-width:44px;min-height:44px}}
+.bcfoot{position:sticky;bottom:-16px;background:var(--card);padding:10px 0 14px;border-top:1px solid var(--line);z-index:2}
+.wpinfo{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.wpgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wpinfo label.miss{color:var(--now);font-weight:600}
+.wpinfo label.miss input{background:var(--field)!important;border-color:var(--field-b)!important}
+html[data-theme=dark] .wpinfo label.miss input{background:#4a3f1c!important;border-color:#8a7430!important}
+.wpinfo summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--teal);padding:8px 0;width:max-content}
+.wpinfo details[open] summary{margin-bottom:4px}
+@media (max-width:700px){.wpgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* الأرقام والروابط من الشمال لليمين عشان الأحداثيات ما تبانش معكوسة */
+.wpinfo :is([data-f=coords],[data-f=link],[data-f=phone]),.mf:is([data-k=coords],[data-k=link],[data-k=phone]) input,#man_coord,#man_loc{direction:ltr;text-align:left}
+/* تعبئة النماذج */
+#wpfBar{display:flex;align-items:center;gap:8px;max-width:1400px;margin:0 auto 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#wpfBar>div{flex:1;min-width:0;line-height:1.4}#wpfBar b{display:block;font-size:15px;color:var(--navy2)}html[data-theme=dark] #wpfBar b{color:var(--txt)}
+#wpfBar small{font-size:12.5px;color:var(--mut)}#wpfBar button{min-height:44px}
+@media (max-width:700px){#wpfBar{gap:6px;margin-bottom:6px;padding-bottom:6px}#wpfBar button{padding:6px 10px;font-size:13px}#wpfBar b{font-size:14px}body.wpfill .exportbar .in{display:none}#wpfBar{margin:0;padding:0;border:0}}
+.wpcl>.wpacts{flex:none;display:flex;gap:6px}
+@media (max-width:700px){.wpcl:has(.wpacts){flex-wrap:wrap}.wpcl:has(.wpacts)>div:first-child{flex:1 1 100%}.wpcl>.wpacts{width:100%}.wpacts button{flex:1;min-height:44px}.wpbtns button:first-child{flex:1 1 100%}}
+@media (max-width:700px){.wpsec.ask .wpbtns button:first-child{flex:1}}

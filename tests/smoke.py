@@ -85,6 +85,54 @@ with sync_playwright() as p:
           for(const k of Object.keys(z.files).filter(k=>/vmlDrawing\\d+\\.vml$/.test(k))){const t=await z.file(k).async('string');const m=/idmap v:ext="edit" data="([^"]*)"/.exec(t);if(m)ids.push(m[1])}
           return ids.length>=3&&new Set(ids).size===ids.length?'ok':ids.join(',')}catch(e){return 'err '+e.message}}""")
         check('Check Boxes في الإكسيل المتصدّر مش بتتلخبط', r == 'ok', r)
+        # تجهيز الأسبوع: كليشات + نماذج، من غير ما يمسح قراءات قديمة أو يلمس المتسجل، والسجل بعد الموافقة بس
+        r = pg.evaluate("""async()=>{const su=SYNC_URL;SYNC_URL='';try{const mv=WP_EQ.find(e=>e.r==='MV Cable').i,tf=WP_EQ.find(e=>e.r==='TF').i,c={est:'26131004',branch:'D4',station:'504'};
+          Object.keys(SVL).filter(k=>/^main\\|26131004/.test(k)).forEach(k=>delete SVL[k]);const x=wpRow(c);
+          svPut({key:'main|26131004|D4',kind:'main',est:c.est,branch:'D4',station:'504',label:''},{h:x.h,row:x.row,q:{[mv]:1},v:{[mv+':0']:{B2:'قراءة'}}});
+          const before=approved&&approved[cols().estimate];const n0=Object.keys(LOG).length;await wpSaveForms(c,{[mv]:2,[tf]:1});const o=await wpExisting(c);
+          const d={est:c.est,branch:'D4',station:'504',date:'2026-12-28',consultant:'الصخرة'},pages=wpPages([Object.assign({},o,{d})]).length,quiet=Object.keys(LOG).length===n0;
+          delete LOG[c.est];wpRegAdd([Object.assign({},o,{d})]);const g=LOG[c.est];
+          SVL['main|26131004|D4'].data=null;SVL['main|26131004|D4'].idb=0;localStorage.removeItem(wpCtx({h:o.h,row:o.row,q:{},v:{}},draftKey));const bad=await wpSaveForms(c,{[tf]:5});
+          return [wpTotal(o.q),o.v[mv+':0'].B2,pages,quiet,before===(approved&&approved[cols().estimate]),g&&g.eq['MV Cable'],g&&g.cabTotal,wpDesc(o.q),!!bad.err].join('|')}catch(e){return 'err '+e.message}finally{SYNC_URL=su}}""")
+        check('تجهيز الأسبوع', r == '3|قراءة|3|true|true|req|2|فحص محول وكابلات جهد متوسط|true', r)
+        # بيانات الكليشة اللي اتعدّلت بتنزل في النماذج، واللي مكتوب في النموذج بإيدك بيفضل
+        r = pg.evaluate("""()=>{const t=WP_EQ.find(e=>e.r==='TF').i,f=FORMS[t].footer,x={h:['العنوان','رقم المحطة'],row:{'العنوان':'1','رقم المحطة':''},v:{[t+':0']:{[f.station]:''},[t+':1']:{[f.station]:'بإيدي'}}};
+          wpApply(x,{station:'777'});return [x.row['رقم المحطة'],x.v[t+':0'][f.station],x.v[t+':1'][f.station]].join('|')}""")
+        check('تعديل بيانات الكليشة بينزل في النماذج', r == '777|777|بإيدي', r)
+        # لينك الموقع بيتملا من الإحداثية حتى لو كان فيه لينك قديم، ولسه موجود بعد إعادة الفتح
+        r = pg.evaluate("""()=>{chosen=dataRows[2];$('approve').disabled=false;$('approve').click();setTab('msg');const f=k=>document.querySelector('#mfields .mf[data-k='+k+'] input'),put=(k,v)=>{f(k).value=v;f(k).dispatchEvent(new Event('input',{bubbles:true}))};
+          put('link','https://old.example/x');put('coords','24.15, 47.30');const a=f('link').value;$('approve').click();setTab('msg');return a+'|'+f('link').value+'|'+M.link}""")
+        L = 'https://www.google.com/maps?q=24.15,47.3'
+        check('لينك الموقع بيتملا من الإحداثية', r == '|'.join([L] * 3), r)
+        r = pg.evaluate("[coLink('24.15 47.31'),coLink('47.31, 24.15'),coLink('24.15,47.31')].every(x=>x==='https://www.google.com/maps?q=24.15,47.31')&&coLink('501')===''")
+        check('اللينك مظبوط بأي شكل كتابة للإحداثية', r is True, r)
+        r = pg.evaluate("[CO_RE.test('Site coordinate (from)'),CO_RE.test('Site coordinate (to)'),CO_RE.test('Substation coordinates: (X,Y)'),CO_RE.test('site coordinates: (X,Y)')].join()")
+        check('نموذج الكابل: رقم المحطة مش بيتعامل كإحداثية', r == 'false,false,true,true', r)
+        # مقايسة ليها ميعاد جاي في الجدول: تجهيز الأسبوع ياخد ميعادها، ولو اتغيّر ينقله مش يكرره
+        r = pg.evaluate("""async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),su=SYNC_URL;SYNC_URL='';const cf=window.confirm;window.confirm=()=>true;try{const D=n=>{const x=new Date();x.setDate(x.getDate()+n);return ymd(x)},est='26131005';
+          clxEntries(est).forEach(x=>delete SVL[x.key]);const d={est,branch:'D5',station:'505',date:D(20),time:'10:30',desc:'وصف'};svPut({key:'clx|'+est,kind:'clx',est,branch:'D5',station:'505',label:JSON.stringify(d)},d);
+          bcOpen();await w(150);const l=[...document.querySelectorAll('#bcModal .bccand label')].find(x=>x.textContent.includes(est));l.querySelector('input').click();await w(400);
+          const i=document.querySelector('#bcModal .bcrow [data-k=date]'),a=i.value===D(20)&&document.querySelector('#bcModal .bcrow [data-k=time]').value==='10:30';i.value=D(21);i.dispatchEvent(new Event('input',{bubbles:true}));
+          document.querySelector('#bcModal [data-save]').click();await w(700);const E=clxEntries(est);const o=a+'|'+E.length+'|'+(E[0].date===D(21));document.querySelector('#wpModal').remove();$('wkModal').classList.add('hidden');return o}catch(e){return 'err '+e.message}finally{SYNC_URL=su;window.confirm=cf}}""")
+        check('تجهيز الأسبوع مش بيكرر مقايسة ليها ميعاد', r == 'true|1|true', r)
+        # نموذج LV لازم يتقاس صح وهو بيتفتح أول مرة (مش مضغوط ولا أسود)
+        r = pg.evaluate("""async()=>{setTab('lv');lvForms=[];lvSel=null;lvRender();cbPaint();document.querySelector('#lvType [data-t=MP]').click();$('lvManual').click();await new Promise(r=>setTimeout(r,600));const p=$('lvPaper'),t=p.querySelector('table'),w=t?t.offsetWidth:0,h=t?t.offsetHeight:0;let z=1;for(let e=t;e&&e!==p;e=e.parentElement)z*=parseFloat(getComputedStyle(e).zoom)||1;return [w,h,z.toFixed(2)].join('|')}""")
+        w, t, z = r.split('|'); good = int(w) > 500 and int(t) > 300 and 0.3 < float(z) < 2
+        check('نموذج LV بيتفتح بمقاسه', good, r)
+        # تعبئة النماذج من شاشة الأسبوع: النموذج بمقاسه، واللي اتكتب بيوصل للطباعة من غير تكرار
+        r = pg.evaluate("""async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),su=SYNC_URL;SYNC_URL='';try{setTab('log');const tf=WP_EQ.find(e=>e.r==='TF').i,D=['26131000','26131003'].map((e,i)=>({est:e,branch:'D'+(i?3:0),station:'5',date:'2026-12-28',consultant:'الصخرة'}));
+          for(const d of D)await wpSaveForms(d,{[tf]:1},d);const n=svAll().filter(x=>x.kind==='main').length,L=[];for(const d of D)L.push(Object.assign(await wpExisting(d),{d}));
+          wpFill(L[0],D,D);await w(300);const z=parseFloat($('paper').firstChild.style.zoom),i=document.querySelector('#paper input[data-a]'),a=i.dataset.a;i.value='كتبتها';i.dispatchEvent(new Event('input',{bubbles:true}));
+          await wpfNext();await w(300);const e=String(approved[cols().estimate]);wpfBack();await w(400);const x=await wpExisting(D[0]);$('wpModal').remove();
+          return [z>0.3&&z<3,e,x.v[tf+':0'][a],svAll().filter(x=>x.kind==='main').length===n,!WPF].join('|')}catch(e){return 'err '+e.message}finally{SYNC_URL=su}}""")
+        check('تعبئة النماذج من شاشة الأسبوع', r == 'true|26131003|كتبتها|true|true', r)
+        # Excel + طباعة: كل ملف فيه بيانات مقايسته هي، حتى لو فيه مقايسة تانية مفتوحة
+        r = pg.evaluate("""async()=>{const su=SYNC_URL,sb=saveBlob,pr=window.print,got=[];let printed=0;SYNC_URL='';saveBlob=(b,n)=>got.push([b,n]);window.print=()=>{printed=document.querySelectorAll('#printRoot .ppage').length};try{
+          chosen=dataRows[2];$('approve').disabled=false;$('approve').click();const tf=WP_EQ.find(e=>e.r==='TF').i,L=[];for(const e of ['26131000','26131003']){const d={est:e,branch:'B'+e.slice(-1),station:'S'+e.slice(-1),date:'2026-12-28',consultant:'الصخرة'};L.push(Object.assign(await wpExisting(d),{d}))}
+          const txt=async b=>{const z=await JSZip.loadAsync(b);let t='';for(const k of Object.keys(z.files).filter(k=>/worksheets\\/sheet\\d+\\.xml$/.test(k)))t+=await z.file(k).async('string');return t};
+          await wpXlsx([L[0]],true);const t=await txt(got[0][0]);await wpXlsx(L,false);const z=await JSZip.loadAsync(got[1][0]),n=Object.keys(z.files),t2=await txt(await z.file(n.find(x=>x.includes('26131003'))).async('blob'));$('printRoot')&&$('printRoot').remove();
+          return [got[0][1].endsWith('.xlsx'),t.includes('26131000')&&!t.includes('26131002'),printed>0,got[1][1].endsWith('.zip'),n.length,t2.includes('26131003')&&!t2.includes('26131000')].join('|')}catch(e){return 'err '+e.message}finally{SYNC_URL=su;saveBlob=sb;window.print=pr}}""")
+        check('Excel + طباعة لكل مقايسة ببياناتها', r == 'true|true|true|true|2|true', r)
         check('مفيش أخطاء في الصفحة', not errs, errs[:3])
         c.close()
     b.close()

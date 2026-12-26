@@ -132,7 +132,7 @@ $('lvPdf').onclick=lvDownloadPdf;
 
 /* ---------- اقتراحات الكتابة + التحقق من الإحداثيات + مراجعة قبل التصدير ---------- */
 var AC_KEY='secpc:ac';var ACD={};try{ACD=JSON.parse(localStorage.getItem(AC_KEY)||'{}')||{}}catch(e){}
-var AC_SKIP=/work order|coordinat|\(X\s*,\s*Y\)|serial/i,CO_RE=/coordinat|\(X\s*,\s*Y\)/i,IMP_RE=/serial|coordinat|\(X\s*,\s*Y\)|date|manufacturer|work order/i;
+var AC_SKIP=/work order|coordinat|\(X\s*,\s*Y\)|serial/i,CO_RE=/coordinat(?!e?\s*\((?:from|to)\))|\(X\s*,\s*Y\)/i /* coordinate (from)/(to) في نموذج الكابل = رقم المحطة، مش إحداثية */,IMP_RE=/serial|coordinat|\(X\s*,\s*Y\)|date|manufacturer|work order/i;
 function acHook(inp,key,label){label=label||'';if(!CO_RE){setTimeout(()=>acHook(inp,key,label),0);return}if(CO_RE.test(label))coHook(inp);if(AC_SKIP.test(label))return;
  inp.addEventListener('focus',()=>{const dl=$('acdl');dl.replaceChildren();(ACD[key]||[]).forEach(v=>{const o=document.createElement('option');o.value=v;dl.append(o)});inp.setAttribute('list','acdl')});
  inp.addEventListener('change',()=>{const v=inp.value.trim();if(!v||v.length>60||v===SS_PREFIX)return;const a=(ACD[key]||[]).filter(x=>x!==v);a.unshift(v);ACD[key]=a.slice(0,15);try{localStorage.setItem(AC_KEY,JSON.stringify(ACD))}catch(e){}})}
@@ -175,7 +175,7 @@ var STALE_DAYS=7;
 function ageDays(r){let t=0;const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(r.date||'');if(m)t=new Date(+m[1],+m[2]-1,+m[3]).getTime();else if(r.ts)t=r.ts;return t?(Date.now()-t)/864e5:0}
 function fltChip(el,label,clear){const c=document.createElement('span');c.className='fltchip';c.append('فلتر: '+label);const x=document.createElement('button');x.type='button';x.className='ghost sm';x.textContent='✕';x.title='إلغاء الفلتر';x.onclick=clear;c.append(x);el.append(c)}
 var dashOpen={};
-function dashDraw(box,rows,cur,pick){box.replaceChildren();rows.forEach(rw=>{const d=document.createElement('div');d.className='dashrow';let host=box;if(rw.h){const det=document.createElement('details');det.className='dashmore';const k=box.id;det.open=dashOpen[k]!=null?dashOpen[k]:innerWidth>700;det.ontoggle=()=>dashOpen[k]=det.open;const sm=document.createElement('summary');sm.textContent='الناقص بالتفصيل';det.append(sm,d);box.append(det);host=null}
+function dashDraw(box,rows,cur,pick){box.replaceChildren();rows.forEach(rw=>{const d=document.createElement('div');d.className='dashrow';let host=box;if(rw.h){const det=document.createElement('details');det.className='dashmore';const k=box.id;det.open=dashOpen[k]!=null?dashOpen[k]:false;det.ontoggle=()=>dashOpen[k]=det.open;const sm=document.createElement('summary');sm.textContent='الناقص بالتفصيل';det.append(sm,d);box.append(det);host=null}
  rw.t.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='tile '+(t.cls||'')+(t.n?'':' zero')+(cur===t.f?' on':'');const n=document.createElement('b');n.textContent=t.n;const l=document.createElement('span');l.textContent=t.label;b.append(n,l);b.onclick=()=>pick(t.f);d.append(b)});if(host)host.append(d)})}
 var MV_DF={stale:{label:'متأخرة أكتر من '+STALE_DAYS+' أيام',fn:l=>!recStatus(l).complete&&ageDays(l)>STALE_DAYS},data:{label:'بيانات أساسية ناقصة',fn:l=>FIELDS.some(([k])=>!String(l[k]||'').trim())}};
 OKF.forEach(([k,lbl])=>MV_DF['k:'+k]={label:lbl+' مش OK',fn:l=>(l[k]||'')!=='OK'});

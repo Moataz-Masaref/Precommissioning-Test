@@ -25,6 +25,8 @@ function cleanConsultant(s){s=String(s||'');if(/مكيال/.test(s))return 'ال
 function cleanConsultant0(s){return String(s||'').replace(/شركة\s*تطوير\s*المشاريع/g,' ').replace(/PDC/gi,' ').replace(/\b\d{4,}\b/g,' ').replace(/\s+/g,' ').trim()}
 function buildLink(loc,coord){loc=String(loc||'').trim();const bad=!loc||/search\/0\/?$/.test(loc)||/[\s"'°]/.test(loc);
  if(!bad)return loc;const cc=String(coord||'').replace(/\s+/g,'');return cc?'https://www.google.com/maps?q='+cc:loc}
+/* لينك الموقع من الإحداثية: بيتعمل لما الإحداثية تبقى مظبوطة */
+function coLink(v){const r=coParse(v);return r.ok?'https://www.google.com/maps?q='+r.lat+','+r.lng:''}
 function initMsg(){
  const c=cols(),a=approved,g=mgLoad();let saved={};try{saved=JSON.parse(localStorage.getItem('secmsg:'+draftKey())||'{}')}catch(e){}
  EDITED={};
@@ -32,6 +34,7 @@ function initMsg(){
   consultant:cleanConsultant(a[c.consultant]),reqNo:a[c.estimate]||'',district:a[c.region]||'',link:buildLink(a[c.loc],a[c.coord]),coords:a[c.coord]||'',notice:a[c.notice]||''};
  ['contractor','office','phone'].forEach(k=>{if(g[k])EDITED[k]=true});
  Object.keys(saved).forEach(k=>{M[k]=saved[k];EDITED[k]=true});
+ if(saved.coords&&!saved.link)M.link=coLink(saved.coords);
  renderMsg(true)}
 function onQtyChange(){}
 function fmtDateRaw(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?m[3]+'-'+m[2]+'-'+m[1]:''}
@@ -54,7 +57,7 @@ function renderMsg(rebuild){
    const sp=document.createElement('span');sp.textContent=lbl;
    const inp=document.createElement('input');inp.type=type;inp.value=M[k]||'';inp.autocomplete='off';
    inp.addEventListener('input',()=>{M[k]=inp.value;EDITED[k]=true;
-    if(k==='coords'&&!EDITED.link){M.link=buildLink('',M.coords);const l=box.querySelector('.mf[data-k=link] input');if(l)l.value=M.link}
+    if(k==='coords'){M.link=coLink(M.coords);delete EDITED.link;const l=box.querySelector('.mf[data-k=link] input');if(l)l.value=M.link}
     mgSave();paintMsg()});
    w.append(sp,inp);
    box.append(w);if(k==='desc')box.append(dtplRow(inp))})}

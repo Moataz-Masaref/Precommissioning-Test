@@ -365,6 +365,7 @@ function svRestoreMain(d){
  const sc=colsFor(d.h),row=Object.assign({},d.row);
  headers=Array.from(new Set(headers.concat(d.h||[])));const cc=cols();
  Object.keys(cc).forEach(k=>{if(cc[k]&&sc[k]&&row[cc[k]]==null)row[cc[k]]=row[sc[k]]});
+ setTab('forms');   /* قبل الرسم: النموذج بيتقاس وهو ظاهر، وإلا بيطلع مضغوط */
  chosen=row;$('approve').disabled=false;$('approve').click();
  quantities=d.q||{};values=d.v||{};renderChoices();saveDraft();setTab('forms');
  setExportMsg('📂 اتفتحت النماذج المحفوظة — تقدر تعدّل وتصدّر');$('s2').scrollIntoView({behavior:'smooth',block:'start'})}
