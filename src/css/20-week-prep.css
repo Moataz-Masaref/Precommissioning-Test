@@ -48,3 +48,9 @@ html[data-theme=dark] .wpinfo label.miss input{background:#4a3f1c!important;bord
 .wpcl>.wpacts{flex:none;display:flex;gap:6px}
 @media (max-width:700px){.wpcl:has(.wpacts){flex-wrap:wrap}.wpcl:has(.wpacts)>div:first-child{flex:1 1 100%}.wpcl>.wpacts{width:100%}.wpacts button{flex:1;min-height:44px}.wpbtns button:first-child{flex:1 1 100%}}
 @media (max-width:700px){.wpsec.ask .wpbtns button:first-child{flex:1}}
+/* مدخل تجهيز الأسبوع في تبويب الكليشة */
+#wpEntry{display:none;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-bottom:12px}
+body[data-tab=msg] #wpEntry{display:flex}
+#wpEntry>div{flex:1;min-width:0;line-height:1.5}#wpEntry b{display:block;font-size:16px;color:var(--navy2)}html[data-theme=dark] #wpEntry b{color:var(--txt)}
+#wpEntry small{font-size:13px;color:var(--mut)}#wpEntry button{min-height:44px;padding:8px 20px}
+@media (max-width:700px){#wpEntry{flex-wrap:wrap;gap:8px;padding:12px}#wpEntry>div{flex:1 1 100%}#wpEntry button{flex:1;padding:8px 6px;font-size:14px}}

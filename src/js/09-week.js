@@ -4,7 +4,7 @@ var WK_COL=['FDE2E4','DCF2E3','E1ECFB','FFEFD2','ECE2F7','DDF3F5','F4F0D6'];
 function clxData(){const c=cols(),a=approved||{};return {est:String(M.reqNo||'').trim(),branch:String(a[c.branch]||'').trim(),station:String(a[c.station]||'').trim(),region:String(M.district||'').trim(),consultant:cleanConsultant(M.consultant||''),desc:String(M.desc||'').trim(),date:M.date||'',time:M.time||'',coords:String(M.coords||'').trim(),link:String(M.link||'').trim(),notice:String(M.notice||'').trim(),phone:String(M.phone||'').trim()}}
 /* المقايسة ممكن تتفحص على كذا يوم: كل يوم ليه سطر في الجدول (مفتاح لوحده)، والكليشة المفتوحة مربوطة بيوم واحد منهم */
 var CLX={key:null};
-function clxEntries(est){const k=eqKey(est);if(!k)return [];return wkItems().filter(d=>eqKey(d.est)===k).sort((a,b)=>((a.date||'9')+(a.time||'99')).localeCompare((b.date||'9')+(b.time||'99')))}
+function clxEntries(est){const k=eqKey(est);if(!k)return [];return (tickGet('clxBy',()=>{const m=new Map();wkItems().forEach(d=>{const q=eqKey(d.est);if(m.has(q))m.get(q).push(d);else m.set(q,[d])});return m}).get(k)||[]).slice().sort((a,b)=>((a.date||'9')+(a.time||'99')).localeCompare((b.date||'9')+(b.time||'99')))}
 function clxCurKey(){const est=String(M.reqNo||'').trim();if(!est)return null;const E=clxEntries(est);if(CLX.key&&E.some(x=>x.key===CLX.key))return CLX.key;return E.length===1?E[0].key:null}
 function clxNewKey(est){return 'clx|'+est+'|'+Date.now().toString(36)}
 function clxSave(silent,mode){if(!approved)return;const d=clxData();if(!d.est)return;const E=clxEntries(d.est);
@@ -39,7 +39,8 @@ var WK={start:null,remote:null};
 try{const c=JSON.parse(localStorage.getItem('secpc:svcache')||'null');if(c&&Array.isArray(c.l)){WK.remote=c.l;svRemote=c.l;svRemoteAt=c.t||0}}catch(e){}
 function wkStartOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+1)%7));return x} // الأسبوع من السبت
 function ymd(d){const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
-function wkItems(){const m={};(WK.remote||[]).filter(x=>x.kind==='clx').forEach(x=>m[x.key]=x);Object.values(SVL).filter(x=>x.kind==='clx').forEach(x=>{if(!m[x.key]||(x.ts||0)>=(m[x.key].ts||0))m[x.key]=x});
+function wkItems(){return tickGet('wk',wkItems0).slice()}
+function wkItems0(){const m={};(WK.remote||[]).filter(x=>x.kind==='clx').forEach(x=>m[x.key]=x);Object.values(SVL).filter(x=>x.kind==='clx').forEach(x=>{if(!m[x.key]||(x.ts||0)>=(m[x.key].ts||0))m[x.key]=x});
  return Object.values(m).filter(x=>!PEND_DEL.sv.has(x.key)).map(clxParse).filter(Boolean)}
 function wkRange(){const s=WK.start,e=new Date(s);e.setDate(e.getDate()+5);return [ymd(s),ymd(e)]} // السبت ← الخميس
 function wkEndAll(){const e=new Date(WK.start);e.setDate(e.getDate()+6);return ymd(e)}
@@ -60,7 +61,7 @@ function wkRender(){const [a,b]=wkRange();$('wkTitle').textContent='من الس�
  if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent='مفيش كليشات في الأسبوع ده. الكليشة بتتضاف لوحدها لما تدوس «نسخ للواتساب» أو «فتح واتساب»، أو «＋ أضفها للجدول».';box.append(e)}
  const nodate=wkItems().filter(d=>!d.date);$('wkWarn').textContent=nodate.length?'⚠ فيه '+nodate.length+' كليشة من غير تاريخ فحص ('+nodate.map(d=>d.est).slice(0,5).join('، ')+') — مش ظاهرين في أي أسبوع.':'';
  $('wkXlsx').disabled=$('wkPdf').disabled=!rows.length;$('wkCount').textContent=rows.length?rows.length+' مقايسة في '+new Set(rows.map(r=>r.date)).size+' يوم':''}
-function xlRowOf(est){if(!dataRows||!dataRows.length)return null;const c=cols(),k=eqKey(est);return dataRows.find(r=>eqKey(r[c.estimate])===k)||null}
+function xlRowOf(est){if(!dataRows||!dataRows.length)return null;return xlIndex(cols().estimate).key.get(eqKey(est))||null}
 function wkBest(){const cur=ymd(wkStartOf(new Date())),ws=[...new Set(wkItems().filter(d=>d.date).map(d=>ymd(wkStartOf(new Date(d.date+'T00:00')))))].sort();const up=ws.find(w=>w>=cur);const pick=up||ws[ws.length-1]||cur;return new Date(pick+'T00:00')}
 async function wkOpen(){if(!WK.userSet)WK.start=wkBest();$('wkModal').classList.remove('hidden');try{wtStrip('wkModal')}catch(e){}wkRender();
  if(!SYNC_URL){$('wkSt').textContent='المزامنة مش مفعّلة — ظاهر كليشات الجهاز ده بس';return}

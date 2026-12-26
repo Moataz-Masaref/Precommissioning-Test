@@ -15,7 +15,6 @@
 html[data-theme=dark] .tdrow .tg.w{background:#4a3a14;color:#ffd98a}
 html[data-theme=dark] .tdrow .tg.r{background:#4a1f1a;color:#ffb4a8}
 .tdempty{color:var(--mut);padding:8px 2px;font-size:14px}
-.tdmore{margin-top:4px}
 .tdhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;color:var(--mut);font-size:13.5px;margin-top:-4px}
 .scope{margin-top:8px}
 .scope button .c{opacity:.7;font-size:12px;margin-inline-start:4px}

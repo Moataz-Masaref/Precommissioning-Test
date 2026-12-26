@@ -67,4 +67,4 @@ function bcOpen(){const old=$('bcModal');if(old)old.remove();
   const first=[...SEL.values()].map(v=>v.date).filter(Boolean).sort()[0];if(first){WK.userSet=true;WK.start=wkStartOf(new Date(first+'T00:00'))}
   if($('wkModal').classList.contains('hidden'))wkOpen();else wkRender();wpOpen(made)};
  paint();setTimeout(()=>Q('[data-q]').focus(),60)}
-['bcOpenMsg','bcOpenWk'].forEach(i=>{const b=$(i);if(b)b.onclick=bcOpen});
+$('bcOpenWk').onclick=bcOpen;

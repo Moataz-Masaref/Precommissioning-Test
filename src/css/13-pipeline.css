@@ -35,9 +35,6 @@ html[data-theme=dark] .ppwait{color:#ffd78a;background:rgba(240,195,107,.14);bor
 html[data-theme=dark] .ppwait.r{color:#ffb3a9;background:rgba(240,120,100,.14);border-color:rgba(240,120,100,.45)}
 html[data-theme=dark] .ppwait.ok{color:#8fe0b2;background:rgba(80,200,130,.12);border-color:rgba(80,200,130,.4)}
 .ppacts{display:flex;gap:6px;flex-wrap:wrap}
-.ppsum{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
-.ppsum button{font-size:12.5px}
 .ppmore{text-align:center;color:var(--mut);font-size:12.5px;padding:8px}
 .gspp{margin:6px 0 10px}
-.tdpp{margin-top:12px}
 @media (max-width:700px){.pprow{grid-template-columns:1fr}.ppst em{font-size:9.5px}.ppst i{width:24px;height:24px;font-size:11px}.ppst::before{top:11px}}

@@ -11,7 +11,9 @@ function lvStoreLoad(){let old=null;try{old=JSON.parse(localStorage.getItem('sec
  const use=d=>{if(!d||lvRows.length||lvFileName)return false;lvFileName=d.f||'';lvHeaders=d.h||[];lvRows=d.r||[];return true};
  if(old){use(old);idbSet('lvdata',old).then(()=>{LVD_SAVED=lvRows;try{localStorage.removeItem('secpc:lvdata')}catch(e){}}).catch(()=>{});return}   /* ترحيل من النسخ القديمة */
  idbGet('lvdata').then(d=>{if(use(d)){LVD_SAVED=lvRows;lvRender()}}).catch(()=>{})}
-function lvCol(k){return lvHeaders.find(h=>LV_KEYS[k].some(x=>norm(h)===norm(x)))||lvHeaders.find(h=>LV_KEYS[k].some(x=>norm(h).includes(norm(x))))}
+const LVCOL_C=new WeakMap();
+function lvCol(k){let m=LVCOL_C.get(lvHeaders);if(!m)LVCOL_C.set(lvHeaders,m={});return k in m?m[k]:(m[k]=lvColFind(k))}
+function lvColFind(k){return lvHeaders.find(h=>LV_KEYS[k].some(x=>norm(h)===norm(x)))||lvHeaders.find(h=>LV_KEYS[k].some(x=>norm(h).includes(norm(x))))}
 function lvInfo(r){const g=k=>{const c=lvCol(k);return c?String(r[c]??'').trim():''};return {branch:g('branch'),est:g('est'),wtype:g('wtype'),ssloc:g('ssloc'),station:g('station'),feeder:g('feeder'),region:g('region'),consultant:g('consultant'),serial:g('serial'),instdate:g('instdate'),coords:g('coords')}}
 function lvDate(v){v=String(v||'').trim();if(!v)return '';const p=n=>String(n).padStart(2,'0');let m;
  if(m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(v))return p(m[3])+'-'+p(m[2])+'-'+m[1];
@@ -242,7 +244,7 @@ const LVR_TXT=[['branch','الكود الداخلي للفرع'],['est','رقم 
 const LVR_EQ=['LV Cable','MP','LV Panel','Panel 800'];
 const LVR_OK=[['photos','صور المعدة'],['consSig','توقيع و ختم الأستشاري'],['assetSig','توقيع الأصول'],['email','أرسال ايميل للأعتماد'],['done','تم الانتهاء']];
 function lvrLoad(){try{LVREG=JSON.parse(localStorage.getItem(LVR_KEY)||'{}')||{}}catch(e){LVREG={}}}
-function lvrSave(){lsSet(LVR_KEY,JSON.stringify(LVREG))}
+function lvrSave(){tickClear();lsSet(LVR_KEY,JSON.stringify(LVREG))}
 function lvrQ(rec){qOp({type:'lvupsert',entry:rec})}
 function lvrBlank(x){x=x||{};const r={eq:{},photos:'',consSig:'',assetSig:'',email:'',done:'',note:''};LVR_TXT.forEach(([k])=>r[k]=x[k]||'');return r}
 function lvrStatus(r){const eq=r.eq||{},req=LVR_EQ.filter(e=>eq[e]),un=req.filter(e=>eq[e]!=='done');
@@ -308,9 +310,10 @@ function lvrAddQuiet(x){const est=String(x.est||'').trim();if(!est||lvrFind(est)
 function lvrRender(){
  const q=$('lvrtq').value,tb=$('lvrBody');tb.replaceChildren();
  const all=Object.values(LVREG).sort((a,b)=>(b.ts||0)-(a.ts||0));
- const rows=rtSort('lv',scopeRows('lv',all.filter(r=>{const s=lvrStatus(r);return matchVals([r.est,r.branch,r.station],q)&&((LV_DF||{})[lvrFlt]?LV_DF[lvrFlt].fn(r):(lvrFlt==='all'||(lvrFlt==='done'?s.complete:!s.complete)))}),q,lvrFlt));scopePaint('lv');
- if(typeof lvCards==='function')lvCards(rows,all.length);
- rtBuild('lv',rows,{head:$('lvrHead'),body:tb,open:r=>lvrOpen(r,'edit')});
+ let rows=rtSort('lv',scopeRows('lv',all.filter(r=>{const s=lvrStatus(r);return matchVals([r.est,r.branch,r.station],q)&&((LV_DF||{})[lvrFlt]?LV_DF[lvrFlt].fn(r):(lvrFlt==='all'||(lvrFlt==='done'?s.complete:!s.complete)))}),q,lvrFlt));scopePaint('lv');
+ const shown=rowCap('lv',rows,q+'|'+lvrFlt);
+ if(CARDS.matches){$('lvrHead').replaceChildren();lvCards(shown,all.length)}else{$('lvrcards').replaceChildren();rtBuild('lv',shown,{head:$('lvrHead'),body:tb,open:r=>lvrOpen(r,'edit')})}
+ capMore('lv',rows.length,lvrRender);
  $('lvrCnt').textContent=rows.length+' من '+all.length+' مقايسة · مكتمل: '+all.filter(r=>lvrStatus(r).complete).length;if((LV_DF||{})[lvrFlt])fltChip($('lvrCnt'),LV_DF[lvrFlt].label,()=>{lvrFlt='all';document.querySelectorAll('#lvrFilt button').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));lvrRender()});document.querySelectorAll('#lvrFilt button').forEach(x=>x.classList.toggle('on',x.dataset.f===lvrFlt));lvDash();
  $('lvrEmpty').classList.toggle('hidden',!!rows.length)}
 function lvrSearch(){
@@ -319,7 +322,8 @@ function lvrSearch(){
   d.children[0].append(x.est||'—');d.children[1].append(x.branch||'—');d.children[2].append((x.station||'—')+(x.region?' · '+x.region:''));
   const b=document.createElement('span');b.className='bdg '+cls;b.textContent=badge;d.children[0].append(b);d.onclick=fn;box.append(d)};
  Object.values(LVREG).filter(r=>matchVals([r.est,r.branch,r.station],q)).slice(0,8).forEach(r=>{const s=lvrStatus(r);mk(r,s.complete?'✔ مكتمل':'⚠ ناقص','bl '+(s.complete?'ok':'bad'),()=>lvrOpen(r,'edit'))});
- lvRows.filter(r=>{const x=lvInfo(r);return x.est&&matchVals([x.est,x.branch,x.station],q)&&!lvrFind(x.est)}).slice(0,8).forEach(r=>{const x=lvInfo(r);mk(x,'＋ إضافة للسجل','bl',()=>{x.instdate=lvDate(x.instdate);lvrNew(x);edModal('lvrEd',true);$('lvrEd').scrollIntoView({behavior:'smooth',block:'start'});$('lvrHint').textContent='✔ اتجابت البيانات من الملف — راجعها واضغط «إضافة للسجل».'})});
+ const inReg=new Set(Object.values(LVREG).map(r=>eqKey(r.est))),more=[];for(const r of lvRows){const x=lvInfo(r);if(x.est&&matchVals([x.est,x.branch,x.station],q)&&!inReg.has(eqKey(x.est))&&more.push(r)>=8)break}
+ more.forEach(r=>{const x=lvInfo(r);mk(x,'＋ إضافة للسجل','bl',()=>{x.instdate=lvDate(x.instdate);lvrNew(x);edModal('lvrEd',true);$('lvrEd').scrollIntoView({behavior:'smooth',block:'start'});$('lvrHint').textContent='✔ اتجابت البيانات من الملف — راجعها واضغط «إضافة للسجل».'})});
  if(!box.children.length){const d=document.createElement('div');d.className='res none';d.textContent='لا توجد نتائج — اكتب البيانات بإيدك في النموذج تحت.';box.append(d)}}
 $('lvrq').oninput=lvrSearch;$('lvrtq').oninput=lvrRender;
 document.querySelectorAll('#lvrFilt button').forEach(b=>b.onclick=()=>{lvrFlt=b.dataset.f;document.querySelectorAll('#lvrFilt button').forEach(x=>x.classList.toggle('on',x===b));lvrRender()});
@@ -340,7 +344,7 @@ var SV_IDB=null,SV_DONE=new WeakSet(),SV_CHAIN=Promise.resolve();
 function svLoad(){try{SVL=JSON.parse(localStorage.getItem(SV_KEY)||'{}')||{}}catch(e){SVL={}}
  if(Object.values(SVL).some(x=>x.data!=null))svStore();   /* ترحيل: البيانات القديمة تتنقل لـ IndexedDB */
  idbKeys().then(ks=>ks.filter(k=>/^sv:/.test(k)&&!SVL[k.slice(3)]).forEach(k=>idbDel(k).catch(()=>{}))).catch(()=>{})}   /* تنضيف المحذوف */
-function svStore(){SV_CHAIN=SV_CHAIN.then(svFlush,svFlush)}
+function svStore(){tickClear();SV_CHAIN=SV_CHAIN.then(svFlush,svFlush)}
 async function svFlush(){
  if(SV_IDB===null)SV_IDB=await idbOpen().then(()=>true,()=>false);
  if(SV_IDB)for(const x of Object.values(SVL)){if(x.data==null||SV_DONE.has(x))continue;try{await idbSet('sv:'+x.key,x.data);x.idb=1;SV_DONE.add(x)}catch(e){SV_IDB=false;break}}
@@ -374,7 +378,7 @@ function svRestoreLv(d){
  lvStoreSave();setTab('lv');document.querySelector('[data-lvt=form]').click();lvRender();lvTypePaint();lvNote('📂 اتفتح نموذج LV المحفوظ — تقدر تعدّل وتصدّر','good')}
 let svKind='main',svRemote=null,svRemoteAt=0;
 /* قايمة الشيت (النماذج + الكليشات) بتيجي مع المزامنة وبتتحفظ على الجهاز → الجدول الأسبوعي بيفتح فوراً */
-function svApplyRemote(list){if(!Array.isArray(list))return;const l=list.filter(x=>!PEND_DEL.sv.has(x.key));svRemote=l;WK.remote=l;svRemoteAt=Date.now();
+function svApplyRemote(list){if(!Array.isArray(list))return;tickClear();const l=list.filter(x=>!PEND_DEL.sv.has(x.key));svRemote=l;WK.remote=l;svRemoteAt=Date.now();
  lsSet('secpc:svcache',JSON.stringify({t:svRemoteAt,l:list}));
  const wm=$('wkModal');if(wm&&!wm.classList.contains('hidden')){if(!WK.userSet)WK.start=wkBest();wkRender();$('wkSt').textContent='✔ محدّث من كل الأجهزة · '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
  const sm=$('svModal');if(sm&&!sm.classList.contains('hidden')&&typeof svRender==='function')svRender();

@@ -5,7 +5,8 @@ var PIPE_ST=[['clx','💬','الكليشة'],['forms','📋','النماذج'],[
 var PIPE_WAIT={clx:'مستني الكليشة',forms:'مستني النماذج',reg:'مستني التسجيل في السجل',test:'مستني الفحص',sig:'مستني التوقيعات',email:'مستني إيميل الاعتماد',done:'مستني الانتهاء'};
 var PIPE_MAN={clx:1,forms:1,test:1};
 function svAll(){const m={};(svRemote||[]).forEach(x=>m[x.key]=x);Object.values(SVL).forEach(x=>{if(!m[x.key]||(x.ts||0)>=(m[x.key].ts||0))m[x.key]=x});return Object.values(m).filter(x=>!PEND_DEL.sv.has(x.key))}
-function pipeMap(){const all=svAll(),M={};
+function pipeMap(){return tickGet('pipe',pipeMap0)}
+function pipeMap0(){const all=svAll(),M={};
  const get=est=>{const k=eqKey(est);if(!k)return null;return M[k]||(M[k]={k,est:String(est).trim(),lv:false,branch:'',station:'',region:'',consultant:'',clx:null,forms:0,reg:null,regLv:false,mk:{}})};
  const fill=(o,x)=>['branch','station','region','consultant'].forEach(f=>{if(!o[f]&&x&&x[f])o[f]=String(x[f]).trim()});
  all.forEach(x=>{if(x.kind==='clx'){const d=clxParse(x);const o=d&&get(d.est);if(!o)return;if(!o.clx||(d.ts||0)>(o.clx.ts||0))o.clx=d;fill(o,d)}

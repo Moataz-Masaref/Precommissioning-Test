@@ -60,7 +60,13 @@ let dataRows=[],headers=[],chosen=null,approved=null,values={},quantities={},sel
 
 function norm(x){return String(x??'').trim().toLowerCase().replace(/[\s_\-–—:：/\\()]+/g,'').replace(/أ|إ|آ/g,'ا').replace(/ة/g,'ه')}
 function column(keys){return headers.find(h=>keys.some(k=>norm(h)===norm(k)))||headers.find(h=>keys.some(k=>norm(h).includes(norm(k))))}
-const cols=()=>({estimate:column(['العنوان','رقم المقايسة','المقايسة']),branch:column(['الكود الداخلي للفرع','رقم الكود الداخلي للفرع']),consultant:column(['الاستشاري','الأستشاري']),station:column(['رقم المحطة']),coord:column(['الاحداثيات','احداثيات','الإحداثيات','coordinates','coordinate']),region:column(['المنطقة','الحي']),loc:column(['الموقع','رابط']),wtype:column(['نوع أمر العمل','نوع العمل']),notice:column(['رقم الفصل','رقم الأشعار','الفصل'])});
+/* نتيجة التعرّف على الأعمدة بتتحفظ لكل ملف بدل ما تتحسب مع كل صف */
+const COLS_C=new WeakMap();
+const cols=()=>{let x=COLS_C.get(headers);if(!x||x.n!==headers.length){x={n:headers.length,c:Object.freeze(colsFind())};COLS_C.set(headers,x)}return x.c};
+/* ذاكرة قصيرة: نفس الحسبة ما تتعادش جوه نفس اللحظة، وبتتمسح مع أي حفظ */
+var TICK=null;function tickClear(){TICK=null}
+function tickGet(k,fn){if(!TICK){TICK={};queueMicrotask(tickClear)}return k in TICK?TICK[k]:(TICK[k]=fn())}
+const colsFind=()=>({estimate:column(['العنوان','رقم المقايسة','المقايسة']),branch:column(['الكود الداخلي للفرع','رقم الكود الداخلي للفرع']),consultant:column(['الاستشاري','الأستشاري']),station:column(['رقم المحطة']),coord:column(['الاحداثيات','احداثيات','الإحداثيات','coordinates','coordinate']),region:column(['المنطقة','الحي']),loc:column(['الموقع','رابط']),wtype:column(['نوع أمر العمل','نوع العمل']),notice:column(['رقم الفصل','رقم الأشعار','الفصل'])});
 const SS_PREFIX='4100-KKS-';
 const FOOT_LBL={branch:'الكود الداخلي للفرع',consultant:'الاستشاري',station:'رقم المحطة'};
 function note(t,cls){const m=$('message');m.textContent=t;m.className='note '+(cls||'')}

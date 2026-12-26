@@ -10,7 +10,6 @@ function tdRow(o){const r=document.createElement('div');r.className='tdrow';
  if(o.tm!=null)r.append(tm);r.append(tx);if(o.est){const pn=pinEl(o.est);if(pn)r.append(pn)}(o.tags||[]).forEach(([t,c])=>{const g=document.createElement('span');g.className='tg '+(c||'');g.textContent=t;r.append(g)});r.onclick=o.go;return r}
 function tdSec(box,ic,title,n){const d=document.createElement('div');d.className='tdsec';const h=document.createElement('h3');h.textContent=ic+' '+title;if(n!=null){const c=document.createElement('span');c.className='n';c.textContent=n;h.append(c)}d.append(h);box.append(d);return d}
 function tdEmpty(sec,t){const e=document.createElement('div');e.className='tdempty';e.textContent=t;sec.append(e)}
-function tdMissMV(l){const s=recStatus(l);return s.untested.map(e=>e+' لم يُختبر').concat(OKF.filter(([k])=>l[k]!=='OK').map(x=>x[1]))}
 function tdAgeDays(d){if(!d)return null;const t=new Date(String(d).slice(0,10)+'T00:00');if(isNaN(t))return null;return Math.floor((Date.now()-t)/86400000)}
 function tdRender(){const box=$('tdBody');box.replaceChildren();const today=ymd(new Date()),nxt=tdNextWork();
  $('tdDate').textContent=tdDayLbl(today);

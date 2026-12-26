@@ -133,6 +133,18 @@ with sync_playwright() as p:
           await wpXlsx([L[0]],true);const t=await txt(got[0][0]);await wpXlsx(L,false);const z=await JSZip.loadAsync(got[1][0]),n=Object.keys(z.files),t2=await txt(await z.file(n.find(x=>x.includes('26131003'))).async('blob'));$('printRoot')&&$('printRoot').remove();
           return [got[0][1].endsWith('.xlsx'),t.includes('26131000')&&!t.includes('26131002'),printed>0,got[1][1].endsWith('.zip'),n.length,t2.includes('26131003')&&!t2.includes('26131000')].join('|')}catch(e){return 'err '+e.message}finally{SYNC_URL=su;saveBlob=sb;window.print=pr}}""")
         check('Excel + طباعة لكل مقايسة ببياناتها', r == 'true|true|true|true|2|true', r)
+        # تجهيز الأسبوع ظاهر في تبويب الكليشة من غير مقايسة مختارة
+        r = pg.evaluate("""()=>{$('change').click();setTab('msg');const a=!!$('wpGo').offsetParent;$('wpGo').click();const b=!!$('bcModal');$('bcModal').remove();setTab('log');const c=!$('wpGo').offsetParent;return [a,b,c].join()}""")
+        check('زرار تجهيز الأسبوع في تبويب الكليشة', r == 'true,true,true', r)
+        # السرعة: 100 مقايسة في المرة، وشكل واحد بس بيترسم، والبحث بيدوّر في الكل
+        r = pg.evaluate("""()=>{const keep=LOG,sc=SCOPE.mv,su=SYNC_URL;SYNC_URL='';try{LOG={};for(let i=0;i<250;i++){const e='77'+(1000+i);LOG[e]=Object.assign(blankRec(),{est:e,branch:'Z'+i,station:String(i),ts:i})}SCOPE.mv='all';$('lgtq').value='';setTab('log');renderTable();
+          const cnt=()=>$('lgbody').querySelectorAll('tr').length+$('lgcards').querySelectorAll('.rcard').length,a=cnt();$('mvMore').click();const b=cnt();$('mvMore').click();const c=cnt(),h=$('mvMore').classList.contains('hidden');
+          $('lgtq').value='771003';renderTable();const d=cnt();$('lgtq').value='';renderTable();return [a,b,c,h,d,cnt()].join()}catch(e){return 'err '+e.message}finally{LOG=keep;SCOPE.mv=sc;SYNC_URL=su;tickClear();renderTable()}}""")
+        check('السجل بيعرض 100 في المرة والبحث في الكل', r == '100,200,250,true,1,100', r)
+        # تنضيف المسودات: يمسح الفاضي، ويسيب اللي فيه قراءات
+        r = pg.evaluate("""()=>{localStorage.setItem('secpc:9991|a',JSON.stringify({q:{},v:{}}));localStorage.setItem('secpc:9992|a',JSON.stringify({q:{0:1},v:{'0:0':{B2:'x'}}}));localStorage.setItem('secpc:9993|a',JSON.stringify({q:{},v:{'0:0':{B2:'x'}}}));localStorage.setItem('secmsg:secpc:9992|a',JSON.stringify({desc:'x'}));tidyDrafts();
+          const r=['secpc:9991|a','secpc:9992|a','secpc:9993|a','secmsg:secpc:9992|a','secpc:log'].map(k=>localStorage.getItem(k)!=null).join();['secpc:9992|a','secpc:9993|a','secmsg:secpc:9992|a'].forEach(k=>localStorage.removeItem(k));return r}""")
+        check('تنضيف المسودات بيمسح الفاضي بس', r == 'false,true,true,true,true', r)
         check('مفيش أخطاء في الصفحة', not errs, errs[:3])
         c.close()
     b.close()

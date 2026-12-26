@@ -1,7 +1,7 @@
 /* ---------- Tab 3: assets register (table + editor) ---------- */
 const LOG_KEY='secpc:log';let LOG={};
 function logLoad(){try{LOG=JSON.parse(localStorage.getItem(LOG_KEY)||'{}')||{}}catch(e){LOG={}}}
-function logSave(){lsSet(LOG_KEY,JSON.stringify(LOG))}
+function logSave(){tickClear();lsSet(LOG_KEY,JSON.stringify(LOG))}
 logLoad();
 function matchVals(vals,q){const qn=norm(q);if(!qn)return true;const qz=qn.replace(/^0+/,'');return vals.some(v=>{const n=norm(v);return n.includes(qn)||(qz&&n.replace(/^0+/,'').includes(qz))})}
 const eqKey=v=>norm(v).replace(/^0+/,'');
@@ -20,7 +20,9 @@ function recStatus(r){
  OKF.forEach(([k,l])=>{const v=r[k]||'';if(v!=='OK')miss.push(l+(v==='NOT OK'?' (NOT OK)':''))});
  return {miss,untested,req,complete:!miss.length&&!untested.length}}
 function wtCode(s){s=String(s||'').trim();const m=/-\s*(\d{2,4})/.exec(s);return m?m[1]:s}
-function xlRow(est){if(!est||!dataRows.length)return null;const c=cols();return dataRows.find(r=>String(r[c.estimate]||'').trim()===String(est).trim())||null}
+function xlRow(est){if(!est||!dataRows.length)return null;const c=cols();return xlIndex(c.estimate).raw.get(String(est).trim())||null}
+/* فهرس بأرقام المقايسات بدل اللف على الملف كله مع كل بحث */
+var XLI=null;function xlIndex(col){if(XLI&&XLI.rows===dataRows&&XLI.col===col&&XLI.n===dataRows.length)return XLI;const raw=new Map(),key=new Map();dataRows.forEach(r=>{const v=String(r[col]||'').trim(),k=eqKey(r[col]);if(!raw.has(v))raw.set(v,r);if(!key.has(k))key.set(k,r)});return XLI={rows:dataRows,col,n:dataRows.length,raw,key}}
 function xlInfo(r){const c=cols(),cons=cleanConsultant(r[c.consultant]);return {est:String(r[c.estimate]||'').trim(),branch:String(r[c.branch]||'').trim(),station:String(r[c.station]||'').trim(),region:String(r[c.region]||'').trim(),consultant:SEL.consultant.includes(cons)?cons:'',wtype:wtCode(r[c.wtype])}}
 function xlFind(field,val){const v=eqKey(val);if(!v||!dataRows.length)return [];const c=cols(),col=c[field];if(!col)return [];return dataRows.filter(r=>eqKey(r[col])===v&&String(r[c.estimate]||'').trim())}
 function logBackfill(){let n=0;Object.values(LOG).forEach(l=>{const r=xlRow(l.est);if(!r)return;const x=xlInfo(r);let ch=false;['branch','station','region','consultant','wtype'].forEach(k=>{if(!String(l[k]||'').trim()&&x[k]){l[k]=x[k];ch=true}});if(ch){l.ts=Date.now();qOp({type:'upsert',entry:l});n++}});if(n)logSave();return n}
@@ -130,21 +132,27 @@ function renderSearch(){
   else{const p=[];if(s.untested.length)p.push('⚠ معدات لم تُختبر: '+s.untested.join('، '));if(s.miss.length)p.push('ناقص: '+s.miss.join('، '));m.className='why';m.textContent=p.join(' — ')}
   d.append(a,m,badge(s));d.onclick=()=>openEditor(l,'edit');res.append(d)});
  if(hit.length>8){const d=document.createElement('div');d.className='lgcount';d.textContent='و '+(hit.length-8)+' نتيجة تانية في الجدول تحت';res.append(d)}
- const cc=cols(),xs=dataRows.filter(r=>matchVals([r[cc.estimate],r[cc.branch],r[cc.station]],q)&&!Object.values(LOG).some(l=>l.est===String(r[cc.estimate]||'').trim()));
+ const cc=cols(),inLog=new Set(Object.values(LOG).map(l=>l.est)),xs=[];for(const r of dataRows)if(matchVals([r[cc.estimate],r[cc.branch],r[cc.station]],q)&&!inLog.has(String(r[cc.estimate]||'').trim())&&xs.push(r)>=3)break;
  if(!hit.length){const d=document.createElement('div');d.className='lgbanner no';d.textContent='✘ مفيش تسجيل للمقايسة دي — لم يتم الاختبار/الإدخال';res.append(d)}
  xs.slice(0,3).forEach(r=>{const x=xlInfo(r),d=document.createElement('div');d.className='lgbanner maybe';d.innerHTML='<span></span><small></small><button></button>';
   d.children[0].textContent='موجودة في ملف المقايسات: '+x.est;d.children[1].textContent='الكود: '+(x.branch||'—')+' · المحطة: '+(x.station||'—')+' · '+(x.region||'');
   const bt=d.querySelector('button');bt.textContent='إضافتها للسجل';bt.onclick=()=>{ED={mode:'add',rec:Object.assign(blankRec(),x),orig:null};renderEditor();edModal('edcard',true);$('ed_est').parentElement.classList.add('autof');$('edcard').scrollIntoView({behavior:'smooth'})};res.append(d)})}
+/* بيترسم الظاهر بس: كروت على الموبايل أو جدول على الكمبيوتر، و100 مقايسة في المرة */
+const CARDS=matchMedia('(max-width:700px)'),CAP={mv:{k:'',n:100},lv:{k:'',n:100}};
+function rowCap(kind,rows,k){const c=CAP[kind];k+='|'+((typeof SCOPE!=='undefined'&&SCOPE&&SCOPE[kind])||'');if(c.k!==k){c.k=k;c.n=100}return rows.length>c.n?rows.slice(0,c.n):rows}
+function capMore(kind,total,render){const host=$(kind==='mv'?'lgcards':'lvrcards');if(!host)return;let b=$(kind+'More');if(!b){b=document.createElement('button');b.type='button';b.id=kind+'More';b.className='ghost capmore';host.after(b)}const left=total-CAP[kind].n;b.classList.toggle('hidden',left<=0);b.textContent='اعرض '+Math.min(100,left)+' كمان (باقي '+left+')';b.onclick=()=>{CAP[kind].n+=100;render()}}
+CARDS.addEventListener('change',()=>{renderTable();lvrRender()});
 function renderTable(){
- const all=Object.values(LOG),st=l=>recStatus(l);
+ const all=Object.values(LOG),sm=new Map(),st=l=>{let s=sm.get(l);if(!s)sm.set(l,s=recStatus(l));return s};
  const nDone=all.filter(l=>st(l).complete).length,nUn=all.filter(l=>st(l).untested.length).length;
  $('lgcount').textContent=all.length?all.length+' مقايسة · مكتملة '+nDone+' · ناقصة '+(all.length-nDone)+' · فيها معدات لم تُختبر '+nUn:'';if((MV_DF||{})[lgFilter])fltChip($('lgcount'),MV_DF[lgFilter].label,()=>{lgFilter='all';renderTable()});mvDash();
  document.querySelectorAll('#lgfilt button').forEach(b=>b.classList.toggle('on',b.dataset.f===lgFilter));
  let rows=scopeRows('mv',all.filter(l=>matchVals([l.est,l.branch,l.station,l.region,l.consultant,l.note],$('lgtq').value)),$('lgtq').value,lgFilter);scopePaint('mv');
  if(lgFilter==='open')rows=rows.filter(l=>!st(l).complete);else if(lgFilter==='untested')rows=rows.filter(l=>st(l).untested.length);else if(lgFilter==='done')rows=rows.filter(l=>st(l).complete);else{const fx=(MV_DF||{})[lgFilter];if(fx)rows=rows.filter(fx.fn)}
  rows=rtSort('mv',rows);
- if(typeof mvCards==='function')mvCards(rows,all.length);
- rtBuild('mv',rows,{head:$('lgthead'),body:$('lgbody'),open:l=>openEditor(l,'edit'),
+ const shown=rowCap('mv',rows,$('lgtq').value+'|'+lgFilter);capMore('mv',rows.length,renderTable);
+ if(CARDS.matches){$('lgthead').replaceChildren();$('lgbody').replaceChildren();mvCards(shown,all.length);return}
+ $('lgcards').replaceChildren();rtBuild('mv',shown,{head:$('lgthead'),body:$('lgbody'),open:l=>openEditor(l,'edit'),
   empty:all.length?(scopeInit(),SCOPE.mv==='act'&&!$('lgtq').value.trim()?'✔ مفيش مقايسات شغالة — كله في 📦 الأرشيف':'مفيش نتائج'):'لسه مفيش مقايسات مسجلة — ضيف أول مقايسة من فوق'})}
 function renderLog(){renderSearch();renderTable()}
 $('lgq').addEventListener('input',renderSearch);$('lgtq').addEventListener('input',renderTable);

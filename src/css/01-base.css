@@ -369,7 +369,7 @@ input.cobad{box-shadow:inset 0 0 0 2px #c0392b!important;background:#fde8e6!impo
 .cotip.bad{border-color:#c0392b}
 .cotip.bad span{color:#c0392b;font-weight:700}
 .cotip a{white-space:nowrap;font-weight:700;color:var(--teal);text-decoration:none}
-html[data-theme="dark"] :is(.drop,.searchrow input,.chip,.type,.qty button,.qty input,.unit,.tools,.zoom,.autobar,.autobar .chip,.exportbar,.phbtn,.svbox,.mf input,.mf textarea,.eqchips button,.lgcheck,.lgcheck input[type=text],.lgadd input,details.lgsync,.edcard.edit,.edf input,.edf select,.sres,.lvbar,.lvit,.eqchip,.edbanner.new,.regalert.info,.lvtypebox,.cotip){background:var(--card);color:var(--txt);border-color:var(--line)}
+html[data-theme="dark"] :is(.drop,.searchrow input,.chip,.type,.qty button,.qty input,.unit,.tools,.zoom,.autobar,.autobar .chip,.exportbar,.svbox,.mf input,.mf textarea,.lgcheck,.lgcheck input[type=text],details.lgsync,.edcard.edit,.edf input,.edf select,.sres,.lvbar,.lvit,.eqchip,.edbanner.new,.regalert.info,.lvtypebox,.cotip){background:var(--card);color:var(--txt);border-color:var(--line)}
 html[data-theme="dark"] :is(.drop:hover,.drop.over,.res:hover,.res.sel,.type.has,.unit:hover,.qty button:hover,.unit.on,.sres:hover,.lvrt tbody tr:hover td,.lgtbl tbody tr:hover td,.eqchips button:hover,.phbtn:hover){background:var(--soft)!important;color:var(--txt)}
 html[data-theme="dark"] :is(.mf.auto input,.edf.autof input,.edf.autof select){background:#173326;color:var(--txt)}
 html[data-theme="dark"] :is(.mf.edited input,.edf.miss input,.edf.miss select){background:#3a2a1a;color:var(--txt)}
