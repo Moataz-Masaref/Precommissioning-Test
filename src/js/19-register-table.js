@@ -14,6 +14,8 @@ function rtCols(kind){
   .concat(LVR_EQ.map(e=>({id:'eq:'+e,l:e,v:r=>{const v=(r.eq||{})[e]||'';return v==='done'?'✔':v==='req'?'مطلوب':''},sv:r=>({done:2,req:1})[(r.eq||{})[e]]||0,cls:r=>'eq'+((r.eq||{})[e]?' on':'')})))
   .concat(LVR_OK.map(([k,l])=>({id:k,l,v:r=>r[k]||'',cls:r=>'ok '+rtOkCls(r[k],'g','r')})))
   .concat([{id:'note',l:'ملاحظات'},{id:'status',l:'الحالة',sv:r=>lvrStatus(r).complete?1:0,badge:r=>{const s=lvrStatus(r),b=document.createElement('span');b.className='sbdg '+(s.complete?'ok':'bad');b.textContent=s.complete?'✔ مكتمل':'ناقص'+(s.un.length?' · '+s.un.join('، '):'');return b}}])}
+/* نوع العمود للشكل بس */
+function rtKind(c){return c.id.startsWith('eq:')?'eq':c.id==='note'?'note':c.id==='status'?'st':c.num?'num':/^(sigC|stampC|sigA|email|odoo|done|photos|consSig|assetSig)$/.test(c.id)?'ok':'tx'}
 function rtHidden(kind){try{return new Set(JSON.parse(localStorage.getItem('secpc:cols:'+kind)||'[]'))}catch(e){return new Set()}}
 function rtVal(c,r){const v=c.v?c.v(r):(r[c.id]==null?'':r[c.id]);return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?fmtDate(v):v}
 function rtCmp(a,b){const ea=a===''||a==null,eb=b===''||b==null;if(ea||eb)return ea&&eb?0:ea?1:-1;if(typeof a==='number'&&typeof b==='number')return a-b;return String(a).localeCompare(String(b),'ar',{numeric:true})}
@@ -22,16 +24,16 @@ function rtSort(kind,rows){rtInit();const S=RT[kind].sort,c=S&&rtCols(kind).find
  return rows.slice().sort((a,b)=>{const x=f(a),y=f(b),ex=x===''||x==null,ey=y===''||y==null;if(ex||ey)return ex&&ey?0:ex?1:-1;return S.dir*rtCmp(x,y)||((b.ts||0)-(a.ts||0))})}
 function rtSetSort(kind,id,dir){rtInit();RT[kind].sort=id?{id,dir:dir||1}:null;lsSet('secpc:rtsort',JSON.stringify({mv:RT.mv.sort,lv:RT.lv.sort}));if(kind==='mv')renderTable();else lvrRender()}
 function rtBuild(kind,rows,o){rtInit();const H=rtHidden(kind),cols=rtCols(kind).filter(c=>c.fixed||!H.has(c.id)),S=RT[kind].sort,th=o.head,tb=o.body;
- th.replaceChildren();tb.replaceChildren();const hasG=cols.some(c=>c.g),r1=document.createElement('tr'),r2=document.createElement('tr');r2.className='h2';let lastG=null,gTh=null;
- const leaf=(tr,c,rs)=>{const x=document.createElement('th');x.textContent=c.l;if(rs)x.rowSpan=rs;x.className='so'+(c.fixed?' fx'+(cols.indexOf(c)+1):'');x.title='اضغط للترتيب';
+ cols.forEach((c,i)=>{const p=cols[i-1],k=x=>rtKind(x)==='tx'?'tx':x.g||rtKind(x);c.g0=!!p&&k(p)!==k(c)});th.replaceChildren();tb.replaceChildren();const hasG=cols.some(c=>c.g),r1=document.createElement('tr'),r2=document.createElement('tr');r2.className='h2';let lastG=null,gTh=null;
+ const leaf=(tr,c,rs)=>{const x=document.createElement('th');x.textContent=c.l;if(rs)x.rowSpan=rs;x.className='so'+(c.fixed?' fx'+(cols.indexOf(c)+1):'');x.title=c.l+' (اضغط للترتيب)';x.dataset.t=rtKind(c);if(c.g0)x.dataset.g='';
   if(S&&S.id===c.id){const a=document.createElement('span');a.className='ar';a.textContent=S.dir>0?'▲':'▼';x.append(a)}
   x.onclick=()=>{const cur=RT[kind].sort;if(!cur||cur.id!==c.id)rtSetSort(kind,c.id,1);else if(cur.dir>0)rtSetSort(kind,c.id,-1);else rtSetSort(kind,null)};tr.append(x)};
- cols.forEach(c=>{if(c.g){if(c.g!==lastG){gTh=document.createElement('th');gTh.textContent=c.g;gTh.colSpan=1;r1.append(gTh);lastG=c.g}else gTh.colSpan++;leaf(r2,c)}else{lastG=null;leaf(r1,c,hasG?2:0)}});
+ cols.forEach(c=>{if(c.g){if(c.g!==lastG){gTh=document.createElement('th');gTh.textContent=c.g;gTh.colSpan=1;gTh.dataset.g='';r1.append(gTh);lastG=c.g}else gTh.colSpan++;leaf(r2,c)}else{lastG=null;leaf(r1,c,hasG?2:0)}});
  th.append(r1);if(hasG&&r2.children.length)th.append(r2);
  if(!rows.length&&o.empty){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols.length;td.className='ph';td.textContent=o.empty;tr.append(td);tb.append(tr)}
  rows.forEach(r=>{const tr=document.createElement('tr');tr.dataset.k=r.est;tr.onclick=()=>o.open(r);
-  cols.forEach((c,i)=>{const td=document.createElement('td');td.className='c'+(c.cls?' '+c.cls(r):'')+(c.fixed?' fx'+(i+1):'');
-   if(c.badge){td.className='st'+(c.fixed?' fx'+(i+1):'');td.append(c.badge(r))}else{td.textContent=rtVal(c,r);if(c.bold)td.style.fontWeight='700'}tr.append(td)});tb.append(tr)});
+  cols.forEach((c,i)=>{const td=document.createElement('td');td.className='c'+(c.cls?' '+c.cls(r):'')+(c.fixed?' fx'+(i+1):'');td.dataset.t=rtKind(c);if(c.g0)td.dataset.g='';
+   if(c.badge){td.className='st'+(c.fixed?' fx'+(i+1):'');td.append(c.badge(r))}else{td.textContent=rtVal(c,r);if(c.sv&&c.id.startsWith('eq:')&&c.sv(r)===2)td.classList.add('dn');if(c.bold)td.style.fontWeight='700'}tr.append(td)});tb.append(tr)});
  const bar=document.querySelector('.rtbar[data-k='+kind+'] .rtsort');if(bar){bar.replaceChildren();const c=S&&rtCols(kind).find(x=>x.id===S.id);
   if(c){bar.append('مترتب حسب: '+c.l+(S.dir>0?' ▲':' ▼'));const x=document.createElement('button');x.type='button';x.className='ghost sm';x.textContent='✕';x.title='رجّع الترتيب العادي (الأحدث الأول)';x.onclick=()=>rtSetSort(kind,null);bar.append(x)}
   if(H.size){const h=document.createElement('span');h.textContent='· '+H.size+' عمود مخفي';bar.append(h)}}

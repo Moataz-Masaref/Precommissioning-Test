@@ -4,7 +4,7 @@ function cbPaint(){const bar=$('curBar');if(!bar)return;const t=$('cbT');
  let est='',inReg=false,kind='mv',info={};
  if(lvMode){if(!f){bar.classList.add('hidden');return}const c=lvCur(f),x=f.src||{};est=c.est;info={branch:c.branch||x.branch,station:c.station||x.station,region:x.region,consultant:c.consultant||x.consultant,extra:f.eqType};inReg=!!(est&&lvrFind(est));kind='lv'}
  else{if(!approved){bar.classList.add('hidden');return}const c=cols();est=String(approved[c.estimate]||'').trim();info={branch:approved[c.branch],station:approved[c.station],region:approved[c.region],consultant:approved[c.consultant]};inReg=!!(est&&regFind(est))}
- bar.classList.remove('hidden');heroPaint(t,Object.assign(info,{est,lv:lvMode,tag:tab==='msg'?'💬 الكليشة':tab==='lv'?'🔌 نموذج LV':tab==='forms'?'📋 النماذج':''}));
+ bar.classList.remove('hidden');heroPaint(t,Object.assign(info,{est,lv:lvMode,tag:tab==='msg'?'الكليشة':tab==='lv'?'نموذج LV':tab==='forms'?'النماذج':''}));
  $('cbMsg').classList.toggle('hidden',lvMode);$('cbForms').classList.toggle('hidden',lvMode);
  $('cbMsg').classList.toggle('on',tab==='msg');$('cbForms').classList.toggle('on',tab==='forms');
  $('cbReg').textContent=inReg?'📒 افتحها في السجل':'＋ أضفها للسجل';$('cbReg').dataset.kind=kind;$('cbReg').dataset.est=est||''}

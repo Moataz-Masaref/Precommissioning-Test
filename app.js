@@ -211,7 +211,7 @@ function setExportMsg(extra){
  const arr=units();let n=0,t=0;arr.forEach(u=>{const p=unitProg(u);n+=p[0];t+=p[1]});
  $('exportMsg').innerHTML='<b>'+arr.length+'</b> نموذج · تم ملء <b>'+n+'</b> من <b>'+t+'</b> خانة'+(extra?' — '+extra:'');
 }
-function updateExport(){setExportMsg('');['exportBoth','exportXlsx','exportPdf'].forEach(i=>$(i).disabled=!units().length)}
+function updateExport(){setExportMsg('');const no=!units().length;['exportBoth','exportXlsx','exportPdf','exportPdfDl','expToggle','svSaveMain'].forEach(i=>$(i).disabled=no);$('exportbar').classList.toggle('none',no)}
 
 /* ---------- Excel-like sheet rendering ---------- */
 const BORD={thin:'1px solid',hair:'1px solid',medium:'2px solid',thick:'3px solid',dashed:'1px dashed',dotted:'1px dotted',double:'3px double',mediumDashed:'2px dashed',dashDot:'1px dashed',slantDashDot:'2px dashed',mediumDashDot:'2px dashed',dashDotDot:'1px dotted',mediumDashDotDot:'2px dotted'};
@@ -278,7 +278,7 @@ function buildSheet(u,static){
  order.forEach((inp,k)=>inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const n=order[e.shiftKey?k-1:k+1];if(n){n.focus();n.select();n.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})}}}));
  wrap.append(tbl);wrap.style.width=tw+'px';wrap.style.height=th+'px';wrap._tbl=tbl;
  wrap._ims=[];(L.imgs||[]).forEach(m=>{
-  if(m.cb){const d=document.createElement('div');d.style.cssText='position:absolute;pointer-events:none;box-sizing:border-box;width:13px;height:13px;border:1px solid #444;background:#fff;left:'+(m.l+1)+'px;font:700 12px/11px Arial;text-align:center;color:#000;';if(m.chk)d.textContent='✔';wrap.append(d);wrap._ims.push({el:d,m});return}
+  if(m.cb){const d=document.createElement('div');d.style.cssText='position:absolute;pointer-events:none;box-sizing:border-box;width:13px;height:13px;border:1px solid #444;background:#fff;left:'+(m.l+(m.dx||0)+1)+'px;font:700 12px/11px Arial;text-align:center;color:#000;';if(m.chk)d.textContent='✔';wrap.append(d);wrap._ims.push({el:d,m});return}
   const im=document.createElement('img');im.src=IMGS[m.i];im.style.cssText='position:absolute;pointer-events:none;left:'+m.l+'px;top:'+m.t+'px;width:'+m.w+'px;height:'+m.h+'px;';wrap.append(im);wrap._ims.push({el:im,m})});
  return {wrap,w:tw,h:th};
 }
@@ -426,14 +426,14 @@ async function printPdf(arr){
 async function runExport(wantX,wantP){
  const arr=units();if(!arr.length){msg('حدد كمية نموذج واحد على الأقل');return}if(!approved){msg('اعتمد سجل المقايسة أولًا');return}
  prefillAll();if(!(await reviewOk(mainIssues())))return;
- const btns=['exportBoth','exportXlsx','exportPdf','exportPdfDl'].map($);btns.forEach(b=>b.disabled=true);
+ const btns=['exportBoth','exportXlsx','exportPdf','exportPdfDl'].map($),sv=await svAuto('main');btns.forEach(b=>b.disabled=true);
  try{
   const base=baseName(),done=[];
   progStart(wantX&&wantP?'تصدير Excel + PDF':wantX?'تصدير Excel':'تجهيز PDF');
   if(wantX){msg('جارٍ إنشاء ملف Excel مع الحفاظ على التنسيق الأصلي…');progSet(20,'بيجهّز ملف Excel ('+arr.length+' نموذج)…');saveBlob(await makeXlsx(arr),base+'.xlsx');done.push('Excel');progSet(wantP?65:95,'✔ ملف Excel اتحمّل')}
   if(wantP){msg('افتح نافذة الطباعة واختار الوجهة Save as PDF (حفظ كـ PDF)');progSet(80,'بيجهّز صفحات الـ PDF…');await printPdf(arr);done.push('PDF')}
   progEnd(true,'✔ جاهز: '+done.join(' + '));pipeFormsMV();
-  setStep(4);msg('✔ تم '+done.join(' + ')+' ('+arr.length+' نموذج).'+(wantP&&photos.length?' + '+photos.length+' صورة':'')+(wantP?' في نافذة الطباعة اختار الوجهة «Save as PDF» عشان تحفظ الـ PDF.':''));
+  setStep(4);msg('✔ تم '+done.join(' + ')+' ('+arr.length+' نموذج).'+(wantP&&photos.length?' + '+photos.length+' صورة':'')+(wantP?' في نافذة الطباعة اختار الوجهة «Save as PDF» عشان تحفظ الـ PDF.':'')+sv);
  }catch(err){console.error(err);msg('تعذر التصدير: '+err.message);progEnd(false,'⚠ '+err.message)}
  finally{btns.forEach(b=>b.disabled=!units().length)}
 }
@@ -444,7 +444,7 @@ $('exportPdf').onclick=()=>runExport(false,true);
 async function mvDownloadPdf(){
  const arr=units();if(!arr.length){msg('حدد كمية نموذج واحد على الأقل');return}if(!approved){msg('اعتمد سجل المقايسة أولًا');return}
  prefillAll();if(!(await reviewOk(mainIssues())))return;
- const btns=['exportBoth','exportXlsx','exportPdf','exportPdfDl'].map($);btns.forEach(b=>{if(b)b.disabled=true});
+ const btns=['exportBoth','exportXlsx','exportPdf','exportPdfDl'].map($),sv=await svAuto('main');btns.forEach(b=>{if(b)b.disabled=true});
  const host=document.createElement('div');host.style.cssText='position:fixed;left:-30000px;top:0;background:#fff;direction:ltr;font-family:Cairo,Tahoma,Arial,sans-serif';host.dir='ltr';document.body.append(host);
  const name=baseName()+'.pdf';progStart('تحميل PDF');
  try{const pages=[];
@@ -453,7 +453,7 @@ async function mvDownloadPdf(){
    await Promise.all([...host.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):0));
    const cv=await domToCanvas(s.wrap,2),PW=u.f.land?842:595,PH=u.f.land?595:842,M=20,k=Math.min((PW-2*M)/cv.width,(PH-2*M)/cv.height),fw=cv.width*k,fh=cv.height*k;
    pages.push({w:PW,h:PH,ops:[{img:{bytes:dataUrlBytes(cv.toDataURL('image/jpeg',0.88)),iw:cv.width,ih:cv.height},x:(PW-fw)/2,y:PH-M-fh,w:fw,h:fh}]});cv.width=cv.height=1}
-  saveBlob(buildPdf(pages),name);progEnd(true,'✔ اتحمّل '+name);pipeFormsMV();toast('✔ اتحمّل '+name);setStep(4);msg('✔ اتحمّل '+name+' ('+pages.length+' صفحة).')}
+  saveBlob(buildPdf(pages),name);progEnd(true,'✔ اتحمّل '+name);pipeFormsMV();toast('✔ اتحمّل '+name);setStep(4);msg('✔ اتحمّل '+name+' ('+pages.length+' صفحة).'+sv)}
  catch(e){console.error(e);progEnd(false,'⚠ تعذر عمل PDF');msg('⚠ تعذر عمل PDF مباشر: '+(e.message||e)+' — استخدم «PDF بالطباعة»')}
  finally{host.remove();btns.forEach(b=>{if(b)b.disabled=!units().length})}}
 $('exportPdfDl').onclick=mvDownloadPdf;
@@ -570,7 +570,7 @@ function openEditor(rec,mode){ED={mode,rec:JSON.parse(JSON.stringify(rec)),orig:
 function newEditor(){ED={mode:'add',rec:blankRec(),orig:null};renderEditor()}
 function statusBanner(){
  const r=ED.rec,s=recStatus(r),b=$('edBanner');b.replaceChildren();
- if(ED.mode==='add'&&!r.est&&!r.branch&&!r.station){b.className='edbanner new';b.textContent='اكتب رقم المقايسة أو الكود الداخلي أو رقم المحطة وباقي البيانات بتتملا من الملف. اختار المعدات (اضغط على المعدة: أصفر = مطلوبة، أصفر ✔ = تم الأختبار).';return}
+ if(ED.mode==='add'&&!r.est&&!r.branch&&!r.station){b.className='edbanner new';b.textContent='اكتب رقم المقايسة أو الكود الداخلي أو رقم المحطة وباقي البيانات بتتملا من الملف. اختار المعدات (أصفر = مطلوبة، أخضر = تم الاختبار).';return}
  if(s.complete){b.className='edbanner ok';b.innerHTML='<b>✔ تم الانتهاء</b> كل البيانات مكتملة وتم الأختبار لكل المعدات.';return}
  b.className='edbanner bad';const h=document.createElement('b');h.textContent='⚠ ناقصة:';b.append(h);
  s.untested.forEach(e=>{const c=document.createElement('span');c.className='mchip u';c.textContent='معدة لم تُختبر: '+e;b.append(c)});
@@ -1000,7 +1000,7 @@ async function lvPrintAll(){
  document.title=lvFname(lvForms[0]);
  window.addEventListener('afterprint',()=>{const r=$('printRoot');if(r)r.remove();const x=$('lvPrintCss');if(x)x.textContent=''},{once:true});
  await new Promise(r=>setTimeout(r,150));window.print()}
-$('lvPrint').onclick=async()=>{if(lvForms[0]&&!(await reviewOk(lvIssues(lvForms[0]))))return;$('lvMsg').textContent='افتح نافذة الطباعة: A4 عرضي ووجه واحد — أو Save as PDF (الاسم: '+lvFname(lvForms[0])+')';lvPrintAll()};
+$('lvPrint').onclick=async()=>{if(lvForms[0]&&!(await reviewOk(lvIssues(lvForms[0]))))return;await svAuto('lv');$('lvMsg').textContent='افتح نافذة الطباعة: A4 عرضي ووجه واحد — أو Save as PDF (الاسم: '+lvFname(lvForms[0])+')';lvPrintAll()};
 /* كل نسخة من نموذج فيه Check Boxes لازم أرقام أشكالها تبقى مختلفة عن باقي الشيتات،
    وإلا Excel بيلخبطها لما تحفظ الملف وتفتحه تاني (بيظهر «Check Box 3» فوق كل مربع) */
 async function fixVmlIds(zip){
@@ -1082,8 +1082,8 @@ async function lvMakeXlsx(arr){
  zip.file('xl/workbook.xml',xmlString(workbook));zip.file('xl/_rels/workbook.xml.rels',xmlString(rels));zip.file('[Content_Types].xml',xmlString(types));
  await fixVmlIds(zip);return zip.generateAsync({type:'blob',compression:'DEFLATE'});
 }
-$('lvXlsx').onclick=async()=>{if(lvForms[0]&&!(await reviewOk(lvIssues(lvForms[0]))))return;const b=$('lvXlsx');b.disabled=true;$('lvMsg').textContent='جارٍ إنشاء ملف Excel…';progStart('تصدير Excel');progSet(30,'بيجهّز ملف Excel…');
- try{const blob=await lvMakeXlsx(lvForms);const f1=lvForms[0];progSet(85,'بيحفظ الملف…');saveBlob(blob,lvFname(f1)+'.xlsx');$('lvMsg').textContent='✔ تم إنشاء ملف Excel ('+lvForms.length+' نموذج)';progEnd(true,'✔ اتحمّل '+lvFname(f1)+'.xlsx');pipeFormsLV()}
+$('lvXlsx').onclick=async()=>{if(lvForms[0]&&!(await reviewOk(lvIssues(lvForms[0]))))return;const sv=await svAuto('lv');const b=$('lvXlsx');b.disabled=true;$('lvMsg').textContent='جارٍ إنشاء ملف Excel…';progStart('تصدير Excel');progSet(30,'بيجهّز ملف Excel…');
+ try{const blob=await lvMakeXlsx(lvForms);const f1=lvForms[0];progSet(85,'بيحفظ الملف…');saveBlob(blob,lvFname(f1)+'.xlsx');$('lvMsg').textContent='✔ تم إنشاء ملف Excel ('+lvForms.length+' نموذج).'+sv;progEnd(true,'✔ اتحمّل '+lvFname(f1)+'.xlsx');pipeFormsLV()}
  catch(e){console.error(e);$('lvMsg').textContent='تعذر التصدير: '+e.message;progEnd(false,'⚠ '+e.message)}finally{b.disabled=!lvForms.length}};
 /* ---------- سجل اختبارات LV (متزامن مع شيت «سجل LV») ---------- */
 const LVR_KEY='secpc:lvreg';let LVREG={},LVE={mode:'add',rec:null,orig:null},lvrFlt='all';
@@ -1101,7 +1101,7 @@ function lvrFind(est){const k=eqKey(est);return k?Object.values(LVREG).find(l=>e
 function lvrOpen(rec,mode){LVE={mode,rec:JSON.parse(JSON.stringify(rec)),orig:rec.est};lvrRenderEd();$('lvrEd').scrollIntoView({behavior:'smooth',block:'start'});edModal('lvrEd',true)}
 function lvrNew(x){LVE={mode:'add',rec:lvrBlank(x),orig:null};lvrRenderEd()}
 function lvrBanner(){const r=LVE.rec,s=lvrStatus(r),b=$('lvrBanner');b.replaceChildren();
- if(LVE.mode==='add'&&!r.est&&!r.branch&&!r.station){b.className='edbanner new';b.textContent='اكتب رقم المقايسة أو الكود الداخلي أو رقم المحطة وباقي البيانات بتتملا من ملف LV (لو متحمّل). اختار المعدات (اضغط: أصفر = مطلوبة ← أصفر ✔ = تم الأختبار).';return}
+ if(LVE.mode==='add'&&!r.est&&!r.branch&&!r.station){b.className='edbanner new';b.textContent='اكتب رقم المقايسة أو الكود الداخلي أو رقم المحطة وباقي البيانات بتتملا من ملف LV (لو متحمّل). اختار المعدات (اضغط: أصفر = مطلوبة ← أخضر = تم الأختبار).';return}
  if(s.complete){b.className='edbanner ok';b.innerHTML='<b>✔ تم الانتهاء</b> كل المعدات اتختبرت وكل الاعتمادات OK.';return}
  b.className='edbanner bad';const h=document.createElement('b');h.textContent='⚠ ناقصة:';b.append(h);
  s.un.forEach(e=>{const c=document.createElement('span');c.className='mchip u';c.textContent='معدة لم تُختبر: '+e;b.append(c)});
@@ -1204,12 +1204,12 @@ function svSaveMain(){
  if(!approved){setExportMsg('اختار مقايسة الأول');return}
  const c=cols(),est=String(approved[c.estimate]||'').trim(),br=String(approved[c.branch]||'').trim(),n=units().length;
  if(!n){setExportMsg('مفيش نماذج مختارة للحفظ');return}
- svPut({key:'main|'+est+'|'+br,kind:'main',est,branch:br,station:String(approved[c.station]||''),label:n+' نموذج ما قبل التشغيل'},{h:headers,row:approved,q:quantities,v:values});
+ svSeen(svPut({key:svKeyMain(est,br),kind:'main',est,branch:br,station:String(approved[c.station]||''),label:n+' نموذج ما قبل التشغيل'},{h:headers,row:approved,q:quantities,v:values}));
  toast('💾 اتحفظت نماذج المقايسة '+est);setExportMsg('💾 اتحفظت نماذج المقايسة '+est+(SYNC_URL?' — وبتتبعت للشيت':' — على الجهاز ده بس (فعّل المزامنة عشان تفتحها من أي جهاز)'))}
 function svSaveLv(){
  const f=lvForms.find(z=>z.key===lvSel);if(!f){lvNote('مفيش نموذج مفتوح','warn');return}
  const c=lvCur(f);if(!c.est){lvNote('اكتب رقم المقايسة في Main work order No الأول','warn');return}
- svPut({key:'lv|'+c.est+'|'+(f.eqType||''),kind:'lv',est:c.est,branch:c.branch,station:c.station,label:'LV Check List'+(f.eqType?' · '+f.eqType:'')},{f});
+ svSeen(svPut({key:'lv|'+c.est+'|'+(f.eqType||''),kind:'lv',est:c.est,branch:c.branch,station:c.station,label:'LV Check List'+(f.eqType?' · '+f.eqType:'')},{f}));
  toast('💾 اتحفظ نموذج LV للمقايسة '+c.est);lvNote('💾 اتحفظ نموذج LV للمقايسة '+c.est+(SYNC_URL?' — وبيتبعت للشيت':' — على الجهاز ده بس (فعّل المزامنة عشان تفتحه من أي جهاز)'),'good')}
 function colsFor(hs){const keep=headers;headers=hs||[];const c=cols();headers=keep;return c}
 function svRestoreMain(d){
@@ -1255,7 +1255,7 @@ async function svOpenItem(x){
   try{const j=await (await fetch(svUrl('saved=get&key='+encodeURIComponent(x.key)))).json();if(!j.ok||!j.item)throw Error(j.error||'مش موجود');it=j.item;SVL[it.key]=it;svStore()}
   catch(e){$('svSt').textContent='⚠ تعذر الفتح: '+e.message;return}}
  let d;try{d=JSON.parse(it.data)}catch(e){$('svSt').textContent='⚠ البيانات المحفوظة تالفة';return}
- $('svModal').classList.add('hidden');if(it.kind==='lv')svRestoreLv(d);else svRestoreMain(d)}
+ svSeen(it);$('svModal').classList.add('hidden');if(it.kind==='lv')svRestoreLv(d);else svRestoreMain(d)}
 $('svQ').oninput=svRender;$('svClose').onclick=()=>$('svModal').classList.add('hidden');
 $('svModal').onclick=e=>{if(e.target.id==='svModal')$('svModal').classList.add('hidden')};
 $('svSaveMain').onclick=svSaveMain;$('svOpenMain').onclick=()=>svOpen('main');
@@ -1311,6 +1311,26 @@ var ICONS={
  swap:'<path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M8 16H3v5"/>',
  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>',
+ more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+ flask:'<path d="M9 3h6"/><path d="M10 3v6.500L4.600 18a2 2 0 0 0 1.700 3h11.400a2 2 0 0 0 1.700-3L14 9.500V3"/><path d="M7.500 14h9"/>',
+ mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+ flag:'<path d="M5 22V3"/><path d="M5 4h14l-3 4.500 3 4.500H5"/>',
+ warn:'<path d="M12 3 2 20h20Z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
+ trash:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+ pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+ cloud:'<path d="M17.500 19H8a6 6 0 1 1 5.700-8h1.800a4 4 0 0 1 2 8Z"/>',
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ up:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+ look:'<path d="M12 2.700s7 7.300 7 12.300a7 7 0 0 1-14 0c0-5 7-12.300 7-12.300Z"/>',
+ grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+ path:'<circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8a3.500 3.500 0 0 0 0-7H7a3.500 3.500 0 0 1 0-7h8"/>',
+ screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+ max:'<path d="M8 3H3v5"/><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M16 21h5v-5"/>',
+ star:'<path d="m12 2 3 7 7 .6-5.300 4.700 1.600 7.200L12 17.600l-6.300 3.900 1.600-7.200L2 9.600 9 9Z"/>',
+ box:'<rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v11h16V9"/><path d="M10 13h4"/>',
+ menu:'<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
  note:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'};
 function ic(n,sz){return '<svg class="ic" viewBox="0 0 24 24" width="'+(sz||18)+'" height="'+(sz||18)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||'')+'</svg>'}
 function setIc(sel,n,label){document.querySelectorAll(sel).forEach(el=>{if(!el)return;const t=label!=null?label:el.textContent.replace(/^[^؀-ۿA-Za-z0-9＋]+/,'').trim();el.innerHTML=ic(n)+'<span>'+t+'</span>'})}
@@ -1357,8 +1377,8 @@ setIc('#tabs [data-tab=msg]','msg','كليشة الأصول');setIc('#tabs [data
 setIc('.lvsubtabs [data-lvt=form]','forms','نموذج LV Check List');setIc('.lvsubtabs [data-lvt=reg]','book','سجل اختبارات LV');
 $('gsBtn').innerHTML=ic('search',21);$('setBtn').innerHTML=ic('gear',21);
 setIc('#botnav [data-bn=today]','cal','شغلي');setIc('#botnav [data-bn=mv]','mv','MV');setIc('#botnav [data-bn=lv]','lv','LV');setIc('#botnav [data-bn=search]','search','بحث');setIc('#botnav [data-bn=set]','gear','الإعدادات');
-setIc('#svSaveMain','save','حفظ النماذج');setIc('#exportXlsx','xls','Excel فقط');setIc('#exportPdf','pdf','PDF فقط (قابل للتعديل)');setIc('#exportBoth','dl','تصدير Excel + PDF');setIc('#expToggle','dl','تصدير');
-setIc('#lvXlsx','xls','Excel');setIc('#lvPrint','print','طباعة');setIc('#lvPdf','dl','تحميل PDF');setIc('#svSaveLv','save','حفظ النموذج');
+setIc('#svSaveMain','save','حفظ من غير تصدير');setIc('#exportXlsx','xls','تصدير Excel');setIc('#exportPdfDl','pdf','PDF');setIc('#exportPdf','print','PDF بالطباعة (قابل للتعديل)');setIc('#exportBoth','dl','Excel + PDF');setIc('#expToggle','more','خيارات تانية');
+setIc('#lvXlsx','xls','تصدير Excel');setIc('#lvPrint','print','طباعة');setIc('#lvPdf','pdf','PDF');setIc('#svSaveLv','save','حفظ النموذج');
 setIc('label[for=lvCam]','cam','كاميرا');setIc('label[for=lvPhIn]','img','من الاستوديو');
 setIc('#svOpenMain','folder','النماذج المحفوظة');setIc('#svOpenLv','folder','النماذج المحفوظة');setIc('#lvManual','pen','إدخال يدوي');
 setIc('#lgNew','plus','مقايسة جديدة');setIc('#manMain','pen','مقايسة يدوي (من غير ملف)');setIc('#lvrNewBtn','plus','مقايسة جديدة');setIc('#change','swap','تغيير المقايسة');
@@ -1555,7 +1575,7 @@ function bcOpen(){const old=$('bcModal');if(old)old.remove();
   +'<p class="mnote">اختار مقايسات الأسبوع، وحدّد لكل واحدة اليوم والموعد والمعدات. الكليشات والنماذج المبدئية بيتجهزوا مع بعض، والوصف بيتكتب لوحده من المعدات.</p>'
   +'<div class="bcdef"><label>التاريخ<input type="date" data-d="date"></label><label>الموعد<input type="time" data-d="time"></label><label class="full">وصف الفحص<input type="text" data-d="desc" list="dtplList" placeholder="اختار قالب أو اكتب"></label><button type="button" class="ghost sm" data-apply>طبّق على الكل</button></div>'
   +'<div class="bcsrc"><span>المصدر:</span><div class="bcchips"></div><button type="button" class="ghost sm" data-upb title="ارفع ملف إكسيل المقايسات MV">📂 ارفع ملف المقايسات</button><input type="file" accept=".xlsx,.xls,.csv" hidden data-up></div>'
-  +'<div class="bcsrch"><input type="search" placeholder="🔎 مقايسة / كود الفرع / محطة / حي" data-q><span class="mnote" data-n></span></div>'
+  +'<div class="bcsrch"><input type="search" placeholder="مقايسة / كود الفرع / محطة / حي" data-q><span class="mnote" data-n></span></div>'
   +'<div class="bccand"></div><div class="bcsel"><h3></h3><div class="bclist"></div></div>'
   +'<div class="bcfoot"><span class="mnote" data-st></span><div class="btns"><button type="button" class="ghost" data-x>إلغاء</button><button type="button" data-save>جهّز الأسبوع</button></div></div></div>';
  document.body.append(m);
@@ -1625,7 +1645,7 @@ function edHeroPaint(cardId){const c=$(cardId);if(!c)return;let h=c.querySelecto
   c.addEventListener('input',()=>{if(h._raf)return;h._raf=requestAnimationFrame(()=>{h._raf=0;edHeroPaint(cardId)})});c.addEventListener('change',()=>edHeroPaint(cardId))}
  {const x=c.querySelector(':scope > .edclose');if(x)h.append(x)} /* زرار القفل يفضل ظاهر مع الرأس */
  const lv=cardId==='lvrEd',E=lv?LVE:ED;if(!E||!E.rec)return;const r=E.rec;
- heroPaint(h.querySelector('.esthero'),{est:String(r.est||'').trim(),lv,branch:r.branch,station:r.station,region:r.region,consultant:r.consultant,empty:'مقايسة جديدة',tag:(E.mode==='add'?'＋ إضافة للسجل':'✎ السجل')})}
+ heroPaint(h.querySelector('.esthero'),{est:String(r.est||'').trim(),lv,branch:r.branch,station:r.station,region:r.region,consultant:r.consultant,empty:'مقايسة جديدة',tag:(E.mode==='add'?'إضافة للسجل':'السجل')})}
 
 /* ===================== مسار المقايسة ===================== */
 /* المراحل: كليشة ← فحص ← نماذج ← سجل ← توقيع الاستشاري ← الانتهاء
@@ -1674,8 +1694,8 @@ var PP={f:'open',q:'',n:60};
 function ppOpen(o){o=o||{};PP.q=o.q||'';PP.f=o.f||(o.q?'all':'open');PP.n=60;PP.hl=o.q?eqKey(o.q):'';
  let m=$('ppModal');if(!m){m=document.createElement('div');m.className='svmodal hidden';m.id='ppModal';
   m.innerHTML='<div class="svbox ppbox"><div class="svhead"><h2>📅 شغلي</h2><button class="ghost sm" type="button" data-x>✕</button></div>'
-   +'<p class="mnote">كل مقايسة واقفة فين: 💬 الكليشة ← 📋 النماذج ← 📒 السجل ← 🧪 الفحص ← ✍ التوقيعات ← 📧 إيميل الاعتماد ← 🏁 الانتهاء. المراحل بتتحسب لوحدها من الكليشات والنماذج المحفوظة والمتصدّرة وخانات السجل (الفحص = كل المعدات المطلوبة متعلّمة تم الاختبار)، والكليشة والنماذج والفحص تقدر تعلّمهم بإيدك بالضغط على الدايرة (✋ = متعلّمة بإيدك).</p>'
-   +'<div class="ppfilt"></div><input type="search" class="ppq" placeholder="🔎 مقايسة / كود الفرع / محطة / استشاري"><div class="pplist"></div></div>';
+   +'<details class="pphelp"><summary>المراحل بتتحسب إزاي؟</summary><p class="mnote">لوحدها من الكليشات والنماذج المحفوظة والمتصدّرة وخانات السجل. الفحص بيخلص لما كل المعدات المطلوبة تتعلّم «تم الاختبار». اضغط على أي مقايسة تفتح مراحلها، والكليشة والنماذج والفحص تقدر تعلّمهم بإيدك.</p></details>'
+   +'<div class="ppfilt"></div><input type="search" class="ppq" placeholder="مقايسة / كود الفرع / محطة / استشاري"><div class="pplist"></div></div>';
   document.body.append(m);const close=()=>m.classList.add('hidden');m.querySelector('[data-x]').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
   m.querySelector('.ppq').addEventListener('input',e=>{PP.q=e.target.value;PP.n=60;ppRender()})}
  m.querySelector('.ppq').value=PP.q;m.classList.remove('hidden');wtStrip('ppModal');ppRender();m.querySelector('.svbox').scrollTop=0}
@@ -1687,11 +1707,11 @@ function ppRender(){const m=$('ppModal');if(!m||m.classList.contains('hidden'))r
   if(!['open','all','fin'].includes(k)&&!cnt[k])return;const b=document.createElement('button');b.type='button';b.className='ghost sm'+(PP.f===k?' on':'');b.textContent=t+' ('+(cnt[k]||0)+')';
   b.onclick=()=>{PP.f=k;PP.n=60;ppRender()};F.append(b)});
  const q=norm(PP.q||'');let L2=all.filter(o=>(PP.f==='all'||(PP.f==='open'&&o.cur)||(PP.f==='fin'&&!o.cur)||o.cur===PP.f)&&(!q||norm([o.est,o.branch,o.station,o.region,o.consultant].join(' ')).includes(q)));
- L2.sort((a,b)=>(PP.hl&&(a.k===PP.hl)?-1:0)-(PP.hl&&(b.k===PP.hl)?-1:0)||a.idx-b.idx||(b.age==null?-1e9:b.age)-(a.age==null?-1e9:a.age));
+ L2.sort((a,b)=>(PP.hl&&(a.k===PP.hl)?-1:0)-(PP.hl&&(b.k===PP.hl)?-1:0)||(a.cur?0:1)-(b.cur?0:1)||(b.age==null?-1e9:b.age)-(a.age==null?-1e9:a.age)||a.idx-b.idx);
  L.replaceChildren();if(!L2.length){const e=document.createElement('div');e.className='ppmore';e.textContent=all.length?'مفيش مقايسات في الفلتر ده':'لسه مفيش مقايسات — اعمل كليشات أو احفظ نماذج أو سجّل مقايسات وهتظهر هنا.';L.append(e);return}
- L2.slice(0,PP.n).forEach(o=>L.append(ppRow(o)));
+ L.append(ppHead());L2.slice(0,PP.n).forEach(o=>L.append(ppRow(o)));
  if(L2.length>PP.n){const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='اعرض كمان ('+(L2.length-PP.n)+')';b.onclick=()=>{PP.n+=60;ppRender()};L.append(b)}}
-function ppRefresh(){ppRender();const g=$('gsModal');if(g&&!g.classList.contains('hidden'))gsRender()}
+function ppRefresh(){ppRender();const td=$('tdModal');if(td&&!td.classList.contains('hidden'))tdRender();const g=$('gsModal');if(g&&!g.classList.contains('hidden'))gsRender()}
 function ppRow(o){const r=document.createElement('div');r.className='pprow'+(PP.hl&&o.k===PP.hl?' hl':'');
  const h=document.createElement('div');h.className='pp-h';const b=document.createElement('b');b.textContent=o.est;h.append(b);
  if(o.lv){const t=document.createElement('span');t.className='eh-tag';t.textContent='LV';h.append(t)}
@@ -1940,7 +1960,7 @@ function buildPdf(pages){ // pages: [{w,h,ops:[{img:{bytes,iw,ih}|null,x,y,w,h,r
  const x=len;let xr='xref\n0 '+(n+1)+'\n0000000000 65535 f \n';for(let i=1;i<=n;i++)xr+=String(offs[i]||0).padStart(10,'0')+' 00000 n \n';
  put(xr+'trailer\n<< /Size '+(n+1)+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF\n');return new Blob(parts,{type:'application/pdf'})}
 async function lvDownloadPdf(){
- const f=lvForms[0];if(!f)return;if(!(await reviewOk(lvIssues(f))))return;const b=$('lvPdf');b.disabled=true;$('lvMsg').textContent='⏳ بيجهّز ملف PDF…';progStart('تحميل PDF');progSet(10,'بيجهّز النموذج…');
+ const f=lvForms[0];if(!f)return;if(!(await reviewOk(lvIssues(f))))return;const sv=await svAuto('lv'),b=$('lvPdf');b.disabled=true;$('lvMsg').textContent='⏳ بيجهّز ملف PDF…';progStart('تحميل PDF');progSet(10,'بيجهّز النموذج…');
  const host=document.createElement('div');host.style.cssText='position:fixed;left:-30000px;top:0;background:#fff;direction:ltr;font-family:Cairo,Tahoma,Arial,sans-serif';host.dir='ltr';document.body.append(host);
  try{
   const s=lvBuildSheet(f,true);host.append(s.wrap);fitWrap(s);
@@ -1954,7 +1974,7 @@ async function lvDownloadPdf(){
     const cx=QW-QM-(col+1)*cw-col*G,cy=QH-QM-(row+1)*ch-row*G,r=Math.min((cw-8)/iw,(ch-8)/ih),w=iw*r,h=ih*r;
     ops.push({rect:true,x:cx,y:cy,w:cw,h:ch});ops.push({img:{bytes:dataUrlBytes(u),iw,ih},x:cx+(cw-w)/2,y:cy+(ch-h)/2,w,h})}
    pages.push({w:QW,h:QH,ops});progSet(50+40*Math.min(1,(i+4)/photos.length),'بيضيف الصور ('+Math.min(i+4,photos.length)+' من '+photos.length+')…')}
-  saveBlob(buildPdf(pages),lvFname(f)+'.pdf');progEnd(true,'✔ اتحمّل '+lvFname(f)+'.pdf');pipeFormsLV();toast('✔ اتحمّل '+lvFname(f)+'.pdf');$('lvMsg').textContent='✔ اتحمّل '+lvFname(f)+'.pdf ('+pages.length+' صفحة)'}
+  saveBlob(buildPdf(pages),lvFname(f)+'.pdf');progEnd(true,'✔ اتحمّل '+lvFname(f)+'.pdf');pipeFormsLV();toast('✔ اتحمّل '+lvFname(f)+'.pdf');$('lvMsg').textContent='✔ اتحمّل '+lvFname(f)+'.pdf ('+pages.length+' صفحة).'+sv}
  catch(e){console.error(e);progEnd(false,'⚠ تعذر عمل PDF');$('lvMsg').textContent='⚠ تعذر عمل PDF: '+(e.message||e)+' — استخدم زرار الطباعة'}
  finally{host.remove();b.disabled=false}}
 $('lvPdf').onclick=lvDownloadPdf;
@@ -2056,6 +2076,7 @@ function tdRender(){const box=$('tdBody');box.replaceChildren();const today=ymd(
   if(!L.length){tdEmpty(sec,'مفيش فحوصات متسجلة'+(SYNC_URL?'':' على الجهاز ده'));return}
   L.forEach(x=>{const inReg=!!(LOG[x.est]||LVREG[x.est]);sec.append(tdRow({est:x.est,tm:x.time||'—',title:'المقايسة '+x.est,sub:[x.branch,x.station&&'محطة '+x.station,x.consultant,x.desc].filter(Boolean).join(' · '),
    tags:inReg?[]:[['مش في السجل','w']],go:()=>tdRecOpen(x.est)}))})});
+ tdLate(box);
  /* ملخص */
  const tl=items.filter(x=>x.date===today).length,tn=items.filter(x=>x.date===nxt).length;$('tdSum').textContent=(tl?tl+' فحص النهارده':'مفيش فحوصات النهارده')+' · '+(tn?tn+' بكرة':'مفيش بكرة')}
 /* ===================== شغلي: تبويبات النهارده / الأسبوع / المسار ===================== */
@@ -2096,10 +2117,10 @@ const GUIDE=[
 ['🚀','البداية: رفع المقايسات واختيار واحدة',['من تبويب <b>⚡ الأصول MV</b> ← <b>💬 كليشة الأصول</b> اضغط على مربع رفع الملف واختار إكسيل المقايسات (xlsx أو xls أو csv). الملف بيتقري جوه الجهاز ومش بيترفع لأي حتة.','اكتب في خانة البحث رقم المقايسة أو الكود الداخلي أو رقم المحطة، واضغط على النتيجة.','راجع البيانات اللي ظهرت واعتمدها. بعد كده الكليشة والنماذج بيتعملوا من البيانات دي.','عشان تختار مقايسة تانية اضغط <b>تغيير المقايسة</b>، وهتفضل في نفس التبويب.'],'لو المقايسة مش في الإكسيل، تقدر تدخلها يدوي من نفس التبويب.'],
 ['🗓','تجهيز الأسبوع',['من أول <b>تبويب الكليشة</b> (أو من شغلي ← الأسبوع) اضغط <b>تجهيز الأسبوع</b>، وعلّم على مقايسات الأسبوع.','حدّد لكل مقايسة اليوم والموعد، واضغط على كل معدة بعدد النماذج اللي محتاجها. الوصف بيتكتب لوحده وتقدر تغيّره.','لو ملف المقايسات ناقص بيانات، الخانات الناقصة بتظهر صفرا تكتبها على طول، والباقي من <b>عدّل بيانات الكليشة</b>. اللي تكتبه بينزل في الكليشة والنماذج والسجل.','اضغط <b>جهّز الأسبوع</b>: الكليشات بتدخل الجدول والنماذج المبدئية بتتحفظ، وبعدها الأداة بتسألك تضيفهم في السجل ولا لأ.','عايز تكتب بيانات في النماذج قبل الطباعة (المصنع، السيريال، الطول...)؟ اضغط <b>تعبئة النماذج</b> جنب المقايسة، وبعدها <b>المقايسة اللي بعدها</b> أو <b>رجوع للطباعة</b>.','من نفس الشاشة اطبع نماذج الأسبوع كلها مرة واحدة، وابعت الكليشات. و<b>Excel + طباعة</b> بينزّل ملف الإكسيل ويفتح الطباعة على طول، لمقايسة واحدة أو للأسبوع كله.'],'تقدر ترجع لشاشة الطباعة والإرسال في أي وقت من «🖨 اطبع وابعت الأسبوع».'],
 ['💬','كليشة الأصول وجدول الأسبوع',['بعد اختيار المقايسة، اكتب يوم وموعد الفحص ووصفه في خانات الكليشة.','<b>📋 نسخ للواتساب</b> بينسخ النص، و<b>فتح واتساب بالرسالة</b> بيفتح واتساب والرسالة جاهزة.','الكليشة بتتحفظ لوحدها في جدول الأسبوع، أو تقدر تضغط <b>＋ أضفها لجدول الأسبوع</b>.','<b>📅 جدول الأسبوع</b> بيعرض الأسبوع من السبت للخميس بكل الكليشات من كل الأجهزة، ومنه بتحمّل Excel ملون لكل يوم.'],'لو الكليشات في الأسبوع الجاي، الجدول بيفتح عليه لوحده. وتقدر تتنقل بين الأسابيع بالأزرار اللي فوق.'],
-['📋','نماذج ما قبل التشغيل (MV)',['من تبويب <b>📋 نماذج ما قبل التشغيل</b> حدد عدد كل نموذج محتاجه (RMU و TF وكابلات...).','اختار النموذج من القايمة اللي على الجنب، واكتب في الخانات الملونة مباشرة. <kbd>Enter</kbd> بيوديك للخانة اللي بعدها.','<b>نسخ من السابق</b> بينقل القيم من آخر نموذج من نفس النوع.','<b>⛶ تركيز</b> بيخلي النموذج ياخد الشاشة كلها، واضغطه تاني عشان تخرج.','<b>💾 حفظ النماذج</b> بيحفظ الشغل، وتقدر تفتحه بعدين من أي جهاز من <b>📂 النماذج المحفوظة</b>.'],'لو نسيت تحفظ، التطبيق بيحفظ مسودة على الجهاز وانت شغال.'],
-['⬇','التصدير',['اضغط <b>⬇ تصدير</b> عشان تظهر الاختيارات.','<b>⬇ تصدير Excel + PDF</b>: ملف إكسيل بالقالب الرسمي ومعاه PDF.','<b>Excel فقط</b>: الإكسيل لوحده.','<b>⬇ PDF مباشر</b>: بينزل PDF جاهز على طول، وكل نموذج بصفحته بالطول أو بالعرض.','<b>PDF بالطباعة</b>: بيفتح شاشة الطباعة لو محتاج تعدل في الطباعة.'],'قبل التصدير بتطلعلك مراجعة بالخانات الناقصة. واسم الملف بيتعمل لوحده من الكود الداخلي ورقم المقايسة.'],
+['📋','نماذج ما قبل التشغيل (MV)',['من تبويب <b>📋 نماذج ما قبل التشغيل</b> اضغط على المعدة اللي محتاجها، وكل ضغطة تزوّد نموذج.','اختار النموذج من القايمة اللي على الجنب، واكتب في الخانات الملونة مباشرة. <kbd>Enter</kbd> بيوديك للخانة اللي بعدها.','<b>نسخ من السابق</b> بينقل القيم من آخر نموذج من نفس النوع.','<b>⛶ تركيز</b> بيخلي النموذج ياخد الشاشة كلها، واضغطه تاني عشان تخرج.','<b>حفظ من غير تصدير</b> بيحفظ الشغل، وتقدر تفتحه بعدين من أي جهاز من <b>📂 النماذج المحفوظة</b>.'],'لو نسيت تحفظ، التطبيق بيحفظ مسودة على الجهاز وانت شغال.'],
+['⬇','التصدير',['<b>تصدير Excel</b>: ملف إكسيل بالقالب الرسمي.','<b>PDF</b>: بينزل PDF جاهز على طول، وكل نموذج بصفحته بالطول أو بالعرض.','<b>خيارات تانية</b>: Excel + PDF مع بعض، أو PDF بالطباعة، أو حفظ من غير تصدير.','أي تصدير بيحفظ النموذج لوحده، في MV و LV. ولو فيه نسخة محفوظة أحدث وفيها بيانات مش قدامك، بيسألك الأول.'],'قبل التصدير بتطلعلك مراجعة بالخانات الناقصة. واسم الملف بيتعمل لوحده من الكود الداخلي ورقم المقايسة.'],
 ['📒','سجل الاختبارات MV',['<b>＋ مقايسة جديدة</b> بيفتح شاشة الإضافة. ولو الرقم متسجل قبل كده بينبهك.','اضغط على أي مقايسة عشان تعدلها. المعدات: ضغطة = مطلوبة، وضغطتين = ✔ اتختبرت.','الفلاتر اللي فوق (ناقصة، فيها معدات لم تُختبر، مكتملة) والأرقام اللي في اللوحة بتفلتر السجل.','<b>🗂 الشغال</b> بيعرض اللي لسه ما خلصش بس، و<b>📦 الأرشيف</b> فيه المكتمل، و<b>الكل</b> بيعرض كله. البحث بيدور في الكل دايماً.','المقايسة اللي «تم الانتهاء» منها بتتقفل، ومحتاج تضغط تأكيد التعديل عشان تعدلها.'],'على الموبايل السجل بيظهر كروت، وكل كارت عليه شريط بنسبة الإنجاز.'],
-['🔌','نموذج LV Check List',['من <b>🔌 الأصول LV</b> ارفع إكسيل LV واختار نوع المعدة (MP أو MP800 أو PANEL أو LV Cable)، وابحث عن المقايسة.','أو اضغط <b>✍ إدخال يدوي</b> لنموذج فاضي من غير ملف.','اضغط على خانة OK أو NOT OK عشان تحط علامة ✔.','الصور: <b>📷 كاميرا</b> أو <b>🖼 من الاستوديو</b>، أو اعمل مشاركة للصور من الجاليري واختار التطبيق. كل 4 صور بيتحطوا في صفحة.','<b>⬇ تحميل PDF</b> بينزل النموذج بالعرض وصفحات الصور بالطول، و<b>📒 أضف لسجل LV</b> بيسجله.'],'لما تغير المقايسة، الصور القديمة بتتمسح لوحدها.'],
+['🔌','نموذج LV Check List',['من <b>🔌 الأصول LV</b> ارفع إكسيل LV واختار نوع المعدة (MP أو MP800 أو PANEL أو LV Cable)، وابحث عن المقايسة.','أو اضغط <b>✍ إدخال يدوي</b> لنموذج فاضي من غير ملف.','اضغط على خانة OK أو NOT OK عشان تحط علامة ✔.','الصور: <b>📷 كاميرا</b> أو <b>🖼 من الاستوديو</b>، أو اعمل مشاركة للصور من الجاليري واختار التطبيق. كل 4 صور بيتحطوا في صفحة.','<b>PDF</b> بينزل النموذج بالعرض وصفحات الصور بالطول، و<b>📒 أضف لسجل LV</b> بيسجله.'],'لما تغير المقايسة، الصور القديمة بتتمسح لوحدها.'],
 ['🔍','البحث الشامل',['اضغط 🔍 فوق، أو <b>بحث</b> في الشريط اللي تحت على الموبايل.','اكتب رقم مقايسة أو كود داخلي أو محطة، والتطبيق بيدور في سجل MV وسجل LV والنماذج المحفوظة مع بعض.','لو المقايسة مش موجودة بيطلعلك <b>＋ أضف لسجل الأصول MV</b> أو <b>＋ أضف لسجل LV</b>، والرقم مكتوب جاهز.'],''],
 ['📅','صفحة النهارده',['بتفتح لوحدها أول ما التطبيق يفتح، أو من زرار 📅 فوق أو <b>النهارده</b> تحت.','فيها فحوصات النهارده وبكرة من الكليشات. ولو بكرة جمعة بتعرض السبت.','<b>محتاجة منك</b>: المقايسات الناقصة، الأقدم الأول، ومعاها عدد الأيام (أصفر بعد أسبوع، وأحمر بعد أسبوعين).','<b>شغل ما كملتوش</b>: النماذج المفتوحة والمحفوظة لمقايسات لسه ما خلصتش.'],'لو مش عايزها تفتح لوحدها، اقفلها من ⚙ الإعدادات.'],
 ['🔄','المزامنة مع Google Sheets',['من آخر سجل الاختبارات افتح <b>مزامنة السجل بين كل أجهزتك</b> واتبع الخطوات المكتوبة هناك مرة واحدة.','<b>المفتاح السري</b> (اختياري): لو كتبته، زرار نسخ الكود بيحطه جوه الكود لوحده. وبعدها اكتب نفس المفتاح على كل جهاز.','النقطة الملونة اللي فوق: خضرا = متزامن، صفرا = فيه تعديلات مستنية تتبعت، حمرا = مشكلة.','لو نفس المقايسة اتعدلت من جهازين بتطلعلك نافذة تختار منها أنهي نسخة تحتفظ بيها، وتعديلك مش بيضيع.'],'من غير نت تقدر تشتغل عادي، والتعديلات بتتبعت لوحدها أول ما النت يرجع.'],
@@ -2132,6 +2153,8 @@ function rtCols(kind){
   .concat(LVR_EQ.map(e=>({id:'eq:'+e,l:e,v:r=>{const v=(r.eq||{})[e]||'';return v==='done'?'✔':v==='req'?'مطلوب':''},sv:r=>({done:2,req:1})[(r.eq||{})[e]]||0,cls:r=>'eq'+((r.eq||{})[e]?' on':'')})))
   .concat(LVR_OK.map(([k,l])=>({id:k,l,v:r=>r[k]||'',cls:r=>'ok '+rtOkCls(r[k],'g','r')})))
   .concat([{id:'note',l:'ملاحظات'},{id:'status',l:'الحالة',sv:r=>lvrStatus(r).complete?1:0,badge:r=>{const s=lvrStatus(r),b=document.createElement('span');b.className='sbdg '+(s.complete?'ok':'bad');b.textContent=s.complete?'✔ مكتمل':'ناقص'+(s.un.length?' · '+s.un.join('، '):'');return b}}])}
+/* نوع العمود للشكل بس */
+function rtKind(c){return c.id.startsWith('eq:')?'eq':c.id==='note'?'note':c.id==='status'?'st':c.num?'num':/^(sigC|stampC|sigA|email|odoo|done|photos|consSig|assetSig)$/.test(c.id)?'ok':'tx'}
 function rtHidden(kind){try{return new Set(JSON.parse(localStorage.getItem('secpc:cols:'+kind)||'[]'))}catch(e){return new Set()}}
 function rtVal(c,r){const v=c.v?c.v(r):(r[c.id]==null?'':r[c.id]);return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?fmtDate(v):v}
 function rtCmp(a,b){const ea=a===''||a==null,eb=b===''||b==null;if(ea||eb)return ea&&eb?0:ea?1:-1;if(typeof a==='number'&&typeof b==='number')return a-b;return String(a).localeCompare(String(b),'ar',{numeric:true})}
@@ -2140,16 +2163,16 @@ function rtSort(kind,rows){rtInit();const S=RT[kind].sort,c=S&&rtCols(kind).find
  return rows.slice().sort((a,b)=>{const x=f(a),y=f(b),ex=x===''||x==null,ey=y===''||y==null;if(ex||ey)return ex&&ey?0:ex?1:-1;return S.dir*rtCmp(x,y)||((b.ts||0)-(a.ts||0))})}
 function rtSetSort(kind,id,dir){rtInit();RT[kind].sort=id?{id,dir:dir||1}:null;lsSet('secpc:rtsort',JSON.stringify({mv:RT.mv.sort,lv:RT.lv.sort}));if(kind==='mv')renderTable();else lvrRender()}
 function rtBuild(kind,rows,o){rtInit();const H=rtHidden(kind),cols=rtCols(kind).filter(c=>c.fixed||!H.has(c.id)),S=RT[kind].sort,th=o.head,tb=o.body;
- th.replaceChildren();tb.replaceChildren();const hasG=cols.some(c=>c.g),r1=document.createElement('tr'),r2=document.createElement('tr');r2.className='h2';let lastG=null,gTh=null;
- const leaf=(tr,c,rs)=>{const x=document.createElement('th');x.textContent=c.l;if(rs)x.rowSpan=rs;x.className='so'+(c.fixed?' fx'+(cols.indexOf(c)+1):'');x.title='اضغط للترتيب';
+ cols.forEach((c,i)=>{const p=cols[i-1],k=x=>rtKind(x)==='tx'?'tx':x.g||rtKind(x);c.g0=!!p&&k(p)!==k(c)});th.replaceChildren();tb.replaceChildren();const hasG=cols.some(c=>c.g),r1=document.createElement('tr'),r2=document.createElement('tr');r2.className='h2';let lastG=null,gTh=null;
+ const leaf=(tr,c,rs)=>{const x=document.createElement('th');x.textContent=c.l;if(rs)x.rowSpan=rs;x.className='so'+(c.fixed?' fx'+(cols.indexOf(c)+1):'');x.title=c.l+' (اضغط للترتيب)';x.dataset.t=rtKind(c);if(c.g0)x.dataset.g='';
   if(S&&S.id===c.id){const a=document.createElement('span');a.className='ar';a.textContent=S.dir>0?'▲':'▼';x.append(a)}
   x.onclick=()=>{const cur=RT[kind].sort;if(!cur||cur.id!==c.id)rtSetSort(kind,c.id,1);else if(cur.dir>0)rtSetSort(kind,c.id,-1);else rtSetSort(kind,null)};tr.append(x)};
- cols.forEach(c=>{if(c.g){if(c.g!==lastG){gTh=document.createElement('th');gTh.textContent=c.g;gTh.colSpan=1;r1.append(gTh);lastG=c.g}else gTh.colSpan++;leaf(r2,c)}else{lastG=null;leaf(r1,c,hasG?2:0)}});
+ cols.forEach(c=>{if(c.g){if(c.g!==lastG){gTh=document.createElement('th');gTh.textContent=c.g;gTh.colSpan=1;gTh.dataset.g='';r1.append(gTh);lastG=c.g}else gTh.colSpan++;leaf(r2,c)}else{lastG=null;leaf(r1,c,hasG?2:0)}});
  th.append(r1);if(hasG&&r2.children.length)th.append(r2);
  if(!rows.length&&o.empty){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols.length;td.className='ph';td.textContent=o.empty;tr.append(td);tb.append(tr)}
  rows.forEach(r=>{const tr=document.createElement('tr');tr.dataset.k=r.est;tr.onclick=()=>o.open(r);
-  cols.forEach((c,i)=>{const td=document.createElement('td');td.className='c'+(c.cls?' '+c.cls(r):'')+(c.fixed?' fx'+(i+1):'');
-   if(c.badge){td.className='st'+(c.fixed?' fx'+(i+1):'');td.append(c.badge(r))}else{td.textContent=rtVal(c,r);if(c.bold)td.style.fontWeight='700'}tr.append(td)});tb.append(tr)});
+  cols.forEach((c,i)=>{const td=document.createElement('td');td.className='c'+(c.cls?' '+c.cls(r):'')+(c.fixed?' fx'+(i+1):'');td.dataset.t=rtKind(c);if(c.g0)td.dataset.g='';
+   if(c.badge){td.className='st'+(c.fixed?' fx'+(i+1):'');td.append(c.badge(r))}else{td.textContent=rtVal(c,r);if(c.sv&&c.id.startsWith('eq:')&&c.sv(r)===2)td.classList.add('dn');if(c.bold)td.style.fontWeight='700'}tr.append(td)});tb.append(tr)});
  const bar=document.querySelector('.rtbar[data-k='+kind+'] .rtsort');if(bar){bar.replaceChildren();const c=S&&rtCols(kind).find(x=>x.id===S.id);
   if(c){bar.append('مترتب حسب: '+c.l+(S.dir>0?' ▲':' ▼'));const x=document.createElement('button');x.type='button';x.className='ghost sm';x.textContent='✕';x.title='رجّع الترتيب العادي (الأحدث الأول)';x.onclick=()=>rtSetSort(kind,null);bar.append(x)}
   if(H.size){const h=document.createElement('span');h.textContent='· '+H.size+' عمود مخفي';bar.append(h)}}
@@ -2181,7 +2204,7 @@ function cbPaint(){const bar=$('curBar');if(!bar)return;const t=$('cbT');
  let est='',inReg=false,kind='mv',info={};
  if(lvMode){if(!f){bar.classList.add('hidden');return}const c=lvCur(f),x=f.src||{};est=c.est;info={branch:c.branch||x.branch,station:c.station||x.station,region:x.region,consultant:c.consultant||x.consultant,extra:f.eqType};inReg=!!(est&&lvrFind(est));kind='lv'}
  else{if(!approved){bar.classList.add('hidden');return}const c=cols();est=String(approved[c.estimate]||'').trim();info={branch:approved[c.branch],station:approved[c.station],region:approved[c.region],consultant:approved[c.consultant]};inReg=!!(est&&regFind(est))}
- bar.classList.remove('hidden');heroPaint(t,Object.assign(info,{est,lv:lvMode,tag:tab==='msg'?'💬 الكليشة':tab==='lv'?'🔌 نموذج LV':tab==='forms'?'📋 النماذج':''}));
+ bar.classList.remove('hidden');heroPaint(t,Object.assign(info,{est,lv:lvMode,tag:tab==='msg'?'الكليشة':tab==='lv'?'نموذج LV':tab==='forms'?'النماذج':''}));
  $('cbMsg').classList.toggle('hidden',lvMode);$('cbForms').classList.toggle('hidden',lvMode);
  $('cbMsg').classList.toggle('on',tab==='msg');$('cbForms').classList.toggle('on',tab==='forms');
  $('cbReg').textContent=inReg?'📒 افتحها في السجل':'＋ أضفها للسجل';$('cbReg').dataset.kind=kind;$('cbReg').dataset.est=est||''}
@@ -2512,3 +2535,76 @@ function tidyDrafts(){let n=0;const keep=approved?draftKey():'',done=new Set(),s
  Object.keys(localStorage).forEach(k=>{const m=/^(secpc|secmsg):(?:secpc:)?([^|]+)\|/.exec(k);if(!m||k===keep||k==='secmsg:'+keep)return;try{if(done.has(eqKey(m[2]))){localStorage.removeItem(k);n++;return}const d=JSON.parse(localStorage.getItem(k)||'null');
   if(m[1]==='secmsg'?d&&!Object.keys(d).length:d&&d.q&&d.v&&!wpTotal(d.q)&&!Object.values(d.v).some(v=>Object.values(v||{}).some(x=>String(x||'').trim()))){localStorage.removeItem(k);n++}}catch(e){}});return n}
 setTimeout(()=>{try{const d=ymd(new Date());if(localStorage.getItem('secpc:tidy')!==d){tidyDrafts();lsSet('secpc:tidy',d)}}catch(e){}},9000);
+/* ===================== v92: حفظ مع التصدير، المعدات بضغطة، السجل، المسار، الأيقونات ===================== */
+/* ---- أي تصدير (Excel أو PDF أو طباعة) بيحفظ النموذج لوحده ---- */
+var SV_SEEN={};   /* آخر نسخة محفوظة الشاشة شايلاها: key -> ts */
+function svSeen(e){if(e&&e.key)SV_SEEN[e.key]=e.ts||0;return e}
+/* نفس المقايسة تتحفظ في نفس المكان حتى لو كود الفرع اتكتب بعدين */
+function svKeyMain(est,br){const k='main|'+est+'|'+br,L=svAll().filter(x=>x.kind==='main'&&eqKey(x.est)===eqKey(est));
+ if(L.some(x=>x.key===k))return k;const o=L.sort((a,b)=>(b.ts||0)-(a.ts||0)).find(x=>!br||!String(x.branch||'').trim()||WPF);return o?o.key:k}
+/* هل المحفوظ فيه بيانات مش موجودة قدامك؟ */
+function svLoses(old,q,v){const has=x=>x===true||(typeof x!=='boolean'&&String(x==null?'':x).trim()!=='');
+ return Object.keys(old.q||{}).some(i=>(+old.q[i]||0)>(+(q||{})[i]||0))||Object.keys(old.v||{}).some(u=>+u.split(':')[1]<(+(old.q||{})[u.split(':')[0]]||0)&&Object.keys(old.v[u]||{}).some(a=>has(old.v[u][a])&&!has(((v||{})[u]||{})[a])))}
+async function svAuto(kind){try{
+ let key,now;
+ if(kind==='lv'){const f=lvForms.find(z=>z.key===lvSel)||lvForms[0];if(!f)return '';if(lvSel!==f.key)lvSel=f.key;const c=lvCur(f);
+  if(!c.est){toast('⚠ النموذج مش هيتحفظ: اكتب رقم المقايسة الأول','bad');return ' مااتحفظش: رقم المقايسة فاضي.'}
+  key='lv|'+c.est+'|'+(f.eqType||'');now={q:{0:1},v:{'0:0':f.vals,'0:1':f.chk}}}
+ else{const c=cols(),est=String(approved[c.estimate]||'').trim();
+  if(!est){toast('⚠ النماذج مش هتتحفظ: رقم المقايسة فاضي','bad');return ' مااتحفظتش: رقم المقايسة فاضي.'}
+  key=svKeyMain(est,String(approved[c.branch]||'').trim());now={q:quantities,v:values}}
+ const it=svAll().find(x=>x.key===key);
+ if(it&&(it.ts||0)>(SV_SEEN[key]||0)){   /* فيه حفظ أحدث من اللي قدامك (جهاز تاني مثلاً) */
+  let old=null,loc=SVL[key];if(loc&&(loc.ts||0)>=(it.ts||0)){await svData(loc);try{old=JSON.parse(loc.data)}catch(e){}}
+  if(!old&&SYNC_URL)try{const j=await (await fetchT(svUrl('saved=get&key='+encodeURIComponent(key)))).json();if(j.ok&&j.item)old=JSON.parse(j.item.data)}catch(e){}
+  const o=old&&(kind==='lv'?old.f&&{q:{0:2},v:{'0:0':old.f.vals,'0:1':old.f.chk}}:old);if(o&&kind==='lv')now.q={0:2};
+  if((!o||svLoses(o,now.q,now.v))&&!confirm('المقايسة دي ليها نماذج محفوظة قبل كده ('+(it.savedAt||'')+')'+(o?' وفيها بيانات مش موجودة في اللي قدامك.':' وتعذر فتحها للمقارنة.')+'\n\nموافق = احفظ اللي قدامي مكانها\nإلغاء = سيب المحفوظ زي ما هو وكمّل التصدير'))return ' المحفوظ القديم فضل زي ما هو.'}
+ if(kind==='lv')svSaveLv();else svSaveMain();return ' واتحفظ لوحده.'
+ }catch(e){if(window.logErr)logErr('svAuto: '+e.message);toast('⚠ تعذر الحفظ: '+e.message,'bad');return ' بس تعذر الحفظ.'}}
+
+/* ---- اختيار المعدات بضغطة ---- */
+renderChoices=function(){const box=$('choices');box.className='wpeq choices';box.replaceChildren();
+ FORMS.forEach((f,i)=>{const n=+quantities[i]||0,m=WP_EQ.find(e=>e.i===i),l=m?m.l:(AR_NAME[f.name]||f.name),w=document.createElement('span');w.className='wpe'+(n?' on':'');
+  const set=x=>{quantities[i]=Math.max(0,Math.min(30,x));renderChoices()},a=document.createElement('button');a.type='button';a.className='add';a.textContent=l+(n?' × '+n:'');a.setAttribute('aria-label','زوّد '+l+(n?'، العدد '+n:''));a.onclick=()=>set(n+1);w.append(a);
+  if(n){const s=document.createElement('button');s.type='button';s.className='sub';s.textContent='−';s.setAttribute('aria-label','نقّص '+l);s.onclick=()=>set(n-1);w.append(s)}box.append(w)});
+ afterQty(true)};
+
+/* ---- تعديل السجل: المعدات والتوقيعات الأول ---- */
+function edArrange(boxId,E,okKeys,sum){const box=$(boxId);if(!box)return;const edit=E.mode==='edit',q=s=>box.querySelector(s),mk=(t,c,x)=>{const e=document.createElement(t);e.className=c;if(x)e.textContent=x;return e};
+ const base=[...box.children].filter(e=>e.classList.contains('edf')&&e.dataset.k&&!okKeys.includes(e.dataset.k)),oks=okKeys.map(k=>q('.edf[data-k="'+k+'"]')).filter(Boolean);
+ const secs=[...box.querySelectorAll(':scope>.edsec')],row=q('.eqrow'),cab=q('#edCab'),bt=q('.edbtns'),note=[...box.children].find(e=>e.classList.contains('edf')&&!e.dataset.k);
+ const two=mk('div','ed2'),A=mk('section','edc'),B=mk('section','edc');A.append(mk('h3','','المعدات'),row);if(cab)A.append(cab);A.append(mk('p','edhint','اضغط على المعدة: مطلوبة، وبعدها تم الاختبار، وبعدها تتشال'));
+ B.append(mk('h3','','التوقيعات والاعتماد'));oks.forEach(e=>{e.classList.add('okrow');const o=e.querySelector('option[value=""]');if(o)o.textContent='لسه';B.append(e)});if(note)B.append(note);secs.forEach(e=>e.remove());two.append(A,B);
+ const d=mk('details','edbase'),s=mk('summary',''),g=mk('div','edgrid');g.append(...base);s.append(mk('b','','بيانات المقايسة'),mk('span','',edit?sum.filter(Boolean).join('، '):''));d.append(s,g);d.open=!edit||base.some(e=>e.classList.contains('miss'));
+ const hint=box.querySelector('.lgfillnote:not(#edMsg):not(#lvrMsg):not(#edCabSt)'),dup=q('.dupwarn');if(hint)g.append(hint);if(dup)g.append(dup);
+ edit?box.insertBefore(two,bt):0;box.insertBefore(d,bt);if(!edit)box.insertBefore(two,bt);
+ /* الحفظ سطر واحد، والباقي في «المزيد» */
+ const [sv,...rest]=[...bt.querySelectorAll('button')];sv.className='edsave';if(rest.length&&edit){const m=mk('button','ghost edmore','المزيد');m.type='button';m.onclick=e=>{e.stopPropagation();popMenu(m,rest.map(b=>[b.textContent.replace(/^[^\u0600-\u06FF]+/,''),()=>b.click(),b.style.color?'bad':'']))};rest.forEach(b=>b.hidden=true);sv.after(m)}}
+var edR0=renderEditor0;renderEditor0=function(){edR0();const r=ED.rec;edArrange('edForm',ED,OKF.map(x=>x[0]),[r.wtype,r.net,r.date&&fmtDate(r.date),r.region,r.supervisor])};
+var lvrR0=lvrRenderEd0;lvrRenderEd0=function(){lvrR0();const r=LVE.rec;edArrange('lvrForm',LVE,LVR_OK.map(x=>x[0]),[r.wtype,r.feeder,r.instdate,r.region])};
+
+/* ---- المسار: صف لكل مقايسة، والتفاصيل بضغطة ---- */
+var PP_IC={clx:'msg',forms:'forms',reg:'book',test:'flask',sig:'pen',email:'mail',done:'flag'},ppRow0=ppRow;
+function ppHead(){const h=document.createElement('div');h.className='pphead';['المقايسة','واقفة عند','التأخير','الخطوة الجاية'].forEach(t=>{const s=document.createElement('span');s.textContent=t;h.append(s)});return h}
+ppRow=function(o){const f=ppRow0(o),r=document.createElement('div'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};r.className=f.className;
+ f.querySelectorAll('.ppst').forEach((b,i)=>{b.querySelector('i').innerHTML=ic(PP_IC[PIPE_ST[i][0]]||'flag',14)});
+ const s=el('button','pp-sum'),w=el('span','pp-w'),bar=el('span','pp-bar'),h=f.querySelector('.pp-h');s.type='button';
+ w.append(el('b','',o.cur?PIPE_WAIT[o.cur]:'خلصت كل المراحل'));PIPE_ST.forEach(([k])=>bar.append(el('i',o.done[k]?'d':o.cur===k?'c':'')));w.append(bar);
+ const late=o.cur&&o.age>0,ag=el('span','pp-a'+(late?' late':''),!o.cur?'—':o.age==null?'من غير ميعاد':o.age<0?'الفحص '+fmtDate(o.tdate):o.age===0?'النهارده':'من '+o.age+' يوم');s.append(h,w,ag);
+ const B=[...f.querySelectorAll('.ppacts button')],p=o.cur&&(B.find(b=>/^✔/.test(b.textContent))||B.find(b=>/السجل/.test(b.textContent))),go=el('span','pp-go');
+ if(p){const b=el('button','pp-next',/السجل$/.test(p.textContent)&&o.reg?'افتح السجل':p.textContent.replace(/^[^\u0600-\u06FF]+/,''));b.type='button';b.onclick=()=>p.click();go.append(b)}
+ const m=el('div','pp-more');m.append(f.querySelector('.ppsteps'),f.querySelector('.ppacts'));const k=o.k||o.est,set=v=>{m.hidden=!v;s.setAttribute('aria-expanded',v);r.classList.toggle('open',v)};
+ set(!!(PP.open===k||(PP.hl&&o.k===PP.hl)));s.onclick=()=>{const v=m.hidden;PP.open=v?k:null;set(v)};r.append(s,go,m);return r};
+/* شغلي ← النهارده: اللي مستني منك، الأكتر تأخير الأول */
+function tdLate(box){const L=ppList().filter(o=>o.cur&&o.age>0).sort((a,b)=>b.age-a.age);if(!L.length)return;const sec=tdSec(box,'⚠','متأخرة ومحتاجة منك',L.length),l=document.createElement('div');l.className='pplist';l.append(ppHead(),...L.slice(0,6).map(ppRow));sec.append(l);
+ if(L.length>6){const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='اعرض الكل في المسار';b.onclick=()=>wtGo('pp');sec.append(b)}}
+
+/* ---- أيقونات خطية بدل الإيموجي في الزراير والعناوين ---- */
+var EMO={'📅':'cal','🗓':'cal','🧭':'path','🔍':'search','🔎':'search','⚙':'gear','💬':'msg','📋':'forms','📒':'book','🔄':'swap','↻':'swap','↺':'swap','⚡':'mv','🔌':'lv','📂':'folder','☁':'cloud','✍':'pen','✎':'pen','⛶':'max','📍':'pin','💾':'save','📷':'cam','🖼':'img','✕':'x','⬇':'dl','🖨':'print','📊':'chart','🗂':'folder','📦':'box','☰':'menu','⬆':'up','🎲':'swap','🎨':'look','🧩':'grid','🔤':'note','✨':'star','⭐':'star','🛠':'gear','🖥':'screen','📖':'book','🧰':'box','🛟':'save','💽':'save','🐞':'warn','🗑':'trash','📄':'note','➕':'plus','＋':'plus','🔒':'lock','🔓':'lock','⏭':'cal','🧪':'flask','📧':'mail','🏁':'flag','⚠':'warn','⏳':'clock','📝':'note','🗺':'pin','👁':'eye','🚀':'star','📱':'screen','💡':'star','📲':'dl','ℹ':'note'};
+var EMO_RE=new RegExp('^\\s*('+Object.keys(EMO).join('|')+')\\uFE0F?\\s*','u'),EMO_SEL='button,h2,h3,summary,.lockbar,.xlm-t,.drop .ic,.gsgrp,.cabbox>b,.eh-tag';
+function emoFix(el){const n=[...el.childNodes].find(x=>x.nodeType!==3||x.data.trim());if(!n||n.nodeType!==3)return;const m=EMO_RE.exec(n.data);if(!m)return;
+ const t=document.createElement('template');t.innerHTML=ic(EMO[m[1]],17);const rest=n.data.slice(m[0].length);n.data=(rest?' ':'')+rest;n.before(t.content);el.classList.add('hasic')}
+function emoAll(root){if(root.nodeType!==1)return;if(root.matches(EMO_SEL))emoFix(root);root.querySelectorAll(EMO_SEL).forEach(emoFix)}
+emoAll(document.body);
+new MutationObserver(L=>{const S=new Set();L.forEach(m=>{if(m.target.closest&&m.target.closest('.paper,#printRoot'))return;const p=m.target.nodeType===3?m.target.parentElement:m.target;if(p&&p.matches&&p.matches(EMO_SEL))S.add(p);m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.localName!=='svg')emoAll(n)})});S.forEach(emoFix)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+try{renderChoices();if(ED&&ED.rec)renderEditor();if(LVE&&LVE.rec)lvrRenderEd()}catch(e){if(window.logErr)logErr('ui-v92: '+e.message)}

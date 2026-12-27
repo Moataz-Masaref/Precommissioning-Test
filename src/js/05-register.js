@@ -34,7 +34,7 @@ function openEditor(rec,mode){ED={mode,rec:JSON.parse(JSON.stringify(rec)),orig:
 function newEditor(){ED={mode:'add',rec:blankRec(),orig:null};renderEditor()}
 function statusBanner(){
  const r=ED.rec,s=recStatus(r),b=$('edBanner');b.replaceChildren();
- if(ED.mode==='add'&&!r.est&&!r.branch&&!r.station){b.className='edbanner new';b.textContent='اكتب رقم المقايسة أو الكود الداخلي أو رقم المحطة وباقي البيانات بتتملا من الملف. اختار المعدات (اضغط على المعدة: أصفر = مطلوبة، أصفر ✔ = تم الأختبار).';return}
+ if(ED.mode==='add'&&!r.est&&!r.branch&&!r.station){b.className='edbanner new';b.textContent='اكتب رقم المقايسة أو الكود الداخلي أو رقم المحطة وباقي البيانات بتتملا من الملف. اختار المعدات (أصفر = مطلوبة، أخضر = تم الاختبار).';return}
  if(s.complete){b.className='edbanner ok';b.innerHTML='<b>✔ تم الانتهاء</b> كل البيانات مكتملة وتم الأختبار لكل المعدات.';return}
  b.className='edbanner bad';const h=document.createElement('b');h.textContent='⚠ ناقصة:';b.append(h);
  s.untested.forEach(e=>{const c=document.createElement('span');c.className='mchip u';c.textContent='معدة لم تُختبر: '+e;b.append(c)});

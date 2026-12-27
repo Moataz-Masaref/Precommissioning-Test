@@ -43,7 +43,7 @@ function setExportMsg(extra){
  const arr=units();let n=0,t=0;arr.forEach(u=>{const p=unitProg(u);n+=p[0];t+=p[1]});
  $('exportMsg').innerHTML='<b>'+arr.length+'</b> نموذج · تم ملء <b>'+n+'</b> من <b>'+t+'</b> خانة'+(extra?' — '+extra:'');
 }
-function updateExport(){setExportMsg('');['exportBoth','exportXlsx','exportPdf'].forEach(i=>$(i).disabled=!units().length)}
+function updateExport(){setExportMsg('');const no=!units().length;['exportBoth','exportXlsx','exportPdf','exportPdfDl','expToggle','svSaveMain'].forEach(i=>$(i).disabled=no);$('exportbar').classList.toggle('none',no)}
 
 /* ---------- Excel-like sheet rendering ---------- */
 const BORD={thin:'1px solid',hair:'1px solid',medium:'2px solid',thick:'3px solid',dashed:'1px dashed',dotted:'1px dotted',double:'3px double',mediumDashed:'2px dashed',dashDot:'1px dashed',slantDashDot:'2px dashed',mediumDashDot:'2px dashed',dashDotDot:'1px dotted',mediumDashDotDot:'2px dotted'};
@@ -110,7 +110,7 @@ function buildSheet(u,static){
  order.forEach((inp,k)=>inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const n=order[e.shiftKey?k-1:k+1];if(n){n.focus();n.select();n.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})}}}));
  wrap.append(tbl);wrap.style.width=tw+'px';wrap.style.height=th+'px';wrap._tbl=tbl;
  wrap._ims=[];(L.imgs||[]).forEach(m=>{
-  if(m.cb){const d=document.createElement('div');d.style.cssText='position:absolute;pointer-events:none;box-sizing:border-box;width:13px;height:13px;border:1px solid #444;background:#fff;left:'+(m.l+1)+'px;font:700 12px/11px Arial;text-align:center;color:#000;';if(m.chk)d.textContent='✔';wrap.append(d);wrap._ims.push({el:d,m});return}
+  if(m.cb){const d=document.createElement('div');d.style.cssText='position:absolute;pointer-events:none;box-sizing:border-box;width:13px;height:13px;border:1px solid #444;background:#fff;left:'+(m.l+(m.dx||0)+1)+'px;font:700 12px/11px Arial;text-align:center;color:#000;';if(m.chk)d.textContent='✔';wrap.append(d);wrap._ims.push({el:d,m});return}
   const im=document.createElement('img');im.src=IMGS[m.i];im.style.cssText='position:absolute;pointer-events:none;left:'+m.l+'px;top:'+m.t+'px;width:'+m.w+'px;height:'+m.h+'px;';wrap.append(im);wrap._ims.push({el:im,m})});
  return {wrap,w:tw,h:th};
 }
@@ -258,14 +258,14 @@ async function printPdf(arr){
 async function runExport(wantX,wantP){
  const arr=units();if(!arr.length){msg('حدد كمية نموذج واحد على الأقل');return}if(!approved){msg('اعتمد سجل المقايسة أولًا');return}
  prefillAll();if(!(await reviewOk(mainIssues())))return;
- const btns=['exportBoth','exportXlsx','exportPdf','exportPdfDl'].map($);btns.forEach(b=>b.disabled=true);
+ const btns=['exportBoth','exportXlsx','exportPdf','exportPdfDl'].map($),sv=await svAuto('main');btns.forEach(b=>b.disabled=true);
  try{
   const base=baseName(),done=[];
   progStart(wantX&&wantP?'تصدير Excel + PDF':wantX?'تصدير Excel':'تجهيز PDF');
   if(wantX){msg('جارٍ إنشاء ملف Excel مع الحفاظ على التنسيق الأصلي…');progSet(20,'بيجهّز ملف Excel ('+arr.length+' نموذج)…');saveBlob(await makeXlsx(arr),base+'.xlsx');done.push('Excel');progSet(wantP?65:95,'✔ ملف Excel اتحمّل')}
   if(wantP){msg('افتح نافذة الطباعة واختار الوجهة Save as PDF (حفظ كـ PDF)');progSet(80,'بيجهّز صفحات الـ PDF…');await printPdf(arr);done.push('PDF')}
   progEnd(true,'✔ جاهز: '+done.join(' + '));pipeFormsMV();
-  setStep(4);msg('✔ تم '+done.join(' + ')+' ('+arr.length+' نموذج).'+(wantP&&photos.length?' + '+photos.length+' صورة':'')+(wantP?' في نافذة الطباعة اختار الوجهة «Save as PDF» عشان تحفظ الـ PDF.':''));
+  setStep(4);msg('✔ تم '+done.join(' + ')+' ('+arr.length+' نموذج).'+(wantP&&photos.length?' + '+photos.length+' صورة':'')+(wantP?' في نافذة الطباعة اختار الوجهة «Save as PDF» عشان تحفظ الـ PDF.':'')+sv);
  }catch(err){console.error(err);msg('تعذر التصدير: '+err.message);progEnd(false,'⚠ '+err.message)}
  finally{btns.forEach(b=>b.disabled=!units().length)}
 }
@@ -276,7 +276,7 @@ $('exportPdf').onclick=()=>runExport(false,true);
 async function mvDownloadPdf(){
  const arr=units();if(!arr.length){msg('حدد كمية نموذج واحد على الأقل');return}if(!approved){msg('اعتمد سجل المقايسة أولًا');return}
  prefillAll();if(!(await reviewOk(mainIssues())))return;
- const btns=['exportBoth','exportXlsx','exportPdf','exportPdfDl'].map($);btns.forEach(b=>{if(b)b.disabled=true});
+ const btns=['exportBoth','exportXlsx','exportPdf','exportPdfDl'].map($),sv=await svAuto('main');btns.forEach(b=>{if(b)b.disabled=true});
  const host=document.createElement('div');host.style.cssText='position:fixed;left:-30000px;top:0;background:#fff;direction:ltr;font-family:Cairo,Tahoma,Arial,sans-serif';host.dir='ltr';document.body.append(host);
  const name=baseName()+'.pdf';progStart('تحميل PDF');
  try{const pages=[];
@@ -285,7 +285,7 @@ async function mvDownloadPdf(){
    await Promise.all([...host.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):0));
    const cv=await domToCanvas(s.wrap,2),PW=u.f.land?842:595,PH=u.f.land?595:842,M=20,k=Math.min((PW-2*M)/cv.width,(PH-2*M)/cv.height),fw=cv.width*k,fh=cv.height*k;
    pages.push({w:PW,h:PH,ops:[{img:{bytes:dataUrlBytes(cv.toDataURL('image/jpeg',0.88)),iw:cv.width,ih:cv.height},x:(PW-fw)/2,y:PH-M-fh,w:fw,h:fh}]});cv.width=cv.height=1}
-  saveBlob(buildPdf(pages),name);progEnd(true,'✔ اتحمّل '+name);pipeFormsMV();toast('✔ اتحمّل '+name);setStep(4);msg('✔ اتحمّل '+name+' ('+pages.length+' صفحة).')}
+  saveBlob(buildPdf(pages),name);progEnd(true,'✔ اتحمّل '+name);pipeFormsMV();toast('✔ اتحمّل '+name);setStep(4);msg('✔ اتحمّل '+name+' ('+pages.length+' صفحة).'+sv)}
  catch(e){console.error(e);progEnd(false,'⚠ تعذر عمل PDF');msg('⚠ تعذر عمل PDF مباشر: '+(e.message||e)+' — استخدم «PDF بالطباعة»')}
  finally{host.remove();btns.forEach(b=>{if(b)b.disabled=!units().length})}}
 $('exportPdfDl').onclick=mvDownloadPdf;

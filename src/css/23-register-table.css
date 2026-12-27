@@ -1,0 +1,68 @@
+/* ===== جدول السجل على الكمبيوتر: شكل بس ===== */
+@media (min-width:1000px){
+ body:not(.splitopen) .wrap:has(:is(#panelLog,#lvRegPane):not(.hidden) .lgtbl){max-width:1760px;width:auto;margin-inline:20px}
+ .lgtbl-wrap{border-color:#b9c7d6}
+ table.lgtbl,table.lvrt{min-width:0;border:0;border-collapse:separate;border-spacing:0;font-size:13.5px}
+ .lgtbl :is(th,td){border:0!important}
+ .lgtbl th{background:#eaf0f6!important;color:#1f3550!important;font-size:12.5px;line-height:1.35;font-weight:700;padding:7px 6px;white-space:normal;vertical-align:middle;border-bottom:1px solid #b9c7d6!important}
+ .lgtbl thead tr:first-child th[colspan]{background:#143a66!important;color:#fff!important;height:30px;padding:4px 6px}
+ .lgtbl thead tr:first-child{height:30px}
+ .lgtbl thead tr.h2 th{top:30px;background:#eaf0f6!important}
+ .lgtbl td{border-bottom:1px solid #e3eaf1!important;background:var(--card)!important}
+ table.lgtbl td.c,.lvrt td.c{height:40px;padding:4px 7px;font-size:13.5px;font-variant-numeric:tabular-nums}
+ .lgtbl tr:nth-child(even) td{background:#f7f9fc!important}
+ .lgtbl tbody tr:hover td{background:#e6f3f9!important}
+ .lgtbl tbody tr.sel td{background:#fff3c4!important}
+ .lgtbl :is(th,td)[data-g]{box-shadow:inset 1px 0 0 #b9c7d6}
+ .lgtbl :is(.fx1,.fx2){text-align:center}
+ .lgtbl .fx1{width:92px;min-width:92px;max-width:92px}
+ .lgtbl .fx2{inset-inline-start:92px;box-shadow:inset -1px 0 0 #b9c7d6!important;min-width:92px}
+ .lgtbl td.fx2{color:var(--navy2);font-size:14.5px!important}
+ .lgtbl th[data-t=eq]{min-width:50px;max-width:64px}
+ .lgtbl th[data-t=num]{min-width:46px;max-width:60px}
+ .lgtbl th[data-t=ok]{min-width:58px;max-width:96px}
+ .lgtbl th[data-t=tx]:not(.fx1):not(.fx2){max-width:92px}
+ .lgtbl th[data-t=note]{min-width:80px}
+ .lgtbl td[data-t=note]{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+ /* المعدات: أصفر = مطلوبة، أخضر ✔ = تم الاختبار */
+ .lgtbl td[data-t=eq]{padding:5px!important;color:#0a5c3a}
+ .lgtbl td[data-t=eq]:is(.q,.on)::before{content:"";display:block;width:34px;height:26px;margin:auto;border-radius:7px;background:#ffe600;box-shadow:inset 0 0 0 1px #d9c200}
+ .lgtbl td[data-t=eq]:is(.q,.on){font-size:0!important}
+ .lgtbl td[data-t=eq].dn::before{content:"✔";font:700 15px/26px Arial,sans-serif;text-align:center;background:#cfeedd;color:#075c38;box-shadow:inset 0 0 0 1px #7fc7a3}
+ /* الاعتمادات: علامة بدل كلمة OK */
+ .lgtbl td[data-t=ok]:is(.okc,.nokc,.g,.r){font-size:0!important}
+ .lgtbl td[data-t=ok]:is(.okc,.g)::before{content:"✔";font:700 16px/1 Arial,sans-serif;color:#0a7a4b}
+ .lgtbl td[data-t=ok]:is(.nokc,.r)::before{content:"NOT OK";font:700 11.5px/1 Arial,sans-serif;color:#fff;background:#c0392b;border-radius:6px;padding:5px 6px}
+ .lgtbl td[data-t=ok]:not(.okc):not(.nokc):not(.g):not(.r)::before{content:"";display:block;width:12px;height:2px;border-radius:2px;margin:auto;background:#c3cfdc}
+ .lgtbl .sbdg{font-size:12.5px;white-space:nowrap;padding:3px 9px}
+ html[data-theme=dark] .lgtbl th,html[data-theme=dark] .lgtbl thead tr.h2 th{background:#22324a!important;color:#e6edf5!important;border-bottom-color:#3a4c66!important}
+ html[data-theme=dark] .lgtbl thead tr:first-child th[colspan]{background:#0f4f66!important}
+ html[data-theme=dark] .lgtbl td{border-bottom-color:#2a3a4e!important}
+ html[data-theme=dark] .lgtbl tr:nth-child(even) td{background:#1c2735!important}
+ html[data-theme=dark] .lgtbl tbody tr:hover td{background:#26384d!important}
+ html[data-theme=dark] .lgtbl tbody tr.sel td{background:#3d3516!important}
+ html[data-theme=dark] .lgtbl :is(th,td)[data-g]{box-shadow:inset 1px 0 0 #3a4c66}
+ html[data-theme=dark] .lgtbl td.fx2{color:#fff}
+ html[data-theme=dark] .lgtbl td[data-t=ok]:is(.okc,.g)::before{color:#6fd6a3}
+}
+
+@media (min-width:1000px){
+ .lgtbl tbody tr td:is(.q,.okc,.nokc,.on,.g,.r).c{background:var(--card)!important}
+ .lgtbl tbody tr:nth-child(even) td:is(.q,.okc,.nokc,.on,.g,.r).c{background:#f7f9fc!important}
+ .lgtbl tbody tr:hover td:is(.q,.okc,.nokc,.on,.g,.r).c{background:#e6f3f9!important}
+ .lgtbl tbody tr.sel td:is(.q,.okc,.nokc,.on,.g,.r).c{background:#fff3c4!important}
+ html[data-theme=dark] .lgtbl tbody tr:nth-child(even) td:is(.q,.okc,.nokc,.on,.g,.r).c{background:#1c2735!important}
+ html[data-theme=dark] .lgtbl tbody tr:hover td:is(.q,.okc,.nokc,.on,.g,.r).c{background:#26384d!important}
+ html[data-theme=dark] .lgtbl tbody tr.sel td:is(.q,.okc,.nokc,.on,.g,.r).c{background:#3d3516!important}
+ body:not(.splitopen) .wrap:has(:is(#panelLog,#lvRegPane):not(.hidden) .lgtbl){margin-inline:auto;width:calc(100% - 24px)}
+ body:not(.splitopen) :is(#panelLog,#lvRegPane) .card:has(.lgtbl-wrap){padding-inline:10px}
+ .lgtbl th{padding:6px 4px;font-size:12px}
+ table.lgtbl td.c{padding-inline:4px;font-size:13px}
+ .lgtbl th[data-t=eq]{min-width:44px;max-width:56px}
+ .lgtbl th[data-t=num]{min-width:42px;max-width:50px}
+ .lgtbl th[data-t=ok]{min-width:50px;max-width:68px}
+ .lgtbl th[data-t=note]{min-width:48px;font-size:11px}
+ .lgtbl .fx1{width:78px;min-width:78px;max-width:78px}.lgtbl .fx2{inset-inline-start:78px;min-width:80px}
+ .lgtbl .sbdg{font-size:11.5px;padding:3px 5px}
+ .lgtbl td.st{padding:4px!important}
+}

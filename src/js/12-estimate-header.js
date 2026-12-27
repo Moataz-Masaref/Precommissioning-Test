@@ -15,5 +15,5 @@ function edHeroPaint(cardId){const c=$(cardId);if(!c)return;let h=c.querySelecto
   c.addEventListener('input',()=>{if(h._raf)return;h._raf=requestAnimationFrame(()=>{h._raf=0;edHeroPaint(cardId)})});c.addEventListener('change',()=>edHeroPaint(cardId))}
  {const x=c.querySelector(':scope > .edclose');if(x)h.append(x)} /* زرار القفل يفضل ظاهر مع الرأس */
  const lv=cardId==='lvrEd',E=lv?LVE:ED;if(!E||!E.rec)return;const r=E.rec;
- heroPaint(h.querySelector('.esthero'),{est:String(r.est||'').trim(),lv,branch:r.branch,station:r.station,region:r.region,consultant:r.consultant,empty:'مقايسة جديدة',tag:(E.mode==='add'?'＋ إضافة للسجل':'✎ السجل')})}
+ heroPaint(h.querySelector('.esthero'),{est:String(r.est||'').trim(),lv,branch:r.branch,station:r.station,region:r.region,consultant:r.consultant,empty:'مقايسة جديدة',tag:(E.mode==='add'?'إضافة للسجل':'السجل')})}
 

@@ -45,8 +45,8 @@ var PP={f:'open',q:'',n:60};
 function ppOpen(o){o=o||{};PP.q=o.q||'';PP.f=o.f||(o.q?'all':'open');PP.n=60;PP.hl=o.q?eqKey(o.q):'';
  let m=$('ppModal');if(!m){m=document.createElement('div');m.className='svmodal hidden';m.id='ppModal';
   m.innerHTML='<div class="svbox ppbox"><div class="svhead"><h2>📅 شغلي</h2><button class="ghost sm" type="button" data-x>✕</button></div>'
-   +'<p class="mnote">كل مقايسة واقفة فين: 💬 الكليشة ← 📋 النماذج ← 📒 السجل ← 🧪 الفحص ← ✍ التوقيعات ← 📧 إيميل الاعتماد ← 🏁 الانتهاء. المراحل بتتحسب لوحدها من الكليشات والنماذج المحفوظة والمتصدّرة وخانات السجل (الفحص = كل المعدات المطلوبة متعلّمة تم الاختبار)، والكليشة والنماذج والفحص تقدر تعلّمهم بإيدك بالضغط على الدايرة (✋ = متعلّمة بإيدك).</p>'
-   +'<div class="ppfilt"></div><input type="search" class="ppq" placeholder="🔎 مقايسة / كود الفرع / محطة / استشاري"><div class="pplist"></div></div>';
+   +'<details class="pphelp"><summary>المراحل بتتحسب إزاي؟</summary><p class="mnote">لوحدها من الكليشات والنماذج المحفوظة والمتصدّرة وخانات السجل. الفحص بيخلص لما كل المعدات المطلوبة تتعلّم «تم الاختبار». اضغط على أي مقايسة تفتح مراحلها، والكليشة والنماذج والفحص تقدر تعلّمهم بإيدك.</p></details>'
+   +'<div class="ppfilt"></div><input type="search" class="ppq" placeholder="مقايسة / كود الفرع / محطة / استشاري"><div class="pplist"></div></div>';
   document.body.append(m);const close=()=>m.classList.add('hidden');m.querySelector('[data-x]').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
   m.querySelector('.ppq').addEventListener('input',e=>{PP.q=e.target.value;PP.n=60;ppRender()})}
  m.querySelector('.ppq').value=PP.q;m.classList.remove('hidden');wtStrip('ppModal');ppRender();m.querySelector('.svbox').scrollTop=0}
@@ -58,11 +58,11 @@ function ppRender(){const m=$('ppModal');if(!m||m.classList.contains('hidden'))r
   if(!['open','all','fin'].includes(k)&&!cnt[k])return;const b=document.createElement('button');b.type='button';b.className='ghost sm'+(PP.f===k?' on':'');b.textContent=t+' ('+(cnt[k]||0)+')';
   b.onclick=()=>{PP.f=k;PP.n=60;ppRender()};F.append(b)});
  const q=norm(PP.q||'');let L2=all.filter(o=>(PP.f==='all'||(PP.f==='open'&&o.cur)||(PP.f==='fin'&&!o.cur)||o.cur===PP.f)&&(!q||norm([o.est,o.branch,o.station,o.region,o.consultant].join(' ')).includes(q)));
- L2.sort((a,b)=>(PP.hl&&(a.k===PP.hl)?-1:0)-(PP.hl&&(b.k===PP.hl)?-1:0)||a.idx-b.idx||(b.age==null?-1e9:b.age)-(a.age==null?-1e9:a.age));
+ L2.sort((a,b)=>(PP.hl&&(a.k===PP.hl)?-1:0)-(PP.hl&&(b.k===PP.hl)?-1:0)||(a.cur?0:1)-(b.cur?0:1)||(b.age==null?-1e9:b.age)-(a.age==null?-1e9:a.age)||a.idx-b.idx);
  L.replaceChildren();if(!L2.length){const e=document.createElement('div');e.className='ppmore';e.textContent=all.length?'مفيش مقايسات في الفلتر ده':'لسه مفيش مقايسات — اعمل كليشات أو احفظ نماذج أو سجّل مقايسات وهتظهر هنا.';L.append(e);return}
- L2.slice(0,PP.n).forEach(o=>L.append(ppRow(o)));
+ L.append(ppHead());L2.slice(0,PP.n).forEach(o=>L.append(ppRow(o)));
  if(L2.length>PP.n){const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='اعرض كمان ('+(L2.length-PP.n)+')';b.onclick=()=>{PP.n+=60;ppRender()};L.append(b)}}
-function ppRefresh(){ppRender();const g=$('gsModal');if(g&&!g.classList.contains('hidden'))gsRender()}
+function ppRefresh(){ppRender();const td=$('tdModal');if(td&&!td.classList.contains('hidden'))tdRender();const g=$('gsModal');if(g&&!g.classList.contains('hidden'))gsRender()}
 function ppRow(o){const r=document.createElement('div');r.className='pprow'+(PP.hl&&o.k===PP.hl?' hl':'');
  const h=document.createElement('div');h.className='pp-h';const b=document.createElement('b');b.textContent=o.est;h.append(b);
  if(o.lv){const t=document.createElement('span');t.className='eh-tag';t.textContent='LV';h.append(t)}

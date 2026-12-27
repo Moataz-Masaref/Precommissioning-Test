@@ -145,6 +145,24 @@ with sync_playwright() as p:
         r = pg.evaluate("""()=>{localStorage.setItem('secpc:9991|a',JSON.stringify({q:{},v:{}}));localStorage.setItem('secpc:9992|a',JSON.stringify({q:{0:1},v:{'0:0':{B2:'x'}}}));localStorage.setItem('secpc:9993|a',JSON.stringify({q:{},v:{'0:0':{B2:'x'}}}));localStorage.setItem('secmsg:secpc:9992|a',JSON.stringify({desc:'x'}));tidyDrafts();
           const r=['secpc:9991|a','secpc:9992|a','secpc:9993|a','secmsg:secpc:9992|a','secpc:log'].map(k=>localStorage.getItem(k)!=null).join();['secpc:9992|a','secpc:9993|a','secmsg:secpc:9992|a'].forEach(k=>localStorage.removeItem(k));return r}""")
         check('تنضيف المسودات بيمسح الفاضي بس', r == 'false,true,true,true,true', r)
+        # أي تصدير بيحفظ النموذج لوحده (MV و LV)، ومش بيمسح محفوظ أحدث فيه بيانات مش قدامك إلا لو وافقت
+        r = pg.evaluate("""async()=>{const su=SYNC_URL,sb=saveBlob,ro=reviewOk,cf=window.confirm,pr=window.print,files=[];let asks=0;SYNC_URL='';saveBlob=(b,n)=>files.push(n);reviewOk=()=>Promise.resolve(true);window.print=()=>{};window.confirm=()=>{asks++;return false};try{
+          const tf=WP_EQ.find(e=>e.r==='TF').i,k='main|26131001|D1',V=()=>JSON.parse(SVL[k].data).v[tf+':0'];Object.keys(SVL).filter(x=>/^main.26131001/.test(x)).forEach(x=>delete SVL[x]);SV_SEEN={};
+          chosen=dataRows[1];$('approve').disabled=false;$('approve').click();setTab('forms');quantities={[tf]:1};values={};renderChoices();const a=FORMS[tf].fields[0];
+          values[tf+':0'][a]='أول';await runExport(true,false);const r1=V()[a];values[tf+':0'][a]='تاني';await mvDownloadPdf();const r2=V()[a];values[tf+':0'][a]='تالت';await runExport(false,true);const r3=V()[a],a0=asks;
+          svPut({key:k,kind:'main',est:'26131001',branch:'D1',station:'',label:''},{h:headers,row:approved,q:{[tf]:2},v:{[tf+':0']:{[a]:'جهاز تاني'},[tf+':1']:{[a]:'قراءة'}}});SVL[k].ts+=5000;
+          await runExport(true,false);const r4=V()[a],a1=asks;window.confirm=()=>{asks++;return true};await runExport(true,false);const r5=V()[a];
+          setTab('lv');lvForms=[];lvSel=null;document.querySelector('#lvType [data-t=MP]').click();$('lvManual').click();await new Promise(r=>setTimeout(r,300));const f=lvForms[0],lk=()=>Object.keys(SVL).filter(x=>/^lv.5551/.test(x)).length,nf=files.length;
+          const L0=Object.keys(SVL).length;await lvDownloadPdf();const noEst=Object.keys(SVL).length===L0&&files.length===nf+1;const lc=lvCur;lvCur=x=>Object.assign({},lc(x),{est:'5551'});await $('lvXlsx').onclick();const s1=lk(),t1=SVL['lv|5551|MP'].ts;await new Promise(r=>setTimeout(r,5));await lvDownloadPdf();const t2=SVL['lv|5551|MP'].ts;await new Promise(r=>setTimeout(r,5));await $('lvPrint').onclick();const t3=SVL['lv|5551|MP'].ts;lvCur=lc;
+          return [r1,r2,r3,a0,r4,a1,r5,noEst,s1,t2>t1&&t3>t2].join('|')}catch(e){return 'err '+e.message+e.stack.slice(0,200)}finally{SYNC_URL=su;saveBlob=sb;reviewOk=ro;window.confirm=cf;window.print=pr;const x=$('printRoot');if(x)x.remove()}}""")
+        check('التصدير بيحفظ النموذج لوحده', r == 'أول|تاني|تالت|0|جهاز تاني|1|تالت|true|1|true', r)
+        # تعديل السجل بالترتيب الجديد: المعدات والتوقيعات بتتحفظ، والحذف من «المزيد»
+        r = pg.evaluate("""()=>{const su=SYNC_URL;SYNC_URL='';try{LOG['88001']=Object.assign(blankRec(),{est:'88001',branch:'Q',station:'1',ts:1});setTab('log');openEditor(LOG['88001'],'edit');const q=s=>document.querySelector('#edForm '+s);
+          q('.eqchip[data-eq=TF]').click();q('.eqchip[data-eq=TF]').click();const s=q('.okrow[data-k=sigC] select');s.value='OK';s.dispatchEvent(new Event('change'));const i=$('ed_region');i.value='الدلم';i.dispatchEvent(new Event('input',{bubbles:true}));q('.edsave').click();
+          const g=LOG['88001'];openEditor(g,'edit');q('.edmore').click();const m=[...document.querySelectorAll('.popmenu button')].map(b=>b.textContent.trim());[...document.querySelectorAll('.popmenu button')].pop().click();return [g.eq.TF,g.sigC,g.region,m.join('+'),!LOG['88001']].join('|')}catch(e){return 'err '+e.message}finally{SYNC_URL=su}}""")
+        check('تعديل السجل بالترتيب الجديد', r == 'done|OK|الدلم|مقايسة جديدة+حذف|true', r)
+        r = pg.evaluate("""()=>{const e=FORMS.filter(f=>['MV Cable','TR','SMART RMU','SMART MRMU'].includes(f.name)).every(f=>DATA.layout[f.name].imgs.filter(m=>m.cb).every(m=>m.dx!=null));renderEditor();return e+'|'+/[\\u{1F300}-\\u{1FAFF}]/u.test([...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.textContent).join(''))}""")
+        check('أماكن المربعات في النماذج، والزراير من غير إيموجي', r == 'true|false', r)
         check('مفيش أخطاء في الصفحة', not errs, errs[:3])
         c.close()
     b.close()

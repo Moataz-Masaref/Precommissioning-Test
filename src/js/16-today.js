@@ -20,5 +20,6 @@ function tdRender(){const box=$('tdBody');box.replaceChildren();const today=ymd(
   if(!L.length){tdEmpty(sec,'مفيش فحوصات متسجلة'+(SYNC_URL?'':' على الجهاز ده'));return}
   L.forEach(x=>{const inReg=!!(LOG[x.est]||LVREG[x.est]);sec.append(tdRow({est:x.est,tm:x.time||'—',title:'المقايسة '+x.est,sub:[x.branch,x.station&&'محطة '+x.station,x.consultant,x.desc].filter(Boolean).join(' · '),
    tags:inReg?[]:[['مش في السجل','w']],go:()=>tdRecOpen(x.est)}))})});
+ tdLate(box);
  /* ملخص */
  const tl=items.filter(x=>x.date===today).length,tn=items.filter(x=>x.date===nxt).length;$('tdSum').textContent=(tl?tl+' فحص النهارده':'مفيش فحوصات النهارده')+' · '+(tn?tn+' بكرة':'مفيش بكرة')}

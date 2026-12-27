@@ -21,6 +21,26 @@ var ICONS={
  swap:'<path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M8 16H3v5"/>',
  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>',
+ more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+ flask:'<path d="M9 3h6"/><path d="M10 3v6.500L4.600 18a2 2 0 0 0 1.700 3h11.400a2 2 0 0 0 1.700-3L14 9.500V3"/><path d="M7.500 14h9"/>',
+ mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+ flag:'<path d="M5 22V3"/><path d="M5 4h14l-3 4.500 3 4.500H5"/>',
+ warn:'<path d="M12 3 2 20h20Z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
+ trash:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+ pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+ cloud:'<path d="M17.500 19H8a6 6 0 1 1 5.700-8h1.800a4 4 0 0 1 2 8Z"/>',
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ up:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+ look:'<path d="M12 2.700s7 7.300 7 12.300a7 7 0 0 1-14 0c0-5 7-12.300 7-12.300Z"/>',
+ grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+ path:'<circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8a3.500 3.500 0 0 0 0-7H7a3.500 3.500 0 0 1 0-7h8"/>',
+ screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+ max:'<path d="M8 3H3v5"/><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M16 21h5v-5"/>',
+ star:'<path d="m12 2 3 7 7 .6-5.300 4.700 1.600 7.200L12 17.600l-6.300 3.900 1.600-7.200L2 9.600 9 9Z"/>',
+ box:'<rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v11h16V9"/><path d="M10 13h4"/>',
+ menu:'<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
  note:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'};
 function ic(n,sz){return '<svg class="ic" viewBox="0 0 24 24" width="'+(sz||18)+'" height="'+(sz||18)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||'')+'</svg>'}
 function setIc(sel,n,label){document.querySelectorAll(sel).forEach(el=>{if(!el)return;const t=label!=null?label:el.textContent.replace(/^[^؀-ۿA-Za-z0-9＋]+/,'').trim();el.innerHTML=ic(n)+'<span>'+t+'</span>'})}
@@ -67,8 +87,8 @@ setIc('#tabs [data-tab=msg]','msg','كليشة الأصول');setIc('#tabs [data
 setIc('.lvsubtabs [data-lvt=form]','forms','نموذج LV Check List');setIc('.lvsubtabs [data-lvt=reg]','book','سجل اختبارات LV');
 $('gsBtn').innerHTML=ic('search',21);$('setBtn').innerHTML=ic('gear',21);
 setIc('#botnav [data-bn=today]','cal','شغلي');setIc('#botnav [data-bn=mv]','mv','MV');setIc('#botnav [data-bn=lv]','lv','LV');setIc('#botnav [data-bn=search]','search','بحث');setIc('#botnav [data-bn=set]','gear','الإعدادات');
-setIc('#svSaveMain','save','حفظ النماذج');setIc('#exportXlsx','xls','Excel فقط');setIc('#exportPdf','pdf','PDF فقط (قابل للتعديل)');setIc('#exportBoth','dl','تصدير Excel + PDF');setIc('#expToggle','dl','تصدير');
-setIc('#lvXlsx','xls','Excel');setIc('#lvPrint','print','طباعة');setIc('#lvPdf','dl','تحميل PDF');setIc('#svSaveLv','save','حفظ النموذج');
+setIc('#svSaveMain','save','حفظ من غير تصدير');setIc('#exportXlsx','xls','تصدير Excel');setIc('#exportPdfDl','pdf','PDF');setIc('#exportPdf','print','PDF بالطباعة (قابل للتعديل)');setIc('#exportBoth','dl','Excel + PDF');setIc('#expToggle','more','خيارات تانية');
+setIc('#lvXlsx','xls','تصدير Excel');setIc('#lvPrint','print','طباعة');setIc('#lvPdf','pdf','PDF');setIc('#svSaveLv','save','حفظ النموذج');
 setIc('label[for=lvCam]','cam','كاميرا');setIc('label[for=lvPhIn]','img','من الاستوديو');
 setIc('#svOpenMain','folder','النماذج المحفوظة');setIc('#svOpenLv','folder','النماذج المحفوظة');setIc('#lvManual','pen','إدخال يدوي');
 setIc('#lgNew','plus','مقايسة جديدة');setIc('#manMain','pen','مقايسة يدوي (من غير ملف)');setIc('#lvrNewBtn','plus','مقايسة جديدة');setIc('#change','swap','تغيير المقايسة');

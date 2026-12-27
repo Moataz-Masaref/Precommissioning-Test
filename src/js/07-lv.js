@@ -153,7 +153,7 @@ async function lvPrintAll(){
  document.title=lvFname(lvForms[0]);
  window.addEventListener('afterprint',()=>{const r=$('printRoot');if(r)r.remove();const x=$('lvPrintCss');if(x)x.textContent=''},{once:true});
  await new Promise(r=>setTimeout(r,150));window.print()}
-$('lvPrint').onclick=async()=>{if(lvForms[0]&&!(await reviewOk(lvIssues(lvForms[0]))))return;$('lvMsg').textContent='افتح نافذة الطباعة: A4 عرضي ووجه واحد — أو Save as PDF (الاسم: '+lvFname(lvForms[0])+')';lvPrintAll()};
+$('lvPrint').onclick=async()=>{if(lvForms[0]&&!(await reviewOk(lvIssues(lvForms[0]))))return;await svAuto('lv');$('lvMsg').textContent='افتح نافذة الطباعة: A4 عرضي ووجه واحد — أو Save as PDF (الاسم: '+lvFname(lvForms[0])+')';lvPrintAll()};
 /* كل نسخة من نموذج فيه Check Boxes لازم أرقام أشكالها تبقى مختلفة عن باقي الشيتات،
    وإلا Excel بيلخبطها لما تحفظ الملف وتفتحه تاني (بيظهر «Check Box 3» فوق كل مربع) */
 async function fixVmlIds(zip){
@@ -235,8 +235,8 @@ async function lvMakeXlsx(arr){
  zip.file('xl/workbook.xml',xmlString(workbook));zip.file('xl/_rels/workbook.xml.rels',xmlString(rels));zip.file('[Content_Types].xml',xmlString(types));
  await fixVmlIds(zip);return zip.generateAsync({type:'blob',compression:'DEFLATE'});
 }
-$('lvXlsx').onclick=async()=>{if(lvForms[0]&&!(await reviewOk(lvIssues(lvForms[0]))))return;const b=$('lvXlsx');b.disabled=true;$('lvMsg').textContent='جارٍ إنشاء ملف Excel…';progStart('تصدير Excel');progSet(30,'بيجهّز ملف Excel…');
- try{const blob=await lvMakeXlsx(lvForms);const f1=lvForms[0];progSet(85,'بيحفظ الملف…');saveBlob(blob,lvFname(f1)+'.xlsx');$('lvMsg').textContent='✔ تم إنشاء ملف Excel ('+lvForms.length+' نموذج)';progEnd(true,'✔ اتحمّل '+lvFname(f1)+'.xlsx');pipeFormsLV()}
+$('lvXlsx').onclick=async()=>{if(lvForms[0]&&!(await reviewOk(lvIssues(lvForms[0]))))return;const sv=await svAuto('lv');const b=$('lvXlsx');b.disabled=true;$('lvMsg').textContent='جارٍ إنشاء ملف Excel…';progStart('تصدير Excel');progSet(30,'بيجهّز ملف Excel…');
+ try{const blob=await lvMakeXlsx(lvForms);const f1=lvForms[0];progSet(85,'بيحفظ الملف…');saveBlob(blob,lvFname(f1)+'.xlsx');$('lvMsg').textContent='✔ تم إنشاء ملف Excel ('+lvForms.length+' نموذج).'+sv;progEnd(true,'✔ اتحمّل '+lvFname(f1)+'.xlsx');pipeFormsLV()}
  catch(e){console.error(e);$('lvMsg').textContent='تعذر التصدير: '+e.message;progEnd(false,'⚠ '+e.message)}finally{b.disabled=!lvForms.length}};
 /* ---------- سجل اختبارات LV (متزامن مع شيت «سجل LV») ---------- */
 const LVR_KEY='secpc:lvreg';let LVREG={},LVE={mode:'add',rec:null,orig:null},lvrFlt='all';
@@ -254,7 +254,7 @@ function lvrFind(est){const k=eqKey(est);return k?Object.values(LVREG).find(l=>e
 function lvrOpen(rec,mode){LVE={mode,rec:JSON.parse(JSON.stringify(rec)),orig:rec.est};lvrRenderEd();$('lvrEd').scrollIntoView({behavior:'smooth',block:'start'});edModal('lvrEd',true)}
 function lvrNew(x){LVE={mode:'add',rec:lvrBlank(x),orig:null};lvrRenderEd()}
 function lvrBanner(){const r=LVE.rec,s=lvrStatus(r),b=$('lvrBanner');b.replaceChildren();
- if(LVE.mode==='add'&&!r.est&&!r.branch&&!r.station){b.className='edbanner new';b.textContent='اكتب رقم المقايسة أو الكود الداخلي أو رقم المحطة وباقي البيانات بتتملا من ملف LV (لو متحمّل). اختار المعدات (اضغط: أصفر = مطلوبة ← أصفر ✔ = تم الأختبار).';return}
+ if(LVE.mode==='add'&&!r.est&&!r.branch&&!r.station){b.className='edbanner new';b.textContent='اكتب رقم المقايسة أو الكود الداخلي أو رقم المحطة وباقي البيانات بتتملا من ملف LV (لو متحمّل). اختار المعدات (اضغط: أصفر = مطلوبة ← أخضر = تم الأختبار).';return}
  if(s.complete){b.className='edbanner ok';b.innerHTML='<b>✔ تم الانتهاء</b> كل المعدات اتختبرت وكل الاعتمادات OK.';return}
  b.className='edbanner bad';const h=document.createElement('b');h.textContent='⚠ ناقصة:';b.append(h);
  s.un.forEach(e=>{const c=document.createElement('span');c.className='mchip u';c.textContent='معدة لم تُختبر: '+e;b.append(c)});
@@ -357,12 +357,12 @@ function svSaveMain(){
  if(!approved){setExportMsg('اختار مقايسة الأول');return}
  const c=cols(),est=String(approved[c.estimate]||'').trim(),br=String(approved[c.branch]||'').trim(),n=units().length;
  if(!n){setExportMsg('مفيش نماذج مختارة للحفظ');return}
- svPut({key:'main|'+est+'|'+br,kind:'main',est,branch:br,station:String(approved[c.station]||''),label:n+' نموذج ما قبل التشغيل'},{h:headers,row:approved,q:quantities,v:values});
+ svSeen(svPut({key:svKeyMain(est,br),kind:'main',est,branch:br,station:String(approved[c.station]||''),label:n+' نموذج ما قبل التشغيل'},{h:headers,row:approved,q:quantities,v:values}));
  toast('💾 اتحفظت نماذج المقايسة '+est);setExportMsg('💾 اتحفظت نماذج المقايسة '+est+(SYNC_URL?' — وبتتبعت للشيت':' — على الجهاز ده بس (فعّل المزامنة عشان تفتحها من أي جهاز)'))}
 function svSaveLv(){
  const f=lvForms.find(z=>z.key===lvSel);if(!f){lvNote('مفيش نموذج مفتوح','warn');return}
  const c=lvCur(f);if(!c.est){lvNote('اكتب رقم المقايسة في Main work order No الأول','warn');return}
- svPut({key:'lv|'+c.est+'|'+(f.eqType||''),kind:'lv',est:c.est,branch:c.branch,station:c.station,label:'LV Check List'+(f.eqType?' · '+f.eqType:'')},{f});
+ svSeen(svPut({key:'lv|'+c.est+'|'+(f.eqType||''),kind:'lv',est:c.est,branch:c.branch,station:c.station,label:'LV Check List'+(f.eqType?' · '+f.eqType:'')},{f}));
  toast('💾 اتحفظ نموذج LV للمقايسة '+c.est);lvNote('💾 اتحفظ نموذج LV للمقايسة '+c.est+(SYNC_URL?' — وبيتبعت للشيت':' — على الجهاز ده بس (فعّل المزامنة عشان تفتحه من أي جهاز)'),'good')}
 function colsFor(hs){const keep=headers;headers=hs||[];const c=cols();headers=keep;return c}
 function svRestoreMain(d){
@@ -408,7 +408,7 @@ async function svOpenItem(x){
   try{const j=await (await fetch(svUrl('saved=get&key='+encodeURIComponent(x.key)))).json();if(!j.ok||!j.item)throw Error(j.error||'مش موجود');it=j.item;SVL[it.key]=it;svStore()}
   catch(e){$('svSt').textContent='⚠ تعذر الفتح: '+e.message;return}}
  let d;try{d=JSON.parse(it.data)}catch(e){$('svSt').textContent='⚠ البيانات المحفوظة تالفة';return}
- $('svModal').classList.add('hidden');if(it.kind==='lv')svRestoreLv(d);else svRestoreMain(d)}
+ svSeen(it);$('svModal').classList.add('hidden');if(it.kind==='lv')svRestoreLv(d);else svRestoreMain(d)}
 $('svQ').oninput=svRender;$('svClose').onclick=()=>$('svModal').classList.add('hidden');
 $('svModal').onclick=e=>{if(e.target.id==='svModal')$('svModal').classList.add('hidden')};
 $('svSaveMain').onclick=svSaveMain;$('svOpenMain').onclick=()=>svOpen('main');

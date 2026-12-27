@@ -111,7 +111,7 @@ function buildPdf(pages){ // pages: [{w,h,ops:[{img:{bytes,iw,ih}|null,x,y,w,h,r
  const x=len;let xr='xref\n0 '+(n+1)+'\n0000000000 65535 f \n';for(let i=1;i<=n;i++)xr+=String(offs[i]||0).padStart(10,'0')+' 00000 n \n';
  put(xr+'trailer\n<< /Size '+(n+1)+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF\n');return new Blob(parts,{type:'application/pdf'})}
 async function lvDownloadPdf(){
- const f=lvForms[0];if(!f)return;if(!(await reviewOk(lvIssues(f))))return;const b=$('lvPdf');b.disabled=true;$('lvMsg').textContent='⏳ بيجهّز ملف PDF…';progStart('تحميل PDF');progSet(10,'بيجهّز النموذج…');
+ const f=lvForms[0];if(!f)return;if(!(await reviewOk(lvIssues(f))))return;const sv=await svAuto('lv'),b=$('lvPdf');b.disabled=true;$('lvMsg').textContent='⏳ بيجهّز ملف PDF…';progStart('تحميل PDF');progSet(10,'بيجهّز النموذج…');
  const host=document.createElement('div');host.style.cssText='position:fixed;left:-30000px;top:0;background:#fff;direction:ltr;font-family:Cairo,Tahoma,Arial,sans-serif';host.dir='ltr';document.body.append(host);
  try{
   const s=lvBuildSheet(f,true);host.append(s.wrap);fitWrap(s);
@@ -125,7 +125,7 @@ async function lvDownloadPdf(){
     const cx=QW-QM-(col+1)*cw-col*G,cy=QH-QM-(row+1)*ch-row*G,r=Math.min((cw-8)/iw,(ch-8)/ih),w=iw*r,h=ih*r;
     ops.push({rect:true,x:cx,y:cy,w:cw,h:ch});ops.push({img:{bytes:dataUrlBytes(u),iw,ih},x:cx+(cw-w)/2,y:cy+(ch-h)/2,w,h})}
    pages.push({w:QW,h:QH,ops});progSet(50+40*Math.min(1,(i+4)/photos.length),'بيضيف الصور ('+Math.min(i+4,photos.length)+' من '+photos.length+')…')}
-  saveBlob(buildPdf(pages),lvFname(f)+'.pdf');progEnd(true,'✔ اتحمّل '+lvFname(f)+'.pdf');pipeFormsLV();toast('✔ اتحمّل '+lvFname(f)+'.pdf');$('lvMsg').textContent='✔ اتحمّل '+lvFname(f)+'.pdf ('+pages.length+' صفحة)'}
+  saveBlob(buildPdf(pages),lvFname(f)+'.pdf');progEnd(true,'✔ اتحمّل '+lvFname(f)+'.pdf');pipeFormsLV();toast('✔ اتحمّل '+lvFname(f)+'.pdf');$('lvMsg').textContent='✔ اتحمّل '+lvFname(f)+'.pdf ('+pages.length+' صفحة).'+sv}
  catch(e){console.error(e);progEnd(false,'⚠ تعذر عمل PDF');$('lvMsg').textContent='⚠ تعذر عمل PDF: '+(e.message||e)+' — استخدم زرار الطباعة'}
  finally{host.remove();b.disabled=false}}
 $('lvPdf').onclick=lvDownloadPdf;
