@@ -185,6 +185,9 @@ with sync_playwright() as p:
           vwGo('file',{est:'77003'});await w(700);out.push(!!v.querySelector('.v-lock')&&[...v.querySelectorAll('.v-eq,.v-ok')].every(b=>b.disabled));
           vwGo('file',{est:'78001'});await w(700);v.querySelector('.v-eq').click();await w(80);out.push(LVREG['78001'].eq['LV Panel']==='done'&&Q[Q.length-1].type==='lvupsert');setTab('log');out.push(!document.body.dataset.view&&!!$('panelLog').offsetParent);return out.join()}""")
         check('الرئيسية وملف المقايسة: بتحفظ في السجل، والتراجع بيرجّع زي ما كان، والمنتهية مقفولة', r == ','.join(['true'] * 8), r)
+        r = pg.evaluate("""()=>{const L=lvrBlank({est:'78002'});L.eq={'LV Panel':'req'};L.ts=5;LVREG['78002']=L;const B=lvrBlank({est:'77003'});B.eq={'LV Panel':'done'};B.ts=5;LVREG['77003']=B;logSave();lvrSave();
+          const E=(k,f)=>kdList(k).filter(o=>/^7[78]00/.test(o.est)&&f(o)).map(o=>o.est).sort().join('+');const a=[E('mv',o=>1),E('mv',o=>!o.cur),E('lv',o=>1),E('lv',lvReady),pipeFor('77003').cur===null].join('|');delete LVREG['78002'];delete LVREG['77003'];lvrSave();return a}""")
+        check('الإنجاز متقسم MV وLV، وLV الجاهزة لوحدها', r == '77001+77002+77003|77003|77003+78001+78002|77003+78001|true', r)
         pg.evaluate("Q.length=0;vwGo('board')"); pg.wait_for_timeout(900)
         if dev == 'كمبيوتر':
             def drag(est, stg):

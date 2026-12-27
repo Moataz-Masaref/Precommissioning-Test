@@ -25,7 +25,7 @@ function bdDrag(c,o){c.addEventListener('pointerdown',e=>{if(e.pointerType==='to
    const w=c.closest('.bd-cols');if(w){const r=w.getBoundingClientRect();if(ev.clientX<r.left+50)w.scrollLeft-=14;else if(ev.clientX>r.right-50)w.scrollLeft+=14}};
   const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(!g)return;g.remove();c.classList.remove('bd-src');document.body.classList.remove('bd-on');setTimeout(()=>c._drag=false,50);if(over){over.classList.remove('bd-over');if(ev.type==='pointerup'&&over.dataset.stg!==o.cur)mvAsk(o,over.dataset.stg)}};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});c.addEventListener('dragstart',e=>e.preventDefault())}
-VW_R.board=function(box){const q=norm(VW.q),L=openList().filter(o=>!q||norm([o.est,o.branch,o.station,o.region,o.consultant].join(' ')).includes(q)).sort(lateSort),by={};L.forEach(o=>(by[o.cur]=by[o.cur]||[]).push(o));
+VW_R.board=function(box){const q=norm(VW.q),L=kdList(VW.kd).filter(o=>o.cur&&(!q||norm([o.est,o.branch,o.station,o.region,o.consultant].join(' ')).includes(q))).sort(lateSort),by={};L.forEach(o=>(by[o.cur]=by[o.cur]||[]).push(o));
  if(!VW.stage||!STG.some(x=>x[0]===VW.stage)){const f=STG.find(([k])=>(by[k]||[]).length);VW.stage=f?f[0]:'test'}
  const old=box.querySelector('.bd-cols'),sl=old?old.scrollLeft:null,oq=box.querySelector('.bd-q'),foc=oq&&document.activeElement===oq;
  const s=oq||el('input.bd-q');if(!oq){s.type='search';s.placeholder='مقايسة أو كود أو محطة أو منطقة';s.setAttribute('aria-label','فلترة اللوحة');s.oninput=()=>{VW.q=s.value;vwRender()}}s.value=VW.q;
@@ -33,4 +33,4 @@ VW_R.board=function(box){const q=norm(VW.q),L=openList().filter(o=>!q||norm([o.e
  const cols=el('div.bd-cols');STG.forEach(([k,t])=>{const A=by[k]||[],n=BD.n[k]||BD.cap,c=el('section.bd-col'+(k===VW.stage?'.cur':''),el('h3',elIc(PP_IC[k],17),t,el('em',String(A.length))),...A.slice(0,n).map(bdCard));c.dataset.stg=k;if(!A.length)c.append(el('p.v-empty','فاضية'));if(A.length>n)c.append(btn('ghost v-all','','اعرض '+Math.min(BD.cap,A.length-n)+' كمان',()=>{BD.n[k]=n+BD.cap;vwRender()}));cols.append(c)});
  const fin=el('section.bd-fin',elIc('check',20),el('b','خلصت'),el('small','اسحب هنا المقايسة اللي انتهت'));fin.dataset.stg='fin';
  const t=box.dataset.v==='board';box.dataset.v='board';box.className='v-board'+(t?'':' v-in');
- const hd=el('div.bd-hd',el('h2','لوحة المراحل'),s,btn('ghost','menu','عرض كقايمة',()=>ppOpen()));box.replaceChildren(hd,tabs,cols,fin);if(sl!=null)cols.scrollLeft=sl;if(foc)s.focus()};
+ const hd=el('div.bd-hd',el('h2','لوحة المراحل'),kdSeg(VW.kd,k=>{VW.kd=k;VW.stage=null;vwRender()}),s,btn('ghost','menu','عرض كقايمة',()=>ppOpen({kd:VW.kd})));box.replaceChildren(hd,tabs,cols,fin);if(sl!=null)cols.scrollLeft=sl;if(foc)s.focus()};

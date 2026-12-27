@@ -173,3 +173,15 @@ html.vt #side{view-transition-name:side}
 
 .v-home>.v-srch{display:none!important}
 @media (max-width:999px){.v-home>.v-srch{display:flex!important;order:-1;width:100%;justify-content:flex-start;min-height:48px!important;font-size:16px;font-weight:500;color:var(--mut)!important}}
+/* MV وLV منفصلين */
+.kd-seg{display:inline-flex;gap:3px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px}
+.kd-seg button{background:transparent!important;color:var(--txt)!important;border:0!important;box-shadow:none!important;padding:5px 15px!important;min-height:34px!important;font-size:14px!important;font-weight:600;border-radius:9px!important}
+.kd-seg button.on{background:var(--ac)!important;color:#fff!important}
+.v-lvp{border-top:1px solid var(--line);margin-top:12px;padding-top:14px}.v-lvp h4{display:flex;margin:0 8px 9px;font-size:15px;font-weight:700;color:var(--txt)}.v-lvp h4 small{margin-inline-start:auto;font-size:13px;color:var(--mut);font-weight:400}
+.lv-bar{display:flex;height:9px;border-radius:9px;overflow:hidden;background:var(--acs);margin:0 8px 6px}.lv-bar i{background:var(--ac)}.lv-bar .r{background:color-mix(in srgb,var(--ac) 45%,var(--card))}
+#vw .v-lvp button.v-kv{padding:7px 8px;font-size:14px}.v-lvp .v-kv span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:8px;background:var(--ac)}.v-lvp .k2 span::before{background:color-mix(in srgb,var(--ac) 45%,var(--card))}.v-lvp .k3 span::before{background:var(--acs);box-shadow:inset 0 0 0 1px var(--mut)}
+/* رقم المقايسة كامل في خانة اليوم مهما كانت ضيقة */
+@media (min-width:701px){.v-day{container-type:inline-size;padding:9px 7px}#vw button.v-ev{padding:8px 6px;font-size:clamp(10.5px,13.2cqi,14.5px);letter-spacing:0}.v-ev small{white-space:normal;font-size:12px;line-height:1.5}.v-dh{font-size:clamp(12.5px,13cqi,14.5px);padding:0 3px;gap:2px 4px}.v-dh span{font-size:12.5px}}
+@media (max-width:700px){.v-lvp{grid-column:1/-1}}
+@media (min-width:1000px){.v-home{grid-template-rows:auto 1fr}.v-week{align-self:stretch;display:flex;flex-direction:column}.v-days{flex:1}#vw button.v-ev{text-align:center}.v-ev small{margin-top:2px}}
+@media (max-width:700px){#vw button.v-ev{display:flex;align-items:center;gap:10px;font-size:16.5px}.v-ev small{font-size:13.5px}.v-ev small:first-of-type{margin-inline-start:auto}}

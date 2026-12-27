@@ -2686,6 +2686,16 @@ function nextAct(o){const est=o.est,k=o.regLv?'lv':'mv',ok=(f,q,m)=>{if(confirm(
   email:['mail','الإيميل اتبعت',()=>ok('email','تسجّل إن إيميل الاعتماد اتبعت للمقايسة '+est+'؟','اتسجل إيميل الاعتماد')],
   done:['flag','علّمها انتهت',()=>{const m=o.reg?AFTER[k].filter(([f])=>f!=='done'&&o.reg[f]!=='OK').map(x=>x[1]):[];ok('done','تسجّل إن المقايسة '+est+' انتهت؟'+(m.length?'\n\nخد بالك، لسه ناقص: '+m.join('، '):''),'اتسجلت منتهية')}]}[o.cur]||null}
 function openList(){return ppList().filter(o=>o.cur)}
+/* MV ولا LV؟ المقايسة اللي في السجلين بتتحسب في الاتنين، كل واحدة بحالتها */
+function kdList(kd){const P=ppList0();if(!kd)return P;const main=tickGet('mainEst',()=>new Set(svAll().filter(x=>x.kind==='main').map(x=>eqKey(x.est)))),onlyLv=o=>o.regLv||(!o.reg&&o.lv&&!main.has(o.k));
+ if(kd==='mv')return P.filter(o=>!onlyLv(o));const M={};Object.values(LVREG).forEach(r=>M[eqKey(r.est)]=r);
+ return P.filter(o=>M[o.k]||onlyLv(o)).map(o=>o.regLv||!M[o.k]?o:pipeEval(Object.assign({},o,{reg:M[o.k],regLv:true})))}
+/* LV خلصت من عندنا (كل المعدات اتعلّمت) ومستنية الاستشاري يطلبها */
+function lvReady(o){return !!o.cur&&['sig','email','done'].includes(o.cur)}
+var ppList0=ppList;ppList=function(){return PP.busy&&PP.kd?kdList(PP.kd):ppList0()};
+function kdSeg(cur,fn){const s=el('div.kd-seg');[['','الكل'],['mv','MV'],['lv','LV']].forEach(([k,t])=>{const b=el('button'+(k===(cur||'')?'.on':''),t);b.setAttribute('aria-pressed',k===(cur||''));b.onclick=()=>fn(k);s.append(b)});return s}
+var ppRn0=ppRender;ppRender=function(){PP.busy=1;try{ppRn0()}finally{PP.busy=0}const F=document.querySelector('#ppModal .ppfilt');if(F)F.prepend(kdSeg(PP.kd,k=>{PP.kd=k;PP.n=60;ppRender()}))};
+var ppOp0=ppOpen;ppOpen=function(o){PP.kd=(o&&o.kd)||'';ppOp0(o)};
 function lateSort(a,b){return (b.age==null?-1e9:b.age)-(a.age==null?-1e9:a.age)}
 function ageTag(o){return o.cur&&o.age>0?el('span.v-tag.bad',dAr(o.age)):o.cur&&o.age===0?el('span.v-tag','النهارده'):null}
 function ltr(t){const b=document.createElement('bdi');b.textContent=t;return b}
@@ -2693,7 +2703,7 @@ function ltr(t){const b=document.createElement('bdi');b.textContent=t;return b}
 /* ---------- القايمة الجانبية (كمبيوتر) ---------- */
 function newMenu(a){popMenu(a,[['مقايسة MV',()=>{setTab('log');newEditor();edModal('edcard',true)}],['مقايسة LV',()=>{setTab('lv');document.querySelector('[data-lvt=reg]').click();lvrNew();edModal('lvrEd',true)}]])}
 var lvSub=k=>{setTab('lv');const t=document.querySelector('[data-lvt='+k+']');if(t)t.click();navPaint()};
-var NAV=[['','المتابعة'],['home','grid','الرئيسية',()=>vwGo('home')],['week','cal','الأسبوع',()=>wkOpen()],['board','path','لوحة المراحل',()=>vwGo('board')],['log','book','سجل MV',()=>vtRun(()=>setTab('log'))],['lvreg','folder','سجل LV',()=>vtRun(()=>lvSub('reg'))],['site','pin','وضع الموقع',()=>smOpen()],
+var NAV=[['','المتابعة'],['home','grid','الرئيسية',()=>vwGo('home')],['week','cal','الأسبوع',()=>wkOpen()],['board','path','لوحة المراحل',()=>{VW.kd='';vwGo('board')}],['log','book','سجل MV',()=>vtRun(()=>setTab('log'))],['lvreg','folder','سجل LV',()=>vtRun(()=>lvSub('reg'))],['site','pin','وضع الموقع',()=>smOpen()],
  ['','التجهيز'],['msg','msg','الكليشة',()=>vtRun(()=>setTab('msg'))],['forms','forms','نماذج MV',()=>vtRun(()=>setTab('forms'))],['lvform','lv','نموذج LV',()=>vtRun(()=>lvSub('form'))]];
 (function(){const s=el('aside');s.id='side';const img=document.createElement('img');img.src='asas-logo.svg';img.alt='شركة الأساس العريض';const nb=btn('sd-new','plus','مقايسة جديدة',e=>newMenu(e.currentTarget));s.append(img,nb);
  const nav=el('nav');nav.setAttribute('aria-label','أقسام الأداة');NAV.forEach(([k,i,t,fn])=>{if(!k){nav.append(el('div.sd-g',i));return}const b=btn('sd-a',i,t,fn);b.dataset.nav=k;b.title=t;b.append(el('em'));nav.append(b)});s.append(nav);
@@ -2701,7 +2711,7 @@ var NAV=[['','المتابعة'],['home','grid','الرئيسية',()=>vwGo('hom
  const c=btn('ghost cmdbtn','search','ابحث أو اكتب أمر',()=>cmdOpen());c.id='cmdBtn';c.setAttribute('aria-label','ابحث أو اكتب أمر');c.append(el('kbd','Ctrl K'));const ti=document.querySelector('.top-in');ti.insertBefore(c,ti.querySelector('.topleft'));
  const d=el('span.topdate',WK_DAYS[new Date().getDay()]+' '+fmtDate(ymd(new Date())));c.after(d)})();
 function navPaint(){const lvReg=tab==='lv'&&!$('lvRegPane').classList.contains('hidden'),on=VW.v?(VW.v==='file'?VW.back:VW.v):tab==='lv'?(lvReg?'lvreg':'lvform'):tab;
- document.querySelectorAll('#side [data-nav]').forEach(b=>{const a=b.dataset.nav===on;b.classList.toggle('on',a);a?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(b.dataset.nav==='board'){let n=0;try{n=openList().filter(o=>o.age>7).length}catch(e){}b.lastChild.textContent=n||'';b.title='لوحة المراحل'+(n?'، '+n+' متأخرة أكتر من 7 أيام':'')}});
+ document.querySelectorAll('#side [data-nav]').forEach(b=>{const a=b.dataset.nav===on;b.classList.toggle('on',a);a?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(b.dataset.nav==='board'){let n=0;try{n=kdList('mv').filter(o=>o.cur&&o.age>7).length}catch(e){}b.lastChild.textContent=n||'';b.title='لوحة المراحل'+(n?'، '+n+' MV متأخرة أكتر من 7 أيام':'')}});
  document.querySelectorAll('#botnav button').forEach(b=>{const k=b.dataset.bn;b.classList.toggle('on',k===(VW.v?(VW.v==='file'?'log':VW.v):tab==='log'||lvReg?'log':'more'))})}
 bnPaint=navPaint;
 document.querySelectorAll('.lvsubtabs button').forEach(b=>b.addEventListener('click',()=>setTimeout(navPaint)));
@@ -2712,19 +2722,21 @@ tdOpen=function(){vwGo('home')};
 
 /* ---------- الرئيسية ---------- */
 function weekDays(){const s=wkStartOf(new Date()),A=[];for(let i=0;i<7;i++){const x=new Date(s);x.setDate(x.getDate()+i);A.push(ymd(x))}return A}
-VW_R.home=function(box){const D=weekDays(),all=wkItems(),W=all.filter(d=>D.includes(d.date)).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99'))),today=ymd(new Date()),left=W.filter(d=>d.date>=today),bad=left.filter(d=>wpMiss(d).length),P=ppList(),op=P.filter(o=>o.cur),late=op.filter(o=>o.age>0).sort(lateSort),l7=op.filter(o=>o.age>7).length,fin=P.length-op.length;
+VW_R.home=function(box){const D=weekDays(),all=wkItems(),W=all.filter(d=>D.includes(d.date)).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99'))),today=ymd(new Date()),left=W.filter(d=>d.date>=today),bad=left.filter(d=>wpMiss(d).length),P=kdList('mv'),LV=kdList('lv'),lvF=LV.filter(o=>!o.cur).length,lvR=LV.filter(lvReady).length,lvW=LV.length-lvF-lvR,op=P.filter(o=>o.cur),late=op.filter(o=>o.age>0).sort(lateSort),l7=op.filter(o=>o.age>7).length,fin=P.length-op.length;
  const nx=left[0],hero=el('div.v-hero',el('div',el('h2',W.length?nAr(W.length,'فحص واحد','فحصين','فحوصات','فحص')+' الأسبوع ده':'مفيش فحوصات الأسبوع ده'),el('p',W.length?(!left.length?'خلصت مواعيد الأسبوع':bad.length?nAr(bad.length,'كليشة واحدة ناقصها','كليشتين ناقصهم','كليشات ناقصها','كليشة ناقصها')+' بيانات':'أقرب ميعاد '+(nx.date===today?'النهارده':WK_DAYS[new Date(nx.date+'T00:00').getDay()])+(nx.time?' '+fmtTime(nx.time):'')+(nx.region?'، '+nx.region:'')):'جهّز كليشات ونماذج الأسبوع مرة واحدة')),
   el('div.v-hb',btn('v-white','cal','تجهيز الأسبوع',()=>bcOpen()),W.length>0&&btn('v-line','print','اطبع وابعت',()=>{WK.start=wkStartOf(new Date());wpOpen(wkRows())})));
  const pct=P.length?Math.round(fin*100/P.length):0,C=2*Math.PI*50,ring=el('div.v-ring');ring.innerHTML='<svg viewBox="0 0 120 120" role="img" aria-label="خلص '+pct+' في المية"><circle cx="60" cy="60" r="50"/><circle class="f" cx="60" cy="60" r="50" stroke-dasharray="'+C*pct/100+' '+C+'" transform="rotate(-90 60 60)"/><text x="60" y="69" text-anchor="middle">'+pct+'%</text></svg>';
  const row=(t,n,cls,fn)=>{const b=el('button.v-kv'+(cls?'.'+cls:''),el('span',t),el('b',String(n)));b.onclick=fn;return b};
- const prog=el('section.v-card.v-prog',el('h3','إنجاز المقايسات'),ring,el('div',row('خلصت',fin,'',()=>ppOpen({f:'fin'})),row('شغالة',op.length,'',()=>vwGo('board')),row('متأخرة أكتر من 7 أيام',l7,l7?'bad':'',()=>ppOpen({f:'open'}))));
+ const goB=kd=>()=>{VW.kd=kd;vwGo('board')},lvb=el('i.lv-bar',el('i'),el('i.r'));lvb.children[0].style.width=(LV.length?lvF*100/LV.length:0)+'%';lvb.children[1].style.width=(LV.length?lvR*100/LV.length:0)+'%';
+ const prog=el('section.v-card.v-prog',el('h3','إنجاز مقايسات MV',el('small',String(P.length))),ring,el('div',row('خلصت',fin,'',()=>ppOpen({f:'fin',kd:'mv'})),row('شغالة',op.length,'',goB('mv')),row('متأخرة أكتر من 7 أيام',l7,l7?'bad':'',()=>ppOpen({f:'open',kd:'mv'}))),
+  LV.length>0&&el('div.v-lvp',el('h4','مقايسات LV',el('small',String(LV.length))),lvb,row('خلصت',lvF,'k1',()=>ppOpen({f:'fin',kd:'lv'})),row('جاهزة ومستنية الاستشاري',lvR,'k2',goB('lv')),row('لسه بتتجهز',lvW,'k3',goB('lv'))));
  const wk=el('section.v-card.v-week',el('h3',elIc('cal'),'الأسبوع',btn('ghost v-more','','الجدول كامل',()=>{WK.userSet=true;WK.start=wkStartOf(new Date());wkOpen()}))),g=el('div.v-days');
  D.forEach(d=>{const L=W.filter(x=>x.date===d),dow=new Date(d+'T00:00').getDay();if(dow===5&&!L.length)return;const c=el('div.v-day'+(d===today?'.now':'')+(L.length?'':'.none')+(d<today?'.past':''),el('div.v-dh',el('b',WK_DAYS[dow]),el('span',d===today?'النهارده':d.slice(8))));
-  L.forEach(x=>{const b=el('button.v-ev',ltr(x.est),el('small',[x.time&&fmtTime(x.time),x.region].filter(Boolean).join('، ')||'من غير ميعاد'));if(wpMiss(x).length){b.classList.add('miss');b.title='ناقص في الكليشة: '+wpMiss(x).join('، ')}b.onclick=()=>vwGo('file',{est:x.est});c.append(b)});if(!L.length)c.append(el('p','فاضي'));g.append(c)});wk.append(g);
+  L.forEach(x=>{const b=el('button.v-ev',ltr(x.est),el('small',x.time?ltr(fmtTime(x.time)):'من غير ميعاد'),x.region&&el('small.rg',x.region));if(wpMiss(x).length){b.classList.add('miss');b.title='ناقص في الكليشة: '+wpMiss(x).join('، ')}b.onclick=()=>vwGo('file',{est:x.est});c.append(b)});if(!L.length)c.append(el('p','فاضي'));g.append(c)});wk.append(g);
  const need=el('section.v-card.v-need',el('h3',elIc('warn'),'محتاجة منك دلوقتي',late.length>0&&el('small',late.length>6?'أول 6 من '+late.length:'الأكتر تأخير الأول')));
  late.slice(0,6).forEach(o=>{const a=nextAct(o),r=el('div.v-row',el('button.v-id',ltr(o.est),el('span',whyOf(o))),ageTag(o),a&&btn('ghost','',a[1],a[2]));r.firstChild.onclick=()=>vwGo('file',{est:o.est});need.append(r)});
- if(!late.length)need.append(el('p.v-empty',P.length?'مفيش مقايسات متأخرة.':'لسه مفيش مقايسات. ابدأ بـ «تجهيز الأسبوع» أو ارفع ملف المقايسات من الكليشة.'));
- if(late.length>6)need.append(btn('ghost v-all','','اعرض الكل في لوحة المراحل',()=>vwGo('board')));
+ if(!late.length)need.append(el('p.v-empty',P.length?'مفيش مقايسات MV متأخرة.':'لسه مفيش مقايسات. ابدأ بـ «تجهيز الأسبوع» أو ارفع ملف المقايسات من الكليشة.'));
+ if(late.length>6)need.append(btn('ghost v-all','','اعرض الكل في لوحة المراحل',goB('mv')));
  const t=box.dataset.v==='home';box.dataset.v='home';box.className='v-home'+(t?'':' v-in');box.replaceChildren(btn('ghost v-srch','search','ابحث أو اكتب أمر',()=>cmdOpen()),hero,wk,prog,need)};
 /* بداية التطبيق على الرئيسية */
 (function(){let on=true;try{on=localStorage.getItem('secpc:todayOpen')!=='0'}catch(e){}if(on&&!/[?&]shared=/.test(location.search)&&!navigator.webdriver)vwGo('home',{dir:-1})})();
@@ -2807,7 +2819,7 @@ function bdDrag(c,o){c.addEventListener('pointerdown',e=>{if(e.pointerType==='to
    const w=c.closest('.bd-cols');if(w){const r=w.getBoundingClientRect();if(ev.clientX<r.left+50)w.scrollLeft-=14;else if(ev.clientX>r.right-50)w.scrollLeft+=14}};
   const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(!g)return;g.remove();c.classList.remove('bd-src');document.body.classList.remove('bd-on');setTimeout(()=>c._drag=false,50);if(over){over.classList.remove('bd-over');if(ev.type==='pointerup'&&over.dataset.stg!==o.cur)mvAsk(o,over.dataset.stg)}};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});c.addEventListener('dragstart',e=>e.preventDefault())}
-VW_R.board=function(box){const q=norm(VW.q),L=openList().filter(o=>!q||norm([o.est,o.branch,o.station,o.region,o.consultant].join(' ')).includes(q)).sort(lateSort),by={};L.forEach(o=>(by[o.cur]=by[o.cur]||[]).push(o));
+VW_R.board=function(box){const q=norm(VW.q),L=kdList(VW.kd).filter(o=>o.cur&&(!q||norm([o.est,o.branch,o.station,o.region,o.consultant].join(' ')).includes(q))).sort(lateSort),by={};L.forEach(o=>(by[o.cur]=by[o.cur]||[]).push(o));
  if(!VW.stage||!STG.some(x=>x[0]===VW.stage)){const f=STG.find(([k])=>(by[k]||[]).length);VW.stage=f?f[0]:'test'}
  const old=box.querySelector('.bd-cols'),sl=old?old.scrollLeft:null,oq=box.querySelector('.bd-q'),foc=oq&&document.activeElement===oq;
  const s=oq||el('input.bd-q');if(!oq){s.type='search';s.placeholder='مقايسة أو كود أو محطة أو منطقة';s.setAttribute('aria-label','فلترة اللوحة');s.oninput=()=>{VW.q=s.value;vwRender()}}s.value=VW.q;
@@ -2815,7 +2827,7 @@ VW_R.board=function(box){const q=norm(VW.q),L=openList().filter(o=>!q||norm([o.e
  const cols=el('div.bd-cols');STG.forEach(([k,t])=>{const A=by[k]||[],n=BD.n[k]||BD.cap,c=el('section.bd-col'+(k===VW.stage?'.cur':''),el('h3',elIc(PP_IC[k],17),t,el('em',String(A.length))),...A.slice(0,n).map(bdCard));c.dataset.stg=k;if(!A.length)c.append(el('p.v-empty','فاضية'));if(A.length>n)c.append(btn('ghost v-all','','اعرض '+Math.min(BD.cap,A.length-n)+' كمان',()=>{BD.n[k]=n+BD.cap;vwRender()}));cols.append(c)});
  const fin=el('section.bd-fin',elIc('check',20),el('b','خلصت'),el('small','اسحب هنا المقايسة اللي انتهت'));fin.dataset.stg='fin';
  const t=box.dataset.v==='board';box.dataset.v='board';box.className='v-board'+(t?'':' v-in');
- const hd=el('div.bd-hd',el('h2','لوحة المراحل'),s,btn('ghost','menu','عرض كقايمة',()=>ppOpen()));box.replaceChildren(hd,tabs,cols,fin);if(sl!=null)cols.scrollLeft=sl;if(foc)s.focus()};
+ const hd=el('div.bd-hd',el('h2','لوحة المراحل'),kdSeg(VW.kd,k=>{VW.kd=k;VW.stage=null;vwRender()}),s,btn('ghost','menu','عرض كقايمة',()=>ppOpen({kd:VW.kd})));box.replaceChildren(hd,tabs,cols,fin);if(sl!=null)cols.scrollLeft=sl;if(foc)s.focus()};
 /* ===================== وضع الموقع: زراير كبيرة بإيد واحدة ===================== */
 var SM={est:null,kind:'mv',step:'pick',q:'',done:{}};
 (function(){const m=el('div.svmodal.hidden',el('div.svbox.smbox'));m.id='smM';document.body.append(m);addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.classList.contains('hidden')&&!document.querySelector('.popmenu'))smClose()})})();
