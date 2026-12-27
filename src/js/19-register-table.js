@@ -33,7 +33,7 @@ function rtBuild(kind,rows,o){rtInit();const H=rtHidden(kind),cols=rtCols(kind).
  if(!rows.length&&o.empty){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols.length;td.className='ph';td.textContent=o.empty;tr.append(td);tb.append(tr)}
  rows.forEach(r=>{const tr=document.createElement('tr');tr.dataset.k=r.est;tr.onclick=()=>o.open(r);
   cols.forEach((c,i)=>{const td=document.createElement('td');td.className='c'+(c.cls?' '+c.cls(r):'')+(c.fixed?' fx'+(i+1):'');td.dataset.t=rtKind(c);td.dataset.c=c.id;if(c.g0)td.dataset.g='';
-   if(c.badge){td.className='st'+(c.fixed?' fx'+(i+1):'');td.append(c.badge(r))}else{td.textContent=rtVal(c,r);if(c.sv&&c.id.startsWith('eq:')&&c.sv(r)===2)td.classList.add('dn');if(c.bold)td.style.fontWeight='700'}tr.append(td)});tb.append(tr)});
+   if(c.badge){td.className='st'+(c.fixed?' fx'+(i+1):'');td.append(c.badge(r))}else{td.textContent=rtVal(c,r);if(c.sv&&c.id.startsWith('eq:')&&c.sv(r)===2)td.classList.add('dn');if((c.id==='note'||c.id==='wtype'||c.id==='region')&&td.textContent.length>24)td.title=td.textContent;if(c.bold)td.style.fontWeight='700'}tr.append(td)});tb.append(tr)});
  const bar=document.querySelector('.rtbar[data-k='+kind+'] .rtsort');if(bar){bar.replaceChildren();const c=S&&rtCols(kind).find(x=>x.id===S.id);
   if(c){bar.append('مترتب حسب: '+c.l+(S.dir>0?' ▲':' ▼'));const x=document.createElement('button');x.type='button';x.className='ghost sm';x.textContent='✕';x.title='رجّع الترتيب العادي (الأحدث الأول)';x.onclick=()=>rtSetSort(kind,null);bar.append(x)}
   if(H.size){const h=document.createElement('span');h.textContent='· '+H.size+' عمود مخفي';bar.append(h)}}

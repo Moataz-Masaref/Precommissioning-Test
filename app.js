@@ -2172,7 +2172,7 @@ function rtBuild(kind,rows,o){rtInit();const H=rtHidden(kind),cols=rtCols(kind).
  if(!rows.length&&o.empty){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols.length;td.className='ph';td.textContent=o.empty;tr.append(td);tb.append(tr)}
  rows.forEach(r=>{const tr=document.createElement('tr');tr.dataset.k=r.est;tr.onclick=()=>o.open(r);
   cols.forEach((c,i)=>{const td=document.createElement('td');td.className='c'+(c.cls?' '+c.cls(r):'')+(c.fixed?' fx'+(i+1):'');td.dataset.t=rtKind(c);td.dataset.c=c.id;if(c.g0)td.dataset.g='';
-   if(c.badge){td.className='st'+(c.fixed?' fx'+(i+1):'');td.append(c.badge(r))}else{td.textContent=rtVal(c,r);if(c.sv&&c.id.startsWith('eq:')&&c.sv(r)===2)td.classList.add('dn');if(c.bold)td.style.fontWeight='700'}tr.append(td)});tb.append(tr)});
+   if(c.badge){td.className='st'+(c.fixed?' fx'+(i+1):'');td.append(c.badge(r))}else{td.textContent=rtVal(c,r);if(c.sv&&c.id.startsWith('eq:')&&c.sv(r)===2)td.classList.add('dn');if((c.id==='note'||c.id==='wtype'||c.id==='region')&&td.textContent.length>24)td.title=td.textContent;if(c.bold)td.style.fontWeight='700'}tr.append(td)});tb.append(tr)});
  const bar=document.querySelector('.rtbar[data-k='+kind+'] .rtsort');if(bar){bar.replaceChildren();const c=S&&rtCols(kind).find(x=>x.id===S.id);
   if(c){bar.append('مترتب حسب: '+c.l+(S.dir>0?' ▲':' ▼'));const x=document.createElement('button');x.type='button';x.className='ghost sm';x.textContent='✕';x.title='رجّع الترتيب العادي (الأحدث الأول)';x.onclick=()=>rtSetSort(kind,null);bar.append(x)}
   if(H.size){const h=document.createElement('span');h.textContent='· '+H.size+' عمود مخفي';bar.append(h)}}
@@ -2605,6 +2605,21 @@ function emoAll(root){if(root.nodeType!==1)return;if(root.matches(EMO_SEL))emoFi
 emoAll(document.body);
 new MutationObserver(L=>{const S=new Set();L.forEach(m=>{if(m.target.closest&&m.target.closest('.paper,#printRoot'))return;const p=m.target.nodeType===3?m.target.parentElement:m.target;if(p&&p.matches&&p.matches(EMO_SEL))S.add(p);m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.localName!=='svg')emoAll(n)})});S.forEach(emoFix)}).observe(document.body,{childList:true,subtree:true,characterData:true});
 try{renderChoices();if(ED&&ED.rec)renderEditor();if(LVE&&LVE.rec)lvrRenderEd()}catch(e){if(window.logErr)logErr('ui-v92: '+e.message)}
-/* الأعمدة الثابتة (الكود ورقم المقايسة) بتتثبت بس لو فيه سحب بالعرض */
-(function(){if(typeof ResizeObserver==='undefined')return;
- document.querySelectorAll('.lgtbl-wrap').forEach(w=>{const t=w.querySelector('table'),f=()=>w.classList.toggle('fits',t.scrollWidth<=w.clientWidth+1),o=new ResizeObserver(f);o.observe(w);o.observe(t)})})();
+/* ===== تثبيت الكود ورقم المقايسة في جدول السجل: لوح عرض بس، والجدول الأصلي زي ما هو ===== */
+function fzWrap(tb){return tb&&tb.closest('.lgtbl-wrap')}
+function fzBuild(w){if(!w)return;let p=w.querySelector(':scope>.fzp');if(!p){p=document.createElement('div');p.className='fzp';p.setAttribute('aria-hidden','true');w.append(p);fzHook(w,p)}
+ const T=w.querySelector(':scope>table'),R=[...T.tBodies[0].rows].filter(r=>r.dataset.k!=null);p.classList.toggle('hidden',!R.length);p.replaceChildren();if(!R.length)return;
+ const t=document.createElement('table'),h=document.createElement('thead'),hr=document.createElement('tr'),b=document.createElement('tbody');t.className=T.className;t.dir='ltr';
+ T.querySelectorAll('thead th.fx1,thead th.fx2').forEach(x=>{const c=x.cloneNode(true);c.removeAttribute('rowspan');c.onclick=()=>x.click();hr.append(c)});h.append(hr);
+ R.forEach(r=>{const c=r.cloneNode(false);c.append(...[...r.cells].slice(0,2).map(x=>x.cloneNode(true)));c.onclick=()=>r.click();b.append(c)});t.append(h,b);p.append(t);fzSize(w)}
+/* المقاسات من الجدول نفسه، عشان الصف يفضل قصاد صفه */
+function fzSize(w){const p=w.querySelector(':scope>.fzp'),T=w.querySelector(':scope>table');if(!p||!p.firstChild||!w.offsetParent)return;const t=p.firstChild,H=T.tHead.getBoundingClientRect().height,r=T.tBodies[0].rows[0];if(!r||!H)return;const rh=r.getBoundingClientRect().height;
+ const W=['fx1','fx2'].map(c=>T.tHead.querySelector('th.'+c).getBoundingClientRect().width);t.style.width=W[0]+W[1]+'px';p.style.width=W[0]+W[1]+'px';
+ [...t.tHead.rows[0].cells].forEach((c,i)=>{c.style.cssText='box-sizing:border-box;height:'+H+'px;width:'+W[i]+'px;min-width:'+W[i]+'px;max-width:'+W[i]+'px'});
+ [...t.tBodies[0].rows].forEach(x=>{[...x.cells].forEach((c,i)=>{c.style.boxSizing='border-box';c.style.height=rh+'px';c.style.width=c.style.minWidth=c.style.maxWidth=W[i]+'px'})})}
+function fzHook(w,p){let on=null;const set=k=>{if(k===on)return;on=k;w.querySelectorAll('tbody tr').forEach(r=>r.classList.toggle('hv',k!=null&&r.dataset.k===k))};
+ w.addEventListener('mouseover',e=>{const r=e.target.closest('tbody tr');set(r?r.dataset.k:null)});w.addEventListener('mouseleave',()=>set(null));
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>fzSize(w)).observe(w.querySelector(':scope>table'))}
+var fzB0=rtBuild;rtBuild=function(k,rows,o){fzB0(k,rows,o);try{fzBuild(fzWrap(o.body));rtMark()}catch(e){if(window.logErr)logErr('freeze: '+e.message)}};
+var fzM0=rtMark;rtMark=function(){fzM0();document.querySelectorAll('.lgtbl-wrap>.fzp').forEach(p=>{const T=p.parentElement.querySelector(':scope>table').tBodies[0].rows;[...p.querySelectorAll('tbody tr')].forEach((r,i)=>r.classList.toggle('sel',!!T[i]&&T[i].classList.contains('sel')))})};
+try{renderTable();lvrRender()}catch(e){if(window.logErr)logErr('freeze: '+e.message)}
