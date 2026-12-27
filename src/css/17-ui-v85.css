@@ -19,7 +19,6 @@ html[data-theme="dark"] .xlmini .xlm-t{color:var(--txt)}
  .brand h1 .h1long,.brand h1 .vbadge{display:none}
  .brand p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .vmini{display:inline;font-weight:700}
- #appInstall{margin-top:4px}
  /* لوحة المتابعة: لو عدد الكروت فردي، الأول بياخد السطر كله */
  .dashrow{grid-template-columns:1fr 1fr}
  .dashrow>.tile:first-child:nth-last-child(2n+1){grid-column:1/-1}

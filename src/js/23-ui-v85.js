@@ -1,11 +1,8 @@
 /* ===================== v85: ترتيب الواجهة (هيدر الموبايل + كارت ملف الإكسيل) ===================== */
 (function(){
- const MQ=matchMedia('(max-width:700px)'),p=document.querySelector('.brand p'),h1=document.querySelector('.brand h1'),ins=$('appInstall');
+ const MQ=matchMedia('(max-width:700px)'),p=document.querySelector('.brand p'),h1=document.querySelector('.brand h1');
  // رقم الإصدار بيظهر في سطر الشركة على الموبايل عشان العنوان يفضل سطر واحد
  if(p&&!p.querySelector('.vmini')){const v=document.createElement('span');v.className='vmini';v.textContent=(window.APPV||'')+' · ';p.prepend(v)}
- // زرار «تثبيت كتطبيق»: على الموبايل بيتحط تحت العنوان بدل ما يكسره
- function placeIns(){if(!ins||!p||!h1)return;if(MQ.matches){if(ins.parentNode!==p.parentNode)p.after(ins)}else if(ins.parentNode!==h1)h1.append(ins)}
- placeIns();if(MQ.addEventListener)MQ.addEventListener('change',placeIns);else if(MQ.addListener)MQ.addListener(placeIns);
  // كارت ملف الإكسيل: بعد ما الملف يتحمّل بيصغر لشريط فيه اسم الملف وزرار «تغيير الملف»
  function mini(dropId,titleId,fileId,count){
   const drop=$(dropId),title=$(titleId),file=$(fileId);if(!drop||!title||!file)return;
