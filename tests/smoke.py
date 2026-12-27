@@ -16,7 +16,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Q, directory=ROOT))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:%d/' % srv.server_address[1]
-sw_v = re.search(r"sec-pc-(v\d+)", open(os.path.join(ROOT, 'sw.js'), encoding='utf-8').read()).group(1)
+sw_v = re.search(r"sec-pc-([vV][\d.]+)", open(os.path.join(ROOT, 'sw.js'), encoding='utf-8').read()).group(1)
 
 DRIVE = {'t': 1765000000000, 'gets': 0}
 def gas(route):
@@ -183,6 +183,10 @@ with sync_playwright() as p:
           const y=(e,c)=>SVL['clx|'+e]={key:'clx|'+e,kind:'clx',est:e,ts:9,label:JSON.stringify({est:e,coords:c,link:''})};y('9001',G);y('9004',G);localStorage.setItem('secmsg:secpc:'+norm('9005')+'|'+norm('B9'),JSON.stringify({coords:G}));tickClear();
           const a=['9001','9004','9005'].map(e=>locFor(e).endsWith('query='+G)&&locCo(e)===G).join();delete SVL['clx|9001'];delete SVL['clx|9004'];localStorage.removeItem('secmsg:secpc:'+norm('9005')+'|'+norm('B9'));[dataRows,headers]=O;tickClear();return a}""")
         check('إحداثيات الكليشة بتتعرض الأول حتى لو ملف المقايسات فيه 0', r2 == 'true,true,true', r2)
+        r3 = pg.evaluate("""async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),d=ymd(new Date()),K=[];const add=(i)=>{const e='95'+i,y={est:e,branch:'A7'+i,region:'الخرج',date:d,time:'08:00',desc:'x'};SVL['clx|'+e]={key:'clx|'+e,kind:'clx',est:e,ts:9,label:JSON.stringify(y)};K.push('clx|'+e)};
+          add(1);tickClear();vwGo('home');await w(900);const h1=document.querySelector('.v-week').offsetHeight,c=[...document.querySelectorAll('.v-ev')].find(x=>x.textContent.includes('951')),ok=c.querySelector('.cd').textContent==='A71'&&c.style.getPropertyValue('--dc')==='#'+WK_COL[new Date().getDay()];
+          for(let i=2;i<7;i++)add(i);tickClear();vwRender();await w(60);const h2=document.querySelector('.v-week').offsetHeight;K.forEach(k=>delete SVL[k]);tickClear();vwRender();await w(60);const h3=document.querySelector('.v-week').offsetHeight;setTab('msg');return [ok,h2>h1+150,h3<=h1].join()}""")
+        check('الأسبوع بيكبر ويصغر حسب المقايسات، والكود ولون اليوم في الكارت', r3 == 'true,true,true', r3)
         check('لينكات الموقع سليمة، والإحداثيات «0» بتتحسب ناقصة', r == 'true|true,true,true,true,true', r)
         # الشكل الجديد: الرئيسية، ملف المقايسة، اللوحة، وضع الموقع، الأوامر
         pg.evaluate("""()=>{window._k=[SYNC_URL,qOp,LOG,LVREG,window.confirm];SYNC_URL='';window.Q=[];qOp=o=>{if(o.type!=='delete'&&o.type!=='delform')Q.push(o)};window.confirm=()=>window._yes!==false;LOG={};LVREG={};const D=n=>{const x=new Date();x.setDate(x.getDate()+n);return ymd(x)};

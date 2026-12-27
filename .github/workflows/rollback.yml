@@ -1,10 +1,10 @@
-# الرجوع لنسخة قديمة: Actions ← «الرجوع لنسخة قديمة» ← Run workflow ← اكتب رقم النسخة (مثلاً v78) ← Run
+# الرجوع لنسخة قديمة: Actions ← «الرجوع لنسخة قديمة» ← Run workflow ← اكتب رقم النسخة (مثلاً V1.00 أو v99) ← Run
 name: الرجوع لنسخة قديمة
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'رقم النسخة اللي ترجعلها (مثلاً v78)'
+        description: 'رقم النسخة اللي ترجعلها (مثلاً V1.00 أو v99)'
         required: true
 permissions:
   contents: read

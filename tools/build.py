@@ -14,8 +14,8 @@ if '--check' not in sys.argv:
 bad = [n for n, b in out.items() if open(f'{R}/{n}', 'rb').read() != b]
 if bad: sys.exit('✘ الملفات دي مش مطابقة للمصدر في src/: ' + ', '.join(bad) + ' — شغّل python3 tools/build.py')
 js = out['app.js'].decode('utf-8'); sw = open(f'{R}/sw.js', encoding='utf-8').read(); html = open(f'{R}/index.html', encoding='utf-8').read()
-v_sw = re.search(r"sec-pc-(v\d+)", sw); v_html = re.search(r'vbadge">(v\d+)<', html)
-v_app = re.search(r'window\.APPV="(v\d+)"', html)
+v_sw = re.search(r"sec-pc-([vV]\d+(?:\.\d+)?)", sw); v_html = re.search(r'vbadge">([vV]\d+(?:\.\d+)?)<', html)
+v_app = re.search(r'window\.APPV="([vV]\d+(?:\.\d+)?)"', html)
 vs = {'APPV': v_app and v_app.group(1), 'sw.js': v_sw and v_sw.group(1), 'index.html': v_html and v_html.group(1)}
 if None in vs.values() or len(set(vs.values())) != 1: sys.exit('✘ رقم النسخة مش متطابق: ' + str(vs))
 # كل الملفات اللي الـ service worker بيحفظها لازم تكون موجودة، وإلا الأداة مش هتشتغل أوفلاين

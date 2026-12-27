@@ -187,3 +187,11 @@ html.vt #side{view-transition-name:side}
 @media (max-width:700px){#vw button.v-ev{display:flex;align-items:center;gap:10px;font-size:16.5px}.v-ev small{font-size:13.5px}.v-ev small:first-of-type{margin-inline-start:auto}}
 .v-near{background:var(--wt-b);color:var(--wt-t);border-radius:11px;padding:9px 12px;margin:0 0 10px;font-size:14px;line-height:1.65}
 .sm-t .sm-no{color:var(--mut);font-weight:500;font-size:14.5px;cursor:default;border-style:dashed}
+/* الأسبوع على قد المقايسات اللي فيه، وكل يوم بلونه في جدول الأسبوع */
+@media (min-width:1000px){.v-home{grid-template-rows:auto auto 1fr}.v-prog{grid-row:1/4;align-self:start}.v-need{grid-column:1;align-self:start}.v-week{align-self:start}}
+@media (min-width:701px){.v-day{min-height:104px}.v-day>p{margin:18px 0 0}}
+#vw button.v-ev,#vw button.v-ev.miss,.v-day.now .v-ev{background:var(--dc)!important;color:#1f2d3d!important;border-color:color-mix(in srgb,var(--dc) 82%,#1f2d3d)}
+#vw button.v-ev:hover{border-color:#1f2d3d}
+#vw .v-ev small{color:#3d4b5c;opacity:1}.v-en{display:block}#vw .v-ev .cd{font-size:.93em!important;font-weight:700;color:#1f2d3d}
+#vw .v-ev .ms{color:#9c1c37;font-weight:700}.v-ev .ms .ic{vertical-align:-2px;margin-inline-end:3px}
+@media (max-width:700px){.v-ev small:first-of-type{margin-inline-start:0}.v-en{margin-inline-end:auto}#vw button.v-ev{gap:9px;padding:9px 12px}}
