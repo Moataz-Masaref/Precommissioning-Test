@@ -119,3 +119,4 @@ html[data-theme=dark] .edc .cabbox *{color:var(--txt)}
 /* شريط الحفظ لازق في آخر الشاشة من غير ما حاجة تبان تحته */
 @media (min-width:701px){.edmodal .edbtns{bottom:-90px}html:not([data-split="0"]) body.splitopen .edmodal .edbtns{bottom:0}}
 @media (max-width:700px){.edmodal>.card{padding-bottom:0!important}}
+.edc .cabbox>*{min-width:0}.edc .cabbox input{width:100%;min-width:0;box-sizing:border-box}

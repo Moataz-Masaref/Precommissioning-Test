@@ -197,8 +197,8 @@ try{lvrRender();if(tab==='log')renderTable()}catch(e){}
 /* ---------- الإعدادات: الشكل + النسخ الاحتياطي ---------- */
 const THEMES=[['blue','أزرق (الافتراضي)',['#143c68','#0b84a5','#eef2f7']],['asas','الأساس العريض',['#1730c9','#f26522','#f2f4fb']],['green','أخضر',['#13594a','#1f8a5b','#eef5f1']],['purple','بنفسجي',['#43307a','#7b4fc9','#f3f0fa']],['slate','رمادي',['#323f4b','#3e7c87','#eef0f2']],['dark','ليلي (داكن)',['#0f1722','#1d3a5c','#2a9fc4']],
  ['royal','✨ ملكي ذهبي',['#0a1430','#142a5c','#c8a24a']],['onyx','✨ أونيكس',['#0b0b0d','#1f1d1a','#c8a97e']],['emerald','✨ زمردي',['#06352a','#0b4d3c','#c9a548']],
- ['pearl','✨ لؤلؤي',['#4b5468','#f7f7f9','#9aa6bf']],['sand','✨ رمال',['#3d2c1a','#a0672c','#f7f1e6']],['graphite','✨ جرافيت',['#15191e','#232a33','#14b8a6']]];
-const THEME_DARK={onyx:1,graphite:1},THEME_LUX={royal:1,onyx:1,emerald:1,pearl:1,sand:1,graphite:1};
+ ['pearl','✨ لؤلؤي',['#4b5468','#f7f7f9','#9aa6bf']],['sand','✨ رمال',['#3d2c1a','#a0672c','#f7f1e6']],['graphite','✨ جرافيت',['#15191e','#232a33','#14b8a6']],['violet','ليلي بنفسجي',['#06040c','#1c1929','#8b5cff']],['violetday','نهاري بنفسجي',['#7c41bc','#f1ebfa','#f8f8f6']]];
+const THEME_DARK={onyx:1,graphite:1,violet:1},THEME_LUX={royal:1,onyx:1,emerald:1,pearl:1,sand:1,graphite:1};
 function applyTheme(t){if(!THEMES.some(x=>x[0]===t))t='blue';const D=document.documentElement;
  if(t==='blue')D.removeAttribute('data-theme');else D.setAttribute('data-theme',THEME_DARK[t]?'dark':t);
  if(THEME_DARK[t])D.setAttribute('data-tone',t);else D.removeAttribute('data-tone');if(THEME_LUX[t])D.setAttribute('data-lux','1');else D.removeAttribute('data-lux');

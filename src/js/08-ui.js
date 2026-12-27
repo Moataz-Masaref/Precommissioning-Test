@@ -41,6 +41,8 @@ var ICONS={
  menu:'<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+ check:'<path d="m5 12 5 5L20 7"/>',
+ back:'<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
  note:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'};
 function ic(n,sz){return '<svg class="ic" viewBox="0 0 24 24" width="'+(sz||18)+'" height="'+(sz||18)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||'')+'</svg>'}
 function setIc(sel,n,label){document.querySelectorAll(sel).forEach(el=>{if(!el)return;const t=label!=null?label:el.textContent.replace(/^[^؀-ۿA-Za-z0-9＋]+/,'').trim();el.innerHTML=ic(n)+'<span>'+t+'</span>'})}

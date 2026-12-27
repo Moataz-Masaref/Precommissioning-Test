@@ -75,8 +75,10 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted(
 /* ---------- draft persistence ---------- */
 function draftKey(){const c=cols();return 'secpc:'+norm(approved[c.estimate])+'|'+norm(approved[c.branch])}
 let saveT=null;
-function saveDraft(){if(!approved)return;clearTimeout(saveT);saveT=setTimeout(()=>lsSet(draftKey(),JSON.stringify({q:quantities,v:values})),300)}
-function loadDraft(){try{const d=JSON.parse(localStorage.getItem(draftKey())||'null');if(d){quantities=d.q||{};values=d.v||{};return true}}catch(e){}return false}
+/* المفتاح والبيانات بيتاخدوا وقت الكتابة، عشان لو فتحت مقايسة تانية بسرعة آخر تعديل ما يضيعش ولا يروح لغيرها */
+let saveP=null;function draftFlush(){clearTimeout(saveT);if(saveP){const p=saveP;saveP=null;lsSet(p.k,JSON.stringify({q:p.q,v:p.v}))}}
+function saveDraft(){if(!approved)return;const k=draftKey();if(saveP&&saveP.k!==k)draftFlush();clearTimeout(saveT);saveP={k,q:quantities,v:values};saveT=setTimeout(draftFlush,300)}
+function loadDraft(){draftFlush();try{const d=JSON.parse(localStorage.getItem(draftKey())||'null');if(d){quantities=d.q||{};values=d.v||{};return true}}catch(e){}return false}
 
 $('approve').onclick=()=>{
  if(!chosen)return;approved=chosen;values={};quantities={};selectedKey=null;

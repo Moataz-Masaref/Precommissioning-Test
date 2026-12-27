@@ -1,0 +1,50 @@
+/* ===== حركة سلسة بين الشاشات والنوافذ (بتقف كلها لو «الحركة» مقفولة من الإعدادات) ===== */
+:root{--ease:cubic-bezier(.22,.8,.24,1)}
+/* 1) التنقل بين التبويبات: المحتوى يعدّي بنعومة، وعلامة التبويب تتزحلق لمكانها */
+html.vt main.wrap{view-transition-name:page}
+html.vt .top{view-transition-name:top}
+html.vt .curbar:not(.hidden){view-transition-name:curbar}
+html.vt .botnav{view-transition-name:botnav}
+html.vt .exportbar:not(.hidden):not(.none){view-transition-name:exportbar}
+html.vt .navrow{view-transition-name:navrow}
+html.vt .tin-a,html.vt .tin-b{animation:none}
+::view-transition-group(*){animation-duration:.34s;animation-timing-function:cubic-bezier(.22,.8,.24,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+::view-transition-old(page){animation:pgOut .16s ease-in both}
+::view-transition-new(page){animation:pgIn .36s .06s cubic-bezier(.22,.8,.24,1) both}
+::view-transition-group(page){animation:none}
+::view-transition-image-pair(page){isolation:auto}
+::view-transition-old(page),::view-transition-new(page){height:auto;width:100%;object-fit:none;object-position:top}
+@keyframes pgOut{to{opacity:0;transform:translateX(calc(var(--vd,1)*-18px))}}
+@keyframes pgIn{from{opacity:0;transform:translateX(calc(var(--vd,1)*30px))}}
+/* 2) النوافذ: تطلع وتقفل بهدوء بدل ما تظهر فجأة */
+.svmodal{transition:opacity .24s ease,display .24s allow-discrete}
+.svmodal .svbox{transition:transform .32s var(--ease)}
+.svmodal.hidden{opacity:0;pointer-events:none}
+.svmodal.hidden .svbox{transform:translateY(22px) scale(.985)}
+@starting-style{.svmodal:not(.hidden){opacity:0}.svmodal:not(.hidden) .svbox{transform:translateY(22px) scale(.985)}}
+.edmodal{transition:opacity .22s ease,display .22s allow-discrete}
+.edmodal:not(.open){opacity:0;pointer-events:none}
+.edmodal>.card{transition:transform .3s var(--ease)}
+.edmodal:not(.open)>.card{transform:translateY(20px)}
+@media (max-width:700px){.svmodal.hidden .svbox{transform:translateY(40px)}@starting-style{.svmodal:not(.hidden) .svbox{transform:translateY(40px)}}
+ .edmodal{transition-duration:.28s}.edmodal:not(.open)>.card{transform:translateY(100%)}}
+@media (min-width:1000px){html:not([data-split="0"]) .edmodal:not(.open)>.card{transform:translateX(-34px)}}
+/* التبديل بين النهارده والأسبوع والمسار: النافذة ثابتة والمحتوى بس اللي بيتحرك */
+html.wtswap .svmodal,html.wtswap .svmodal .svbox{transition:none}
+html.wtswap .svmodal:not(.hidden) .svbox>:not(.svhead):not(.worktabs){animation:swIn .3s var(--ease) both}
+@keyframes swIn{from{opacity:0;transform:translateX(calc(var(--vd,1)*24px))}}
+/* 3) الأجزاء اللي بتتفتح */
+@supports (interpolate-size:allow-keywords){
+ :is(.edbase,.setgrp,.pphelp){interpolate-size:allow-keywords}
+ :is(.edbase,.setgrp,.pphelp)::details-content{height:0;overflow:clip;opacity:0;transition:height .3s var(--ease),opacity .24s ease,content-visibility .3s allow-discrete}
+ :is(.edbase,.setgrp,.pphelp)[open]::details-content{height:auto;opacity:1}
+}
+.pp-more:not([hidden]){animation:dropIn .26s var(--ease)}
+@keyframes dropIn{from{opacity:0;transform:translateY(-8px)}}
+.popmenu,.expopts.open{animation:popIn .18s var(--ease)}
+@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.97)}}
+/* 4) الزراير والصفوف */
+button:where(:not(.paper *):not(.sheet *)){transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,opacity .2s ease,transform .16s var(--ease)}
+button:where(:not(.paper *):not(.sheet *):not(:disabled)):active{transform:scale(.97)}
+.lgtbl tbody td,.pprow,.rcard{transition:background-color .16s ease}

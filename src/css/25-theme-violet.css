@@ -1,0 +1,79 @@
+/* ===== ثيم «ليلي بنفسجي» ===== */
+html[data-tone=violet][data-theme=dark]{--navy:#06040c;--navy2:#2a2140;--teal:#7350d8;--teal-d:#6241c4;--bg:#06040c;--card:#100e18;--soft:#1c1929;--line:#2b2638;--txt:#f3f0fb;--mut:#a7a1be;--ok:#0b8259;--acc:#8b5cff;--now:#ffb224;--field:#33291a;--field-b:#7c5c1e;--auto:#14301f;--r:18px}
+html[data-tone=violet][data-theme=dark] body{background:radial-gradient(900px 520px at 92% -8%,rgba(139,92,255,.2),transparent 65%),radial-gradient(700px 480px at -5% 42%,rgba(139,92,255,.07),transparent 65%),var(--bg);background-attachment:fixed}
+html[data-tone=violet][data-theme=dark] .top{background:rgba(6,4,12,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:none}
+html[data-tone=violet][data-theme=dark] .top h1{font-weight:500}
+html[data-tone=violet][data-theme=dark] .vbadge{background:rgba(139,92,255,.22);border-color:rgba(139,92,255,.7);color:#fff}
+/* الكروت */
+html[data-tone=violet][data-theme=dark] :is(.card,.rcard,.edc,.edbase,.tdsec,.exportbar .in,details.lgsync){background:rgba(20,18,30,.82);border-color:var(--line);box-shadow:none}
+html[data-tone=violet][data-theme=dark] .card{border-radius:18px}
+html[data-tone=violet][data-theme=dark] :is(.svbox,.edmodal>.card,.popmenu,.expopts){background:#100e18!important;border-color:var(--line)}
+html[data-tone=violet][data-theme=dark] :is(.card h2,.svbox h2){font-weight:500}
+html[data-tone=violet][data-theme=dark] .edcard.edit{background:#100e18!important}
+html[data-tone=violet][data-theme=dark] .exportbar{background:rgba(6,4,12,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* الزراير: كبسولة */
+html[data-tone=violet][data-theme=dark] :where(button):not(.paper *,.sheet *,.dashrow *,.botnav button,#syncDot,.pp-sum,.ppst,.okb *,.edbanner *){border-radius:999px}
+html[data-tone=violet][data-theme=dark] button.ghost{background:rgba(20,18,30,.8);border:1px solid #37314a;color:#fff}
+html[data-tone=violet][data-theme=dark] button.ghost:hover:not(:disabled){background:#241d38;border-color:rgba(139,92,255,.7)}
+html[data-tone=violet][data-theme=dark] button:focus-visible,html[data-tone=violet][data-theme=dark] :is(input,select,textarea):not(.paper *):focus{outline:2px solid rgba(139,92,255,.85);outline-offset:1px}
+html[data-tone=violet][data-theme=dark] :is(.exportbar #exportXlsx,#lvXlsx,.edsave){background:#fff!important;color:#06040c!important;border-color:#fff}
+html[data-tone=violet][data-theme=dark] :is(.exportbar #exportXlsx,#lvXlsx,.edsave):hover:not(:disabled){background:#e7dfff!important}
+/* التبويبات */
+html[data-tone=violet][data-theme=dark] .navrow{background:rgba(20,18,30,.7);border-color:var(--line)}
+html[data-tone=violet][data-theme=dark] .toptabs{background:rgba(20,18,30,.7)}
+html[data-tone=violet][data-theme=dark] .toptabs button{color:var(--mut)}
+html[data-tone=violet][data-theme=dark] .toptabs button.on{background:var(--teal)!important;color:#fff!important}
+html[data-tone=violet][data-theme=dark] :is(.tabs,.lvsubtabs,.filt,.worktabs) button{background:transparent!important;border:1px solid transparent;color:var(--mut)!important}
+html[data-tone=violet][data-theme=dark] .filt button{border-color:var(--line)}
+html[data-tone=violet][data-theme=dark] :is(.tabs,.lvsubtabs,.filt,.worktabs) button.on{background:rgba(139,92,255,.24)!important;border-color:rgba(139,92,255,.75)!important;color:#fff!important}
+html[data-tone=violet][data-theme=dark] .botnav{background:rgba(12,10,20,.94);border-color:var(--line)}
+html[data-tone=violet][data-theme=dark] .botnav button.on{color:#c4adff!important}
+/* الخانات */
+html[data-tone=violet][data-theme=dark] :is(input,select,textarea):not(.paper *,#lvPaper *,[type=checkbox],[type=radio],[type=range]){background:#0b0913;border-color:#332d45;color:#fff}
+html[data-tone=violet][data-theme=dark] .wpe{border-color:#37314a;background:transparent;border-radius:999px;overflow:hidden}
+html[data-tone=violet][data-theme=dark] .wpe .add{background:transparent;color:var(--txt)}
+html[data-tone=violet][data-theme=dark] .wpe.on{border-color:rgba(139,92,255,.75);background:rgba(139,92,255,.24)}
+html[data-tone=violet][data-theme=dark] .wpe.on .add,html[data-tone=violet][data-theme=dark] .wpe.on .sub{background:transparent;color:#fff}
+/* السجل: نفس معاني الألوان بدرجات تناسب الغامق */
+html[data-tone=violet][data-theme=dark] .lgtbl-wrap{border-color:var(--line);border-radius:14px}
+html[data-tone=violet][data-theme=dark] .lgtbl th,html[data-tone=violet][data-theme=dark] .lgtbl thead tr.h2 th{background:#1a1726!important;color:#d9d3ea!important;border-bottom-color:var(--line)!important}
+html[data-tone=violet][data-theme=dark] .lgtbl thead tr:first-child th[colspan]{background:#3a2861!important;color:#fff!important}
+html[data-tone=violet][data-theme=dark] .lgtbl th.so:hover{background:#2a2140!important}
+html[data-tone=violet][data-theme=dark] .lgtbl tbody tr td,html[data-tone=violet][data-theme=dark] .lgtbl tbody tr td:is(.q,.okc,.nokc,.on,.g,.r).c{background:#0c0a14!important;border-bottom-color:#211d2d!important}
+html[data-tone=violet][data-theme=dark] .lgtbl tbody tr:nth-child(even) td,html[data-tone=violet][data-theme=dark] .lgtbl tbody tr:nth-child(even) td:is(.q,.okc,.nokc,.on,.g,.r).c{background:#12101b!important}
+html[data-tone=violet][data-theme=dark] .lgtbl tbody tr:is(.hv,:hover) td.c,html[data-tone=violet][data-theme=dark] .lgtbl tbody tr:is(.hv,:hover) td:is(.q,.okc,.nokc,.on,.g,.r).c.c,html[data-tone=violet][data-theme=dark] .lgtbl tbody tr:is(.hv,:hover) td.st{background:#241d38!important}
+html[data-tone=violet][data-theme=dark] .lgtbl tbody tr.sel td.c,html[data-tone=violet][data-theme=dark] .lgtbl tbody tr.sel td:is(.q,.okc,.nokc,.on,.g,.r).c.c,html[data-tone=violet][data-theme=dark] .lgtbl tbody tr.sel td.st{background:#3a2861!important}
+html[data-tone=violet][data-theme=dark] .lgtbl :is(th,td)[data-g]{box-shadow:inset 1px 0 0 #37314a}
+html[data-tone=violet][data-theme=dark] .lgtbl-wrap .lgtbl :is(th,td).fx2{box-shadow:inset -1px 0 0 #4a4260!important}
+html[data-tone=violet][data-theme=dark] .lgtbl td[data-t=eq]:is(.q,.on)::before{background:#ffd23f;box-shadow:none}
+html[data-tone=violet][data-theme=dark] .lgtbl td[data-t=eq].dn::before,html[data-tone=violet][data-theme=dark] .edc .eqchip.done{background:#14301f!important;color:#7fe8ac!important;box-shadow:inset 0 0 0 1px #2b6a45}
+html[data-tone=violet][data-theme=dark] .edc .eqchip.done{border-color:#2b6a45}
+html[data-tone=violet][data-theme=dark] .edc .eqchip.req{background:#ffd23f!important;border-color:#ffd23f}
+html[data-tone=violet][data-theme=dark] .lgtbl td[data-t=ok]:is(.okc,.g)::before{color:#6fe0a0}
+html[data-tone=violet][data-theme=dark] .lgtbl td[data-t=ok]:not(.okc):not(.nokc):not(.g):not(.r)::before{background:#4a4260}
+html[data-tone=violet][data-theme=dark] .sbdg.sbdg{border:1px solid rgba(255,178,36,.45);background:#33291a!important;color:#ffc85c!important}
+html[data-tone=violet][data-theme=dark] .sbdg.sbdg.ok{border-color:#2b6a45;background:#14301f!important;color:#7fe8ac!important}
+/* المسار */
+html[data-tone=violet][data-theme=dark] .pplist{background:#0c0a14;border-color:var(--line)}
+html[data-tone=violet][data-theme=dark] .pphead{background:#1a1726}
+html[data-tone=violet][data-theme=dark] .pp-bar i{background:#37314a}html[data-tone=violet][data-theme=dark] .pp-bar i.d{background:#45dc8a}html[data-tone=violet][data-theme=dark] .pp-bar i.c{background:#8b5cff}
+html[data-tone=violet][data-theme=dark] .pp-next{background:transparent;border-color:rgba(139,92,255,.75);color:#d6c7ff}
+html[data-tone=violet][data-theme=dark] .pp-next:hover:not(:disabled){background:rgba(139,92,255,.24);color:#fff}
+html[data-tone=violet][data-theme=dark] ::-webkit-scrollbar{width:11px;height:11px}html[data-tone=violet][data-theme=dark] ::-webkit-scrollbar-track{background:#0c0a14}html[data-tone=violet][data-theme=dark] ::-webkit-scrollbar-thumb{background:#3a3358;border-radius:99px;border:2px solid #0c0a14}
+/* تظبيطات */
+html[data-tone=violet][data-theme=dark] :is(input,select,textarea):not(.paper *,#lvPaper *,[type=checkbox],[type=radio],[type=range]){background:#0b0913!important;border-color:#37314a!important}
+html[data-tone=violet][data-theme=dark] :is(.fl-row:not(.done) input,.mf.cw-empty input,.edf.miss input,.edf.miss select):not(.paper *){background:#2a2216!important;border-color:#7c5c1e!important}
+html[data-tone=violet][data-theme=dark] .preview.preview{background:#14121e!important;border-color:#37314a;color:#f3f0fb!important}html[data-tone=violet][data-theme=dark] .preview *{color:inherit!important}
+html[data-tone=violet][data-theme=dark] .edcard .edc .cabbox.cabbox{background:#1c1929!important;border-color:#37314a!important}
+html[data-tone=violet][data-theme=dark] :is(.sbdg,.bdg,.mchip,.rcard .sbdg,.rcard .bdg):is(.bad,.w,.mchip){background:#33291a!important;color:#ffc85c!important}
+html[data-tone=violet][data-theme=dark] :is(.sbdg,.bdg).ok{background:#14301f!important;color:#7fe8ac!important}
+html[data-tone=violet][data-theme=dark] body .edcard .edbanner.edbanner.bad.bad.bad{background:#2a1620!important;border-color:#5c2a3a}
+html[data-tone=violet][data-theme=dark] .edcard .edbanner.bad *{color:#ff9ea1!important}
+html[data-tone=violet][data-theme=dark] .unit.on{border-color:rgba(139,92,255,.75)!important;background:rgba(139,92,255,.2)!important}
+html[data-tone=violet][data-theme=dark] :is(.stage,.preview-stage,.sheetwrap){background:#1c1929}
+html[data-tone=violet][data-theme=dark] .edclose,html[data-tone=violet][data-theme=dark] .svhead button{border-radius:999px}
+html[data-tone=violet][data-theme=dark] #cxMore:disabled{color:var(--mut);opacity:.6}
+html[data-tone=violet][data-theme=dark] #mpreview,html[data-tone=violet][data-theme=dark] #mpreview *{color:#f3f0fb!important}
+html[data-tone=violet][data-theme=dark] .flist .fl-row.fl-row.fl-row.fl-row:not(.done) :is(input,select):not(.paper *,#lvPaper *,[type=checkbox],[type=radio],[type=range]):not(#a#b){background:#2a2216!important;border-color:#7c5c1e!important}
+html[data-tone=violet][data-theme=dark] .unit{border-radius:14px!important}
+html[data-tone=violet][data-theme=dark] .unit :is(.pbar,.bar,progress) i{background:var(--acc)}

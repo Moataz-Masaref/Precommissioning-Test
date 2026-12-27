@@ -34,3 +34,4 @@
  .lgtbl tbody tr.hv td:is(.q,.okc,.nokc,.on,.g,.r).c{background:#e6f3f9!important}
  html[data-theme=dark] .lgtbl tbody tr.hv td,html[data-theme=dark] .lgtbl tbody tr:nth-child(even).hv td{background:#26384d!important}
 }
+@media (min-width:1000px){html[data-font] .lgtbl th[data-t=eq]{max-width:78px;padding-inline:6px}}

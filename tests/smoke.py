@@ -168,8 +168,41 @@ with sync_playwright() as p:
               const T=w.querySelector(':scope>table').tBodies[0],P=w.querySelector('.fzp tbody');w.scrollLeft=400;await new Promise(r=>setTimeout(r,80));const X=w.getBoundingClientRect().left,same=[...P.rows].every((r,i)=>Math.abs(r.getBoundingClientRect().top-T.rows[i].getBoundingClientRect().top)<1&&r.cells[1].textContent===T.rows[i].cells[1].textContent),one=new Set([...T.rows].map(r=>r.offsetHeight)).size===1,fix=Math.abs(w.querySelector('.fzp').getBoundingClientRect().left-X)<3;
               P.rows[3].click();const op=ED.mode==='edit'&&ED.orig===T.rows[3].dataset.k&&P.rows[3].classList.contains('sel');edModal('edcard',false);return out.join()+'|'+(w.scrollTop>0)+'|'+[P.rows.length===T.rows.length,same,one,fix,op].join()}catch(e){return 'err '+e.message}finally{LOG=keep;SCOPE.mv=sc;SYNC_URL=su;tickClear();renderTable()}}""")
             check('سكرول الجدول: العناوين والعمودين ثابتين وكل مقايسة سطر واحد', r == 'true,true,true|true|true,true,true,true,true', r)
-        r = pg.evaluate("""()=>{const e=FORMS.filter(f=>['MV Cable','TR','SMART RMU','SMART MRMU'].includes(f.name)).every(f=>DATA.layout[f.name].imgs.filter(m=>m.cb).every(m=>m.dx!=null));renderEditor();return e+'|'+/[\\u{1F300}-\\u{1FAFF}]/u.test([...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.textContent).join(''))}""")
+        r = pg.evaluate("""async()=>{const e=FORMS.filter(f=>['MV Cable','TR','SMART RMU','SMART MRMU'].includes(f.name)).every(f=>DATA.layout[f.name].imgs.filter(m=>m.cb).every(m=>m.dx!=null));renderEditor();await new Promise(r=>setTimeout(r,600));return e+'|'+/[\\u{1F300}-\\u{1FAFF}]/u.test([...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.textContent).join(''))}""")
         check('أماكن المربعات في النماذج، والزراير من غير إيموجي', r == 'true|false', r)
+        r = pg.evaluate("""()=>{const D=document.documentElement,g=k=>localStorage.getItem('secpc:'+k),t0=g('theme')||'blue',f0=g('font')||'cairo',c=k=>document.querySelector('#themes [data-t='+k+']').click(),bg=()=>getComputedStyle(D).getPropertyValue('--bg').trim();applyFont('cairo');
+          c('violet');const a=[D.dataset.theme,D.dataset.tone,g('font'),bg()].join();c('violetday');const b=[D.dataset.theme,D.dataset.tone||'',g('font'),bg()].join();c('blue');const d=[D.dataset.theme||'',g('font')].join();applyTheme(t0);applyFont(f0);return a+'|'+b+'|'+d}""")
+        check('ثيمات البنفسجي بتتبدّل وترجع', r == 'dark,violet,alexandria,#06040c|violetday,,alexandria,#f8f8f6|,cairo', r)
+        # الشكل الجديد: الرئيسية، ملف المقايسة، اللوحة، وضع الموقع، الأوامر
+        pg.evaluate("""()=>{window._k=[SYNC_URL,qOp,LOG,LVREG,window.confirm];SYNC_URL='';window.Q=[];qOp=o=>{if(o.type!=='delete'&&o.type!=='delform')Q.push(o)};window.confirm=()=>window._yes!==false;LOG={};LVREG={};const D=n=>{const x=new Date();x.setDate(x.getDate()+n);return ymd(x)};
+          const mk=(est,eq,o)=>LOG[est]=Object.assign(blankRec(),{est,branch:'Z'+est,station:'7'+est.slice(-2),date:D(-9),eq,ts:5,note:'x'},o||{});
+          mk('77001',{RMU:'done',TF:'req','MV Cable':'req'},{cabTotal:'3',cabDone:'1'});mk('77002',{TF:'done'},{sigC:'OK'});mk('77003',{TF:'done'},{sigC:'OK',stampC:'OK',sigA:'OK',email:'OK',odoo:'OK',done:'OK'});const l=lvrBlank({est:'78001'});l.eq={'LV Panel':'req'};l.ts=5;LVREG['78001']=l;logSave();lvrSave();window._snap=JSON.stringify(LOG['77001'])}""")
+        r = pg.evaluate("""async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),v=$('vw'),out=[];vwGo('home');await w(900);const n=[...document.querySelectorAll('.v-need .v-id bdi')].map(x=>x.textContent);out.push(n.includes('77001')&&n.includes('77002')&&!n.includes('77003')&&!$('s1').offsetParent);
+          vwGo('file',{est:'77001'});await w(900);const e=[...v.querySelectorAll('.v-eq')];out.push(e.length===3&&e.filter(x=>x.classList.contains('ok')).length===1);
+          e[1].click();await w(80);out.push(LOG['77001'].eq.TF==='done'&&Q.length===1&&Q[0].type==='upsert'&&LOG['77001'].ts>5&&LOG['77001'].note==='x');
+          [...document.querySelectorAll('.toast button')].pop().click();await w(80);const z=JSON.parse(_snap),y=JSON.parse(JSON.stringify(LOG['77001']));delete z.ts;delete y.ts;out.push(JSON.stringify(z)===JSON.stringify(y)&&Q.length===2);
+          v.querySelector('.v-step button:last-child').click();await w(80);v.querySelector('.v-step button:last-child').click();await w(80);out.push(LOG['77001'].cabDone==='3'&&LOG['77001'].eq['MV Cable']==='done');
+          vwGo('file',{est:'77003'});await w(700);out.push(!!v.querySelector('.v-lock')&&[...v.querySelectorAll('.v-eq,.v-ok')].every(b=>b.disabled));
+          vwGo('file',{est:'78001'});await w(700);v.querySelector('.v-eq').click();await w(80);out.push(LVREG['78001'].eq['LV Panel']==='done'&&Q[Q.length-1].type==='lvupsert');setTab('log');out.push(!document.body.dataset.view&&!!$('panelLog').offsetParent);return out.join()}""")
+        check('الرئيسية وملف المقايسة: بتحفظ في السجل، والتراجع بيرجّع زي ما كان، والمنتهية مقفولة', r == ','.join(['true'] * 8), r)
+        pg.evaluate("Q.length=0;vwGo('board')"); pg.wait_for_timeout(900)
+        if dev == 'كمبيوتر':
+            def drag(est, stg):
+                A = pg.evaluate("e=>{const r=[...document.querySelectorAll('.bd-card')].find(c=>c.textContent.includes(e)).getBoundingClientRect();return [r.x+r.width/2,r.y+18]}", est); B = pg.evaluate("s=>{const r=document.querySelector('[data-stg='+s+']').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}", stg)
+                pg.mouse.move(*A); pg.mouse.down(); pg.mouse.move((A[0] + B[0]) / 2, B[1], steps=4); pg.mouse.move(*B, steps=4); pg.mouse.up(); pg.wait_for_timeout(200)
+            drag('77002', 'email')
+        else:
+            pg.evaluate("VW.stage='sig';vwRender();[...document.querySelectorAll('.bd-card')].find(c=>c.textContent.includes('77002')).querySelector('.bd-mv').click();[...document.querySelectorAll('.popmenu button')][0].click()")
+        r = pg.evaluate("""async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),m=()=>document.querySelector('.v-ask'),out=[!!m()&&/ختم الاستشاري/.test(m().textContent)&&!Q.length&&LOG['77002'].stampC!=='OK'];m().querySelector('.ghost').click();out.push(!m()&&!Q.length);
+          mvAsk(pipeFor('77002'),'email');m().querySelector('button').click();await w(100);out.push(LOG['77002'].stampC==='OK'&&LOG['77002'].sigA==='OK'&&!LOG['77002'].email&&pipeFor('77002').cur==='email'&&Q.length===1);[...document.querySelectorAll('.toast button')].pop().click();await w(80);out.push(LOG['77002'].stampC===''&&LOG['77002'].sigC==='OK');return out.join()}""")
+        check('لوحة المراحل: النقل بيسأل الأول، والإلغاء مش بيسجّل، والتراجع شغال', r == 'true,true,true,true', r)
+        r = pg.evaluate("""async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),m=$('smM'),out=[];smOpen('77001');await w(100);m.querySelector('.v-eq:not(.ok)').click();out.push(LOG['77001'].eq.TF==='done');m.querySelector('.sm-go').click();out.push(SM.step==='sig');m.querySelectorAll('.v-ok').length;for(let i=0;i<3;i++)m.querySelectorAll('.v-ok')[i].click();m.querySelector('textarea').value='مع المهندس';m.querySelector('.sm-go').click();
+          const r=LOG['77001'];out.push([r.sigC,r.stampC,r.sigA,r.note].join('/')==='OK/OK/OK/مع المهندس'&&SM.est!=='77001');smClose();
+          const top=q=>cmdFind(q)[0].t;const a=[top('7002 الأصول وقعوا'),top('ثيم ليلي'),top('78001'),top('7001 صدر اكسيل')];out.push(/توقيع الأصول.*77002/.test(a[0])&&/ثيم/.test(a[1])&&/ملف 78001/.test(a[2])&&/صدّر/.test(a[3])||a.join('|'));
+          cmdOpen('7002 الأصول وقعوا');await w(80);document.querySelector('.cmd-i input').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));out.push(LOG['77002'].sigA==='OK'&&$('cmdM').classList.contains('hidden'));
+          await phoDo('readwrite',s=>s.add({est:'77001',t:1,d:'data:image/gif;base64,R0lGODlhAQABAAAAACw='}));out.push((await phoDo('readonly',s=>s.index('est').getAll('77001'))).length>=1);out.push(!document.documentElement.hasAttribute('data-oldnav')&&($('side').offsetWidth>0)===(innerWidth>=1000));return out.join()}""")
+        check('وضع الموقع وسطر الأوامر والصور', r == ','.join(['true'] * 7), r)
+        pg.evaluate("[SYNC_URL,qOp,LOG,LVREG,window.confirm]=_k;logSave();lvrSave();setTab('msg')")
         check('مفيش أخطاء في الصفحة', not errs, errs[:3])
         c.close()
     b.close()
