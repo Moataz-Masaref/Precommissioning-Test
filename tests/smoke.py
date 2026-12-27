@@ -161,6 +161,12 @@ with sync_playwright() as p:
           q('.eqchip[data-eq=TF]').click();q('.eqchip[data-eq=TF]').click();const s=q('.okrow[data-k=sigC] select');s.value='OK';s.dispatchEvent(new Event('change'));const i=$('ed_region');i.value='الدلم';i.dispatchEvent(new Event('input',{bubbles:true}));q('.edsave').click();
           const g=LOG['88001'];openEditor(g,'edit');q('.edmore').click();const m=[...document.querySelectorAll('.popmenu button')].map(b=>b.textContent.trim());[...document.querySelectorAll('.popmenu button')].pop().click();return [g.eq.TF,g.sigC,g.region,m.join('+'),!LOG['88001']].join('|')}catch(e){return 'err '+e.message}finally{SYNC_URL=su}}""")
         check('تعديل السجل بالترتيب الجديد', r == 'done|OK|الدلم|مقايسة جديدة+حذف|true', r)
+        # سكرول الجدول على الكمبيوتر: العناوين كتلة واحدة ثابتة، ومفيش صفوف بتبان من تحتها أو فوق بعض
+        if dev == 'كمبيوتر':
+            r = pg.evaluate("""async()=>{const keep=LOG,sc=SCOPE.mv,su=SYNC_URL;SYNC_URL='';try{LOG={};for(let i=0;i<60;i++){const e='66'+(1000+i);LOG[e]=Object.assign(blankRec(),{est:e,branch:'A'+i,region:'المدينة الصناعية ( مدن )',supervisor:'عبد الرحمن العتيق',consultant:'المكيال السعودي',note:'باقي اعتماد الأصول بتاريخ طويل',ts:i})}SCOPE.mv='all';setTab('log');renderTable();
+              const w=document.querySelector('#panelLog .lgtbl-wrap'),out=[];for(const y of [0,137,900]){w.scrollTop=y;await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));const W=w.getBoundingClientRect(),H=w.querySelector('thead').getBoundingClientRect(),g=Math.max(...[...w.querySelectorAll('thead tr:first-child th[colspan]')].map(e=>e.getBoundingClientRect().bottom)),h=w.querySelector('tr.h2 th').getBoundingClientRect().top;out.push(Math.abs(H.top-W.top)<3&&g-h<=1)}
+              return out.join()+'|'+(w.scrollTop>0)}catch(e){return 'err '+e.message}finally{LOG=keep;SCOPE.mv=sc;SYNC_URL=su;tickClear();renderTable()}}""")
+            check('عناوين الجدول ثابتة في السكرول', r == 'true,true,true|true', r)
         r = pg.evaluate("""()=>{const e=FORMS.filter(f=>['MV Cable','TR','SMART RMU','SMART MRMU'].includes(f.name)).every(f=>DATA.layout[f.name].imgs.filter(m=>m.cb).every(m=>m.dx!=null));renderEditor();return e+'|'+/[\\u{1F300}-\\u{1FAFF}]/u.test([...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.textContent).join(''))}""")
         check('أماكن المربعات في النماذج، والزراير من غير إيموجي', r == 'true|false', r)
         check('مفيش أخطاء في الصفحة', not errs, errs[:3])

@@ -2164,14 +2164,14 @@ function rtSort(kind,rows){rtInit();const S=RT[kind].sort,c=S&&rtCols(kind).find
 function rtSetSort(kind,id,dir){rtInit();RT[kind].sort=id?{id,dir:dir||1}:null;lsSet('secpc:rtsort',JSON.stringify({mv:RT.mv.sort,lv:RT.lv.sort}));if(kind==='mv')renderTable();else lvrRender()}
 function rtBuild(kind,rows,o){rtInit();const H=rtHidden(kind),cols=rtCols(kind).filter(c=>c.fixed||!H.has(c.id)),S=RT[kind].sort,th=o.head,tb=o.body;
  cols.forEach((c,i)=>{const p=cols[i-1],k=x=>rtKind(x)==='tx'?'tx':x.g||rtKind(x);c.g0=!!p&&k(p)!==k(c)});th.replaceChildren();tb.replaceChildren();const hasG=cols.some(c=>c.g),r1=document.createElement('tr'),r2=document.createElement('tr');r2.className='h2';let lastG=null,gTh=null;
- const leaf=(tr,c,rs)=>{const x=document.createElement('th');x.textContent=c.l;if(rs)x.rowSpan=rs;x.className='so'+(c.fixed?' fx'+(cols.indexOf(c)+1):'');x.title=c.l+' (اضغط للترتيب)';x.dataset.t=rtKind(c);if(c.g0)x.dataset.g='';
+ const leaf=(tr,c,rs)=>{const x=document.createElement('th');x.textContent=c.l;if(rs)x.rowSpan=rs;x.className='so'+(c.fixed?' fx'+(cols.indexOf(c)+1):'');x.title=c.l+' (اضغط للترتيب)';x.dataset.t=rtKind(c);x.dataset.c=c.id;if(c.g0)x.dataset.g='';
   if(S&&S.id===c.id){const a=document.createElement('span');a.className='ar';a.textContent=S.dir>0?'▲':'▼';x.append(a)}
   x.onclick=()=>{const cur=RT[kind].sort;if(!cur||cur.id!==c.id)rtSetSort(kind,c.id,1);else if(cur.dir>0)rtSetSort(kind,c.id,-1);else rtSetSort(kind,null)};tr.append(x)};
  cols.forEach(c=>{if(c.g){if(c.g!==lastG){gTh=document.createElement('th');gTh.textContent=c.g;gTh.colSpan=1;gTh.dataset.g='';r1.append(gTh);lastG=c.g}else gTh.colSpan++;leaf(r2,c)}else{lastG=null;leaf(r1,c,hasG?2:0)}});
  th.append(r1);if(hasG&&r2.children.length)th.append(r2);
  if(!rows.length&&o.empty){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols.length;td.className='ph';td.textContent=o.empty;tr.append(td);tb.append(tr)}
  rows.forEach(r=>{const tr=document.createElement('tr');tr.dataset.k=r.est;tr.onclick=()=>o.open(r);
-  cols.forEach((c,i)=>{const td=document.createElement('td');td.className='c'+(c.cls?' '+c.cls(r):'')+(c.fixed?' fx'+(i+1):'');td.dataset.t=rtKind(c);if(c.g0)td.dataset.g='';
+  cols.forEach((c,i)=>{const td=document.createElement('td');td.className='c'+(c.cls?' '+c.cls(r):'')+(c.fixed?' fx'+(i+1):'');td.dataset.t=rtKind(c);td.dataset.c=c.id;if(c.g0)td.dataset.g='';
    if(c.badge){td.className='st'+(c.fixed?' fx'+(i+1):'');td.append(c.badge(r))}else{td.textContent=rtVal(c,r);if(c.sv&&c.id.startsWith('eq:')&&c.sv(r)===2)td.classList.add('dn');if(c.bold)td.style.fontWeight='700'}tr.append(td)});tb.append(tr)});
  const bar=document.querySelector('.rtbar[data-k='+kind+'] .rtsort');if(bar){bar.replaceChildren();const c=S&&rtCols(kind).find(x=>x.id===S.id);
   if(c){bar.append('مترتب حسب: '+c.l+(S.dir>0?' ▲':' ▼'));const x=document.createElement('button');x.type='button';x.className='ghost sm';x.textContent='✕';x.title='رجّع الترتيب العادي (الأحدث الأول)';x.onclick=()=>rtSetSort(kind,null);bar.append(x)}
@@ -2605,3 +2605,6 @@ function emoAll(root){if(root.nodeType!==1)return;if(root.matches(EMO_SEL))emoFi
 emoAll(document.body);
 new MutationObserver(L=>{const S=new Set();L.forEach(m=>{if(m.target.closest&&m.target.closest('.paper,#printRoot'))return;const p=m.target.nodeType===3?m.target.parentElement:m.target;if(p&&p.matches&&p.matches(EMO_SEL))S.add(p);m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.localName!=='svg')emoAll(n)})});S.forEach(emoFix)}).observe(document.body,{childList:true,subtree:true,characterData:true});
 try{renderChoices();if(ED&&ED.rec)renderEditor();if(LVE&&LVE.rec)lvrRenderEd()}catch(e){if(window.logErr)logErr('ui-v92: '+e.message)}
+/* الأعمدة الثابتة (الكود ورقم المقايسة) بتتثبت بس لو فيه سحب بالعرض */
+(function(){if(typeof ResizeObserver==='undefined')return;
+ document.querySelectorAll('.lgtbl-wrap').forEach(w=>{const t=w.querySelector('table'),f=()=>w.classList.toggle('fits',t.scrollWidth<=w.clientWidth+1),o=new ResizeObserver(f);o.observe(w);o.observe(t)})})();

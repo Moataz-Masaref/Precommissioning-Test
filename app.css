@@ -1647,3 +1647,28 @@ html[data-theme=dark] .edc .cabbox *{color:var(--txt)}
  .lgtbl .sbdg{font-size:11.5px;padding:3px 5px}
  .lgtbl td.st{padding:4px!important}
 }
+/* ===== سكرول جدول السجل: العناوين كلها كتلة واحدة ثابتة، والأعمدة تتثبت بس لو الجدول أعرض من الشاشة ===== */
+@media (min-width:701px){
+ table.lgtbl{border-collapse:separate;border-spacing:0}
+ .lgtbl thead{position:sticky;top:0;z-index:4}
+ .lgtbl thead th,.lgtbl thead tr.h2 th{position:static;top:auto}
+ .lgtbl thead th:is(.fx1,.fx2){position:sticky;top:auto;z-index:1}
+ .lgtbl-wrap.fits .lgtbl :is(th,td):is(.fx1,.fx2){position:static}
+ .lgtbl th.so:hover{filter:none;background:#d6e2ee!important}
+ html[data-theme=dark] .lgtbl th.so:hover{background:#2d4160!important}
+}
+@media (min-width:1000px){
+ /* الكلام الطويل ينزل سطر تاني جوه الخانة بدل ما يوسّع الجدول */
+ table.lgtbl td.c[data-t=tx]:not(.fx1):not(.fx2){white-space:normal;line-height:1.3;overflow-wrap:normal}
+ table.lgtbl td.c[data-t=note]{white-space:normal;line-height:1.25;font-size:12px;max-width:none;min-width:70px;text-overflow:clip}
+ .lgtbl thead tr:first-child th[colspan]{height:auto;line-height:1.3}
+}
+@media (min-width:1000px){
+ .lgtbl td.st .sbdg{white-space:normal;line-height:1.25;border-radius:9px;max-width:86px;display:inline-block}
+ .lgtbl th[data-t=st]{max-width:90px}
+}
+@media (min-width:1620px){.lgtbl thead th[data-t=tx]:not(.fx1):not(.fx2){max-width:none}
+ .lgtbl :is(td,th)[data-c=region],.lgtbl :is(td,th)[data-c=supervisor]{min-width:92px}}
+@media (min-width:1000px){.lgtbl td.st .sbdg{min-width:72px;padding:3px 4px}
+ .lgtbl th[data-c=status]{min-width:80px}
+ table.lgtbl td.c[data-c=coords]{white-space:nowrap}}

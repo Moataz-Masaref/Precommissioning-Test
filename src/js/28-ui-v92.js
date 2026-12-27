@@ -71,3 +71,6 @@ function emoAll(root){if(root.nodeType!==1)return;if(root.matches(EMO_SEL))emoFi
 emoAll(document.body);
 new MutationObserver(L=>{const S=new Set();L.forEach(m=>{if(m.target.closest&&m.target.closest('.paper,#printRoot'))return;const p=m.target.nodeType===3?m.target.parentElement:m.target;if(p&&p.matches&&p.matches(EMO_SEL))S.add(p);m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.localName!=='svg')emoAll(n)})});S.forEach(emoFix)}).observe(document.body,{childList:true,subtree:true,characterData:true});
 try{renderChoices();if(ED&&ED.rec)renderEditor();if(LVE&&LVE.rec)lvrRenderEd()}catch(e){if(window.logErr)logErr('ui-v92: '+e.message)}
+/* الأعمدة الثابتة (الكود ورقم المقايسة) بتتثبت بس لو فيه سحب بالعرض */
+(function(){if(typeof ResizeObserver==='undefined')return;
+ document.querySelectorAll('.lgtbl-wrap').forEach(w=>{const t=w.querySelector('table'),f=()=>w.classList.toggle('fits',t.scrollWidth<=w.clientWidth+1),o=new ResizeObserver(f);o.observe(w);o.observe(t)})})();
