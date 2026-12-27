@@ -24,10 +24,12 @@ VW_R.file=function(box){const est=VW.est,mv=regFind(est),lv=lvrFind(est),kind=VW
  const fb=el('div.v-forms',el('p.v-empty','بيقرا النماذج…')),lvIt=svAll().filter(x=>x.kind==='lv'&&eqKey(x.est)===eqKey(est)),fc=vCard('frm','forms','النماذج',null,false,fb);cards.push(fc);efForms(est,kind,fb,lvIt,fc);
  const cl=el('div');E.forEach(d=>{const m=wpMiss(d),b=el('button.v-line2',el('b',d.date?WK_DAYS[new Date(d.date+'T00:00').getDay()]+' '+fmtDate(d.date)+(d.time?'، '+fmtTime(d.time):''):'من غير تاريخ'),el('small',m.length?'ناقص: '+m.join('، '):d.desc||'جاهزة'));if(m.length)b.classList.add('miss');b.onclick=()=>clxOpen(d);cl.append(b)});if(!E.length)cl.append(el('p.v-empty','لسه مفيش كليشة.'),btn('ghost v-sm','msg','اكتب الكليشة',()=>estOpen(est,'msg')));
  cards.push(vCard('clx','msg','الكليشة',E.length?nAr(E.length,'يوم واحد','يومين','أيام','يوم'):'لسه',false,cl));
- const u=locFor(est)||(src.coords?mapUrl('',src.coords):''),co=(E.find(d=>d.coords)||{}).coords||src.coords||'',mp=el('div');if(u){const cm=/(-?\d+(?:\.\d+)?)\s*[,،]\s*(-?\d+(?:\.\d+)?)/.exec(co);
-   if(cm&&navigator.onLine&&!navigator.webdriver){const f=document.createElement('iframe');f.loading='lazy';f.title='موقع المحطة على الخريطة';f.referrerPolicy='no-referrer';f.src='https://maps.google.com/maps?q='+cm[1]+','+cm[2]+'&z=15&output=embed';mp.append(f)}
-   if(co)mp.append(el('p.v-co',ltr(co)));const l=el('a.v-map',elIc('pin',18),'افتح على الخرايط');l.href=u;l.target='_blank';l.rel='noopener';mp.append(l)}else mp.append(el('p.v-empty','مفيش إحداثيات متسجلة. ضيفها من الكليشة.'));
- cards.push(vCard('loc','pin','الموقع',u?'متسجل':'لسه',false,mp));
+ const u=locFor(est)||(src.coords?mapUrl('',src.coords):''),near=u?null:locNear(est,src.station),co=u?locCo(est)||geoOf(src.coords):near?near.g:'',mp=el('div'),mu=u||(near?mapUrl('',near.g):'');
+ if(near)mp.append(el('p.v-near','المقايسة دي من غير إحداثيات. ده مكان '+near.from+'، راجعه قبل ما تعتمد عليه.'));
+ if(mu){if(co&&navigator.onLine&&!navigator.webdriver){const f=document.createElement('iframe');f.loading='lazy';f.title='موقع المحطة على الخريطة';f.referrerPolicy='no-referrer';f.src='https://maps.google.com/maps?q='+co+'&z=15&output=embed';mp.append(f)}
+   if(co)mp.append(el('p.v-co',ltr(co)));const l=el('a.v-map',elIc('pin',18),near?'افتح مكان المحطة':'افتح على الخرايط');l.href=mu;l.target='_blank';l.rel='noopener';mp.append(l)}else mp.append(el('p.v-empty','الإحداثيات مش مكتوبة في ملف المقايسات، أو مكتوبة 0.'));
+ if(!u)mp.append(btn('ghost v-sm','pen','اكتب الإحداثيات في الكليشة',()=>estOpen(est,'msg')));
+ cards.push(vCard('loc','pin','الموقع',u?'متسجل':near?'تقريبي':'ناقص',false,mp));
  const pb=el('div.v-ph');cards.push(vCard('pho','cam','صور الموقع',null,false,pb));phoPaint(est,pb);
  if(r){const nt=el('textarea');nt.rows=2;nt.value=r.note||'';nt.placeholder='اكتب ملاحظة';nt.setAttribute('aria-label','ملاحظات');nt.onchange=()=>recEdit(kind,est,x=>{x.note=nt.value.trim()},'اتحفظت الملاحظة');cards.push(vCard('nte','note','ملاحظات',r.note?'فيه ملاحظة':'',!!r.note,nt))}
  const g=el('div.v-grid'+(lock?'.lock':''),...cards);

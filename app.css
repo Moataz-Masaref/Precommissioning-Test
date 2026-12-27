@@ -2065,3 +2065,5 @@ html.vt #side{view-transition-name:side}
 @media (max-width:700px){.v-lvp{grid-column:1/-1}}
 @media (min-width:1000px){.v-home{grid-template-rows:auto 1fr}.v-week{align-self:stretch;display:flex;flex-direction:column}.v-days{flex:1}#vw button.v-ev{text-align:center}.v-ev small{margin-top:2px}}
 @media (max-width:700px){#vw button.v-ev{display:flex;align-items:center;gap:10px;font-size:16.5px}.v-ev small{font-size:13.5px}.v-ev small:first-of-type{margin-inline-start:auto}}
+.v-near{background:var(--wt-b);color:var(--wt-t);border-radius:11px;padding:9px 12px;margin:0 0 10px;font-size:14px;line-height:1.65}
+.sm-t .sm-no{color:var(--mut);font-weight:500;font-size:14.5px;cursor:default;border-style:dashed}

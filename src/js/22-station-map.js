@@ -1,13 +1,21 @@
 /* ===================== موقع المحطة على الخريطة ===================== */
 /* رابط خرائط جوجل: من الرابط لو سليم، وإلا من الإحداثيات */
-function mapUrl(link,coords){const l=String(link||'').trim();if(l&&/^https?:\/\//i.test(l)&&!/search\/0\/?$/.test(l))return l;const c=String(coords||'').trim();if(!c)return '';
- const m=c.match(/(-?\d{1,3}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)/);return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(m?m[1]+','+m[2]:c)}
-/* موقع مقايسة من أي مصدر: إكسيل المقايسات ← الكليشة المحفوظة ← سجل LV */
-function locFor(est){est=String(est||'').trim();if(!est)return '';
- try{const r=typeof xlRow==='function'&&dataRows&&dataRows.length?xlRow(est):null;if(r){const c=cols(),u=mapUrl(buildLink(r[c.loc],r[c.coord]),r[c.coord]);if(u)return u}}catch(e){}
- try{if(approved&&String(approved[cols().estimate]||'').trim()===est){const u=mapUrl(M.link,M.coords);if(u)return u}}catch(e){}
- for(const d of clxEntries(est)){const u=mapUrl(d.link,d.coords);if(u)return u}
- const lv=LVREG[est];if(lv&&lv.coords)return mapUrl('',lv.coords);return ''}
+function mapUrl(link,coords){const l=String(link||'').trim(),U='https://www.google.com/maps/search/?api=1&query=';if(/^https?:\/\//i.test(l)&&!linkBad(l)){const g=geoOf(linkQ(l)||'');return g?U+g:l}
+ const g=geoOf(coords)||geoOf(l);if(g)return U+g;const c=coClean(coords);return /[A-Za-z\u0621-\u064A]{3}/.test(c)?U+encodeURIComponent(c):''}
+/* المقايسة من غير إحداثيات: مكان نفس المقايسة أو نفس المحطة من صف تاني في الملف (اقتراح بس، مش بيتسجل) */
+function locNear(est,station){if(!dataRows||!dataRows.length)return null;const c=cols();if(!c.coord)return null;const k=eqKey(est),z=v=>String(v||'').trim().replace(/^0+/,''),r0=xlRowOf(est),st=z(station||(r0&&r0[c.station]));let hit=null;
+ for(const r of dataRows){const same=eqKey(r[c.estimate])===k;if(!same&&(!st||hit||z(r[c.station])!==st))continue;const g=geoOf(r[c.coord]);if(!g)continue;if(same)return {g,from:'صف تاني لنفس المقايسة'};hit={g,from:'المقايسة '+String(r[c.estimate]).trim()+' لنفس المحطة'}}return hit}
+/* موقع المقايسة. الترتيب: الكليشة (اللي إنت كاتبه) ← المسودة اللي لسه ما اتحفظتش ← ملف المقايسات ← سجل LV */
+function locSrc(est){est=String(est||'').trim();const k=eqKey(est),L=[];if(!k)return L;
+ try{if(approved&&eqKey(approved[cols().estimate])===k)L.push([M.link,M.coords])}catch(e){}
+ clxEntries(est).slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(d=>L.push([d.link,d.coords]));
+ let r=null;try{r=xlRowOf(est)}catch(e){}const o=LOG[est]||LVREG[est]||{};
+ [r&&r[cols().branch],o.branch].forEach(b=>{if(b==null)return;try{const s=JSON.parse(localStorage.getItem('secmsg:secpc:'+norm(est)+'|'+norm(b))||'null');if(s)L.push([s.link,s.coords])}catch(e){}});
+ if(r){const c=cols();L.push([buildLink(r[c.loc],r[c.coord]),r[c.coord]])}
+ const lv=lvrFind(est);if(lv)L.push(['',lv.coords]);return L}
+/* الإحداثيات المكتوبة بتغلب اللينك، عشان الاتنين يبقوا على نفس المكان */
+function locFor(est){for(const [l,c] of locSrc(est)){const u=mapUrl('',geoOf(c))||mapUrl(l,c);if(u)return u}return ''}
+function locCo(est){for(const [l,c] of locSrc(est)){const g=geoOf(c)||geoOf(linkQ(l)||'');if(g)return g;if(mapUrl(l,c))return ''}return ''}
 function pinEl(est,cls){const u=locFor(est);if(!u)return null;const a=document.createElement('a');a.className=cls||'pin';a.href=u;a.target='_blank';a.rel='noopener';a.title='افتح موقع المحطة على الخريطة';a.textContent='📍';a.onclick=e=>e.stopPropagation();return a}
 /* زرار الموقع في شاشة تعديل المقايسة */
 function locPaint(cardId,est,coords){const card=$(cardId);if(!card)return;let a=card.querySelector('.locbtn.edloc');const u=locFor(est)||(coords?mapUrl('',coords):'');

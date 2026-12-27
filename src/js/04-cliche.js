@@ -23,17 +23,26 @@ function mgSave(){try{const g=mgLoad();['contractor','office','phone'].forEach(k
  const r={};Object.keys(EDITED).forEach(k=>{if(!['contractor','office','phone'].includes(k))r[k]=M[k]});localStorage.setItem('secmsg:'+draftKey(),JSON.stringify(r))}catch(e){}}
 function cleanConsultant(s){s=String(s||'');if(/مكيال/.test(s))return 'المكيال السعودي';if(/سعود/.test(s))return 'سعود كونسلت';if(/الصخر/.test(s))return 'الصخرة';return cleanConsultant0(s)}
 function cleanConsultant0(s){return String(s||'').replace(/شركة\s*تطوير\s*المشاريع/g,' ').replace(/PDC/gi,' ').replace(/\b\d{4,}\b/g,' ').replace(/\s+/g,' ').trim()}
-function buildLink(loc,coord){loc=String(loc||'').trim();const bad=!loc||/search\/0\/?$/.test(loc)||/[\s"'°]/.test(loc);
- if(!bad)return loc;const cc=String(coord||'').replace(/\s+/g,'');return cc?'https://www.google.com/maps?q='+cc:loc}
+/* إحداثيات مكتوبة «0» أو فاضية في ملف المقايسات = مش موجودة */
+function coClean(v){v=String(v==null?'':v).trim();return /^[0٠\s.,،-]*$/.test(v)?'':v}
+/* أي شكل للإحداثيات (فاصلة، مسافة، درجات ودقايق، أرقام عربي) ← «خط العرض,خط الطول» أو فاضي لو مش مفهومة */
+function geoOf(v){v=coClean(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.');if(!v)return '';const r=coParse(v);if(r.ok)return r.lat+','+r.lng;
+ const D=[...v.matchAll(/(\d{1,3})\s*°\s*(\d{1,2})\s*['’′]\s*(\d{1,2}(?:\.\d+)?)?/g)].map(m=>+(+m[1]+m[2]/60+(m[3]||0)/3600).toFixed(6));if(D.length===2){const q=coParse(D.join(','));if(q.ok)return q.lat+','+q.lng}return ''}
+/* اللي جوه لينك خرايط جوجل: مكان مكتوب بالأرقام، ولو الأرقام غلط (زي 0) يبقى اللينك مكسور */
+function linkQ(l){const m=/^https?:\/\/(?:www\.|maps\.)?google\.[a-z.]+\/(?:maps\/?)?(?:search\/([^/?]*)\/?$|(?:search\/)?\?(?:.*&)?(?:q|query)=([^&]*))/i.exec(String(l||'').trim());if(!m)return null;try{return decodeURIComponent((m[1]||m[2]||'').replace(/\+/g,' '))}catch(e){return m[1]||m[2]||''}}
+function linkBad(l){const q=linkQ(l);return q!=null&&/^[\d٠-٩\s.,،-]*$/.test(q)&&!geoOf(q)}
+function buildLink(loc,coord){loc=String(loc||'').trim();if(linkBad(loc))loc='';const bad=!loc||/[\s"'°]/.test(loc);
+ if(!bad)return loc;const g=geoOf(coord)||geoOf(linkQ(loc)||'');return g?'https://www.google.com/maps?q='+g:loc}
 /* لينك الموقع من الإحداثية: بيتعمل لما الإحداثية تبقى مظبوطة */
 function coLink(v){const r=coParse(v);return r.ok?'https://www.google.com/maps?q='+r.lat+','+r.lng:''}
 function initMsg(){
  const c=cols(),a=approved,g=mgLoad();let saved={};try{saved=JSON.parse(localStorage.getItem('secmsg:'+draftKey())||'{}')}catch(e){}
  EDITED={};
  M={contractor:g.contractor||'الأساس العريض',office:g.office||'الخرج',phone:g.phone||'',time:'',date:'',desc:'',
-  consultant:cleanConsultant(a[c.consultant]),reqNo:a[c.estimate]||'',district:a[c.region]||'',link:buildLink(a[c.loc],a[c.coord]),coords:a[c.coord]||'',notice:a[c.notice]||''};
+  consultant:cleanConsultant(a[c.consultant]),reqNo:a[c.estimate]||'',district:a[c.region]||'',link:buildLink(a[c.loc],a[c.coord]),coords:coClean(a[c.coord]),notice:a[c.notice]||''};
  ['contractor','office','phone'].forEach(k=>{if(g[k])EDITED[k]=true});
  Object.keys(saved).forEach(k=>{M[k]=saved[k];EDITED[k]=true});
+ M.coords=coClean(M.coords);if(linkBad(M.link))M.link=buildLink('',M.coords);
  if(saved.coords&&!saved.link)M.link=coLink(saved.coords);
  renderMsg(true)}
 function onQtyChange(){}

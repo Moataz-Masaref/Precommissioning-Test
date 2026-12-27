@@ -14,7 +14,7 @@ function lvStoreLoad(){let old=null;try{old=JSON.parse(localStorage.getItem('sec
 const LVCOL_C=new WeakMap();
 function lvCol(k){let m=LVCOL_C.get(lvHeaders);if(!m)LVCOL_C.set(lvHeaders,m={});return k in m?m[k]:(m[k]=lvColFind(k))}
 function lvColFind(k){return lvHeaders.find(h=>LV_KEYS[k].some(x=>norm(h)===norm(x)))||lvHeaders.find(h=>LV_KEYS[k].some(x=>norm(h).includes(norm(x))))}
-function lvInfo(r){const g=k=>{const c=lvCol(k);return c?String(r[c]??'').trim():''};return {branch:g('branch'),est:g('est'),wtype:g('wtype'),ssloc:g('ssloc'),station:g('station'),feeder:g('feeder'),region:g('region'),consultant:g('consultant'),serial:g('serial'),instdate:g('instdate'),coords:g('coords')}}
+function lvInfo(r){const g=k=>{const c=lvCol(k);return c?String(r[c]??'').trim():''};return {branch:g('branch'),est:g('est'),wtype:g('wtype'),ssloc:g('ssloc'),station:g('station'),feeder:g('feeder'),region:g('region'),consultant:g('consultant'),serial:g('serial'),instdate:g('instdate'),coords:coClean(g('coords'))}}
 function lvDate(v){v=String(v||'').trim();if(!v)return '';const p=n=>String(n).padStart(2,'0');let m;
  if(m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(v))return p(m[3])+'-'+p(m[2])+'-'+m[1];
  if(m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/.exec(v)){let y=m[3];if(y.length==2)y='20'+y;return p(m[1])+'-'+p(m[2])+'-'+y}

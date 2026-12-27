@@ -485,17 +485,26 @@ function mgSave(){try{const g=mgLoad();['contractor','office','phone'].forEach(k
  const r={};Object.keys(EDITED).forEach(k=>{if(!['contractor','office','phone'].includes(k))r[k]=M[k]});localStorage.setItem('secmsg:'+draftKey(),JSON.stringify(r))}catch(e){}}
 function cleanConsultant(s){s=String(s||'');if(/مكيال/.test(s))return 'المكيال السعودي';if(/سعود/.test(s))return 'سعود كونسلت';if(/الصخر/.test(s))return 'الصخرة';return cleanConsultant0(s)}
 function cleanConsultant0(s){return String(s||'').replace(/شركة\s*تطوير\s*المشاريع/g,' ').replace(/PDC/gi,' ').replace(/\b\d{4,}\b/g,' ').replace(/\s+/g,' ').trim()}
-function buildLink(loc,coord){loc=String(loc||'').trim();const bad=!loc||/search\/0\/?$/.test(loc)||/[\s"'°]/.test(loc);
- if(!bad)return loc;const cc=String(coord||'').replace(/\s+/g,'');return cc?'https://www.google.com/maps?q='+cc:loc}
+/* إحداثيات مكتوبة «0» أو فاضية في ملف المقايسات = مش موجودة */
+function coClean(v){v=String(v==null?'':v).trim();return /^[0٠\s.,،-]*$/.test(v)?'':v}
+/* أي شكل للإحداثيات (فاصلة، مسافة، درجات ودقايق، أرقام عربي) ← «خط العرض,خط الطول» أو فاضي لو مش مفهومة */
+function geoOf(v){v=coClean(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.');if(!v)return '';const r=coParse(v);if(r.ok)return r.lat+','+r.lng;
+ const D=[...v.matchAll(/(\d{1,3})\s*°\s*(\d{1,2})\s*['’′]\s*(\d{1,2}(?:\.\d+)?)?/g)].map(m=>+(+m[1]+m[2]/60+(m[3]||0)/3600).toFixed(6));if(D.length===2){const q=coParse(D.join(','));if(q.ok)return q.lat+','+q.lng}return ''}
+/* اللي جوه لينك خرايط جوجل: مكان مكتوب بالأرقام، ولو الأرقام غلط (زي 0) يبقى اللينك مكسور */
+function linkQ(l){const m=/^https?:\/\/(?:www\.|maps\.)?google\.[a-z.]+\/(?:maps\/?)?(?:search\/([^/?]*)\/?$|(?:search\/)?\?(?:.*&)?(?:q|query)=([^&]*))/i.exec(String(l||'').trim());if(!m)return null;try{return decodeURIComponent((m[1]||m[2]||'').replace(/\+/g,' '))}catch(e){return m[1]||m[2]||''}}
+function linkBad(l){const q=linkQ(l);return q!=null&&/^[\d٠-٩\s.,،-]*$/.test(q)&&!geoOf(q)}
+function buildLink(loc,coord){loc=String(loc||'').trim();if(linkBad(loc))loc='';const bad=!loc||/[\s"'°]/.test(loc);
+ if(!bad)return loc;const g=geoOf(coord)||geoOf(linkQ(loc)||'');return g?'https://www.google.com/maps?q='+g:loc}
 /* لينك الموقع من الإحداثية: بيتعمل لما الإحداثية تبقى مظبوطة */
 function coLink(v){const r=coParse(v);return r.ok?'https://www.google.com/maps?q='+r.lat+','+r.lng:''}
 function initMsg(){
  const c=cols(),a=approved,g=mgLoad();let saved={};try{saved=JSON.parse(localStorage.getItem('secmsg:'+draftKey())||'{}')}catch(e){}
  EDITED={};
  M={contractor:g.contractor||'الأساس العريض',office:g.office||'الخرج',phone:g.phone||'',time:'',date:'',desc:'',
-  consultant:cleanConsultant(a[c.consultant]),reqNo:a[c.estimate]||'',district:a[c.region]||'',link:buildLink(a[c.loc],a[c.coord]),coords:a[c.coord]||'',notice:a[c.notice]||''};
+  consultant:cleanConsultant(a[c.consultant]),reqNo:a[c.estimate]||'',district:a[c.region]||'',link:buildLink(a[c.loc],a[c.coord]),coords:coClean(a[c.coord]),notice:a[c.notice]||''};
  ['contractor','office','phone'].forEach(k=>{if(g[k])EDITED[k]=true});
  Object.keys(saved).forEach(k=>{M[k]=saved[k];EDITED[k]=true});
+ M.coords=coClean(M.coords);if(linkBad(M.link))M.link=buildLink('',M.coords);
  if(saved.coords&&!saved.link)M.link=coLink(saved.coords);
  renderMsg(true)}
 function onQtyChange(){}
@@ -863,7 +872,7 @@ function lvStoreLoad(){let old=null;try{old=JSON.parse(localStorage.getItem('sec
 const LVCOL_C=new WeakMap();
 function lvCol(k){let m=LVCOL_C.get(lvHeaders);if(!m)LVCOL_C.set(lvHeaders,m={});return k in m?m[k]:(m[k]=lvColFind(k))}
 function lvColFind(k){return lvHeaders.find(h=>LV_KEYS[k].some(x=>norm(h)===norm(x)))||lvHeaders.find(h=>LV_KEYS[k].some(x=>norm(h).includes(norm(x))))}
-function lvInfo(r){const g=k=>{const c=lvCol(k);return c?String(r[c]??'').trim():''};return {branch:g('branch'),est:g('est'),wtype:g('wtype'),ssloc:g('ssloc'),station:g('station'),feeder:g('feeder'),region:g('region'),consultant:g('consultant'),serial:g('serial'),instdate:g('instdate'),coords:g('coords')}}
+function lvInfo(r){const g=k=>{const c=lvCol(k);return c?String(r[c]??'').trim():''};return {branch:g('branch'),est:g('est'),wtype:g('wtype'),ssloc:g('ssloc'),station:g('station'),feeder:g('feeder'),region:g('region'),consultant:g('consultant'),serial:g('serial'),instdate:g('instdate'),coords:coClean(g('coords'))}}
 function lvDate(v){v=String(v||'').trim();if(!v)return '';const p=n=>String(n).padStart(2,'0');let m;
  if(m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(v))return p(m[3])+'-'+p(m[2])+'-'+m[1];
  if(m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/.exec(v)){let y=m[3];if(y.length==2)y='20'+y;return p(m[1])+'-'+p(m[2])+'-'+y}
@@ -1451,7 +1460,7 @@ var CLX_EST=['region','consultant','branch','station','coords','link','notice','
 function clxSyncEst(d,exceptKey){let n=0;clxEntries(d.est).forEach(x=>{if(x.key===exceptKey)return;const ch=CLX_EST.filter(f=>d[f]!==undefined&&String(d[f]||'')&&String(x[f]||'')!==String(d[f]||''));if(!ch.length)return;
  const y=Object.assign({},x);ch.forEach(f=>y[f]=d[f]);const key=y.key;delete y.key;delete y.ts;svPut({key,kind:'clx',est:y.est,branch:y.branch||'',station:y.station||'',label:JSON.stringify(y)},y);n++});return n}
 /* ملف المقايسات اتغيّر (من الجهاز أو الدرايف): اللي جاي من الإكسيل في الجدول يتحدّث، واللي إنت عدّلته بإيدك يفضل زي ما هو */
-function clxXlFields(a){const c=cols();return {region:String(a[c.region]||'').trim(),consultant:cleanConsultant(a[c.consultant]||''),branch:String(a[c.branch]||'').trim(),station:String(a[c.station]||'').trim(),coords:String(a[c.coord]||'').trim(),notice:String(a[c.notice]||'').trim()}}
+function clxXlFields(a){const c=cols();return {region:String(a[c.region]||'').trim(),consultant:cleanConsultant(a[c.consultant]||''),branch:String(a[c.branch]||'').trim(),station:String(a[c.station]||'').trim(),coords:coClean(a[c.coord]),notice:String(a[c.notice]||'').trim()}}
 function clxXlMap(rows){const m={},c=cols();(rows||[]).forEach(r=>{const k=eqKey(r[c.estimate]);if(k)m[k]=clxXlFields(r)});return m}
 function clxFromExcel(oldMap,force){let n=0;if(!dataRows||!dataRows.length)return 0;const nw=clxXlMap(dataRows),from=ymd(wkStartOf(new Date()));
  wkItems().forEach(x=>{const k=eqKey(x.est),nv=nw[k];if(!nv)return;if(!force&&x.date&&x.date<from)return;const ov=(oldMap||{})[k];
@@ -1467,7 +1476,7 @@ function clxStrip(){const box=$('clxDays'),add=$('clxAddDay');if(!box)return;con
  E.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='ghost sm'+(x.key===cur?' on':'');
   b.textContent=x.date?WK_DAYS[new Date(x.date+'T00:00').getDay()]+' '+fmtDate(x.date)+(x.time?' · '+fmtTime(x.time):''):'من غير تاريخ';
   b.onclick=()=>{CLX.key=x.key;['date','time','desc'].forEach(k=>{M[k]=x[k]||'';EDITED[k]=!!x[k];const i=document.querySelector('#mfields .mf[data-k='+k+'] input');if(i)i.value=M[k]});paintMsg();toast('✎ بتعدّل كليشة يوم '+(x.date?fmtDate(x.date):'من غير تاريخ'))};box.append(b)})}
-function clxParse(x){try{const d=JSON.parse(x.label||'{}');d.key=x.key;d.ts=x.ts||0;return d.est?d:null}catch(e){return null}}
+function clxParse(x){try{const d=JSON.parse(x.label||'{}');d.key=x.key;d.ts=x.ts||0;d.coords=coClean(d.coords);if(linkBad(d.link))d.link=buildLink('',d.coords);return d.est?d:null}catch(e){return null}}
 var WK={start:null,remote:null};
 try{const c=JSON.parse(localStorage.getItem('secpc:svcache')||'null');if(c&&Array.isArray(c.l)){WK.remote=c.l;svRemote=c.l;svRemoteAt=c.t||0}}catch(e){}
 function wkStartOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+1)%7));return x} // الأسبوع من السبت
@@ -1565,7 +1574,7 @@ function dtplRow(inp){const d=document.createElement('div');d.className='dtpl';
 /* ===================== كليشات لكذا مقايسة مرة واحدة ===================== */
 /* المصادر: شيت المقايسات المرفوع + سجل الأصول MV */
 function bcCands(){const out=[],seen=new Set(),add=(o)=>{if(!o.est||seen.has(o.est))return;seen.add(o.est);out.push(o)};
- if(dataRows&&dataRows.length){const c=cols();dataRows.forEach(r=>add({est:String(r[c.estimate]||'').trim(),branch:String(r[c.branch]||'').trim(),station:String(r[c.station]||'').trim(),region:String(r[c.region]||'').trim(),consultant:cleanConsultant(r[c.consultant]||''),coords:String(r[c.coord]||'').trim(),link:buildLink(r[c.loc],r[c.coord]),notice:String(r[c.notice]||'').trim(),src:'xmv'}))}
+ if(dataRows&&dataRows.length){const c=cols();dataRows.forEach(r=>add({est:String(r[c.estimate]||'').trim(),branch:String(r[c.branch]||'').trim(),station:String(r[c.station]||'').trim(),region:String(r[c.region]||'').trim(),consultant:cleanConsultant(r[c.consultant]||''),coords:coClean(r[c.coord]),link:buildLink(r[c.loc],r[c.coord]),notice:String(r[c.notice]||'').trim(),src:'xmv'}))}
  if(typeof lvRows!=='undefined'&&lvRows.length)lvRows.forEach(r=>{const x=lvInfo(r);add({est:x.est,branch:x.branch,station:x.station,region:x.region,consultant:cleanConsultant(x.consultant||''),coords:x.coords,link:'',notice:'',src:'xlv'})});
  Object.values(LOG).forEach(l=>add({est:String(l.est||'').trim(),branch:String(l.branch||'').trim(),station:String(l.station||'').trim(),region:String(l.region||'').trim(),consultant:cleanConsultant(l.consultant||''),coords:String(l.coords||'').trim(),link:'',notice:'',src:'rmv'}));
  Object.values(LVREG).forEach(l=>add({est:String(l.est||'').trim(),branch:String(l.branch||'').trim(),station:String(l.station||'').trim(),region:String(l.region||'').trim(),consultant:cleanConsultant(l.consultant||''),coords:String(l.coords||'').trim(),link:'',notice:'',src:'rlv'}));
@@ -2238,14 +2247,22 @@ function reviewOk(list){if(!list.length)return Promise.resolve(true);
 
 /* ===================== موقع المحطة على الخريطة ===================== */
 /* رابط خرائط جوجل: من الرابط لو سليم، وإلا من الإحداثيات */
-function mapUrl(link,coords){const l=String(link||'').trim();if(l&&/^https?:\/\//i.test(l)&&!/search\/0\/?$/.test(l))return l;const c=String(coords||'').trim();if(!c)return '';
- const m=c.match(/(-?\d{1,3}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)/);return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(m?m[1]+','+m[2]:c)}
-/* موقع مقايسة من أي مصدر: إكسيل المقايسات ← الكليشة المحفوظة ← سجل LV */
-function locFor(est){est=String(est||'').trim();if(!est)return '';
- try{const r=typeof xlRow==='function'&&dataRows&&dataRows.length?xlRow(est):null;if(r){const c=cols(),u=mapUrl(buildLink(r[c.loc],r[c.coord]),r[c.coord]);if(u)return u}}catch(e){}
- try{if(approved&&String(approved[cols().estimate]||'').trim()===est){const u=mapUrl(M.link,M.coords);if(u)return u}}catch(e){}
- for(const d of clxEntries(est)){const u=mapUrl(d.link,d.coords);if(u)return u}
- const lv=LVREG[est];if(lv&&lv.coords)return mapUrl('',lv.coords);return ''}
+function mapUrl(link,coords){const l=String(link||'').trim(),U='https://www.google.com/maps/search/?api=1&query=';if(/^https?:\/\//i.test(l)&&!linkBad(l)){const g=geoOf(linkQ(l)||'');return g?U+g:l}
+ const g=geoOf(coords)||geoOf(l);if(g)return U+g;const c=coClean(coords);return /[A-Za-z\u0621-\u064A]{3}/.test(c)?U+encodeURIComponent(c):''}
+/* المقايسة من غير إحداثيات: مكان نفس المقايسة أو نفس المحطة من صف تاني في الملف (اقتراح بس، مش بيتسجل) */
+function locNear(est,station){if(!dataRows||!dataRows.length)return null;const c=cols();if(!c.coord)return null;const k=eqKey(est),z=v=>String(v||'').trim().replace(/^0+/,''),r0=xlRowOf(est),st=z(station||(r0&&r0[c.station]));let hit=null;
+ for(const r of dataRows){const same=eqKey(r[c.estimate])===k;if(!same&&(!st||hit||z(r[c.station])!==st))continue;const g=geoOf(r[c.coord]);if(!g)continue;if(same)return {g,from:'صف تاني لنفس المقايسة'};hit={g,from:'المقايسة '+String(r[c.estimate]).trim()+' لنفس المحطة'}}return hit}
+/* موقع المقايسة. الترتيب: الكليشة (اللي إنت كاتبه) ← المسودة اللي لسه ما اتحفظتش ← ملف المقايسات ← سجل LV */
+function locSrc(est){est=String(est||'').trim();const k=eqKey(est),L=[];if(!k)return L;
+ try{if(approved&&eqKey(approved[cols().estimate])===k)L.push([M.link,M.coords])}catch(e){}
+ clxEntries(est).slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(d=>L.push([d.link,d.coords]));
+ let r=null;try{r=xlRowOf(est)}catch(e){}const o=LOG[est]||LVREG[est]||{};
+ [r&&r[cols().branch],o.branch].forEach(b=>{if(b==null)return;try{const s=JSON.parse(localStorage.getItem('secmsg:secpc:'+norm(est)+'|'+norm(b))||'null');if(s)L.push([s.link,s.coords])}catch(e){}});
+ if(r){const c=cols();L.push([buildLink(r[c.loc],r[c.coord]),r[c.coord]])}
+ const lv=lvrFind(est);if(lv)L.push(['',lv.coords]);return L}
+/* الإحداثيات المكتوبة بتغلب اللينك، عشان الاتنين يبقوا على نفس المكان */
+function locFor(est){for(const [l,c] of locSrc(est)){const u=mapUrl('',geoOf(c))||mapUrl(l,c);if(u)return u}return ''}
+function locCo(est){for(const [l,c] of locSrc(est)){const g=geoOf(c)||geoOf(linkQ(l)||'');if(g)return g;if(mapUrl(l,c))return ''}return ''}
 function pinEl(est,cls){const u=locFor(est);if(!u)return null;const a=document.createElement('a');a.className=cls||'pin';a.href=u;a.target='_blank';a.rel='noopener';a.title='افتح موقع المحطة على الخريطة';a.textContent='📍';a.onclick=e=>e.stopPropagation();return a}
 /* زرار الموقع في شاشة تعديل المقايسة */
 function locPaint(cardId,est,coords){const card=$(cardId);if(!card)return;let a=card.querySelector('.locbtn.edloc');const u=locFor(est)||(coords?mapUrl('',coords):'');
@@ -2768,10 +2785,12 @@ VW_R.file=function(box){const est=VW.est,mv=regFind(est),lv=lvrFind(est),kind=VW
  const fb=el('div.v-forms',el('p.v-empty','بيقرا النماذج…')),lvIt=svAll().filter(x=>x.kind==='lv'&&eqKey(x.est)===eqKey(est)),fc=vCard('frm','forms','النماذج',null,false,fb);cards.push(fc);efForms(est,kind,fb,lvIt,fc);
  const cl=el('div');E.forEach(d=>{const m=wpMiss(d),b=el('button.v-line2',el('b',d.date?WK_DAYS[new Date(d.date+'T00:00').getDay()]+' '+fmtDate(d.date)+(d.time?'، '+fmtTime(d.time):''):'من غير تاريخ'),el('small',m.length?'ناقص: '+m.join('، '):d.desc||'جاهزة'));if(m.length)b.classList.add('miss');b.onclick=()=>clxOpen(d);cl.append(b)});if(!E.length)cl.append(el('p.v-empty','لسه مفيش كليشة.'),btn('ghost v-sm','msg','اكتب الكليشة',()=>estOpen(est,'msg')));
  cards.push(vCard('clx','msg','الكليشة',E.length?nAr(E.length,'يوم واحد','يومين','أيام','يوم'):'لسه',false,cl));
- const u=locFor(est)||(src.coords?mapUrl('',src.coords):''),co=(E.find(d=>d.coords)||{}).coords||src.coords||'',mp=el('div');if(u){const cm=/(-?\d+(?:\.\d+)?)\s*[,،]\s*(-?\d+(?:\.\d+)?)/.exec(co);
-   if(cm&&navigator.onLine&&!navigator.webdriver){const f=document.createElement('iframe');f.loading='lazy';f.title='موقع المحطة على الخريطة';f.referrerPolicy='no-referrer';f.src='https://maps.google.com/maps?q='+cm[1]+','+cm[2]+'&z=15&output=embed';mp.append(f)}
-   if(co)mp.append(el('p.v-co',ltr(co)));const l=el('a.v-map',elIc('pin',18),'افتح على الخرايط');l.href=u;l.target='_blank';l.rel='noopener';mp.append(l)}else mp.append(el('p.v-empty','مفيش إحداثيات متسجلة. ضيفها من الكليشة.'));
- cards.push(vCard('loc','pin','الموقع',u?'متسجل':'لسه',false,mp));
+ const u=locFor(est)||(src.coords?mapUrl('',src.coords):''),near=u?null:locNear(est,src.station),co=u?locCo(est)||geoOf(src.coords):near?near.g:'',mp=el('div'),mu=u||(near?mapUrl('',near.g):'');
+ if(near)mp.append(el('p.v-near','المقايسة دي من غير إحداثيات. ده مكان '+near.from+'، راجعه قبل ما تعتمد عليه.'));
+ if(mu){if(co&&navigator.onLine&&!navigator.webdriver){const f=document.createElement('iframe');f.loading='lazy';f.title='موقع المحطة على الخريطة';f.referrerPolicy='no-referrer';f.src='https://maps.google.com/maps?q='+co+'&z=15&output=embed';mp.append(f)}
+   if(co)mp.append(el('p.v-co',ltr(co)));const l=el('a.v-map',elIc('pin',18),near?'افتح مكان المحطة':'افتح على الخرايط');l.href=mu;l.target='_blank';l.rel='noopener';mp.append(l)}else mp.append(el('p.v-empty','الإحداثيات مش مكتوبة في ملف المقايسات، أو مكتوبة 0.'));
+ if(!u)mp.append(btn('ghost v-sm','pen','اكتب الإحداثيات في الكليشة',()=>estOpen(est,'msg')));
+ cards.push(vCard('loc','pin','الموقع',u?'متسجل':near?'تقريبي':'ناقص',false,mp));
  const pb=el('div.v-ph');cards.push(vCard('pho','cam','صور الموقع',null,false,pb));phoPaint(est,pb);
  if(r){const nt=el('textarea');nt.rows=2;nt.value=r.note||'';nt.placeholder='اكتب ملاحظة';nt.setAttribute('aria-label','ملاحظات');nt.onchange=()=>recEdit(kind,est,x=>{x.note=nt.value.trim()},'اتحفظت الملاحظة');cards.push(vCard('nte','note','ملاحظات',r.note?'فيه ملاحظة':'',!!r.note,nt))}
  const g=el('div.v-grid'+(lock?'.lock':''),...cards);
@@ -2844,7 +2863,7 @@ function smRender(){const m=$('smM');if(!m||m.classList.contains('hidden'))retur
  if(!r){b.replaceChildren(head('مش في السجل'),el('div.sm-b',el('p.v-empty','المقايسة دي لازم تتسجل في السجل الأول عشان تعلّم المعدات.'),btn('sm-go','plus','ضيفها للسجل',()=>{smClose();regAddOf(est)})),el('div.sm-f',btn('ghost','','اختار غيرها',()=>smOpen())));return}
  const lock=k==='lv'?isDoneLV(r):isDoneMV(r);if(lock&&!SM.done[eqKey(est)]){b.replaceChildren(head('خلصت ومقفولة'),el('div.sm-b',el('p.v-empty','المقايسة دي خلصت كل مراحلها.'),btn('ghost','','افتح ملفها',()=>{smClose();vwGo('file',{est})})),el('div.sm-f',btn('sm-go','','اختار غيرها',()=>smOpen())));return}
  const sub=[r.station&&'محطة '+r.station,r.region].filter(Boolean).join('، '),sw=el('div.sm-steps');[['eq','الفحص'],['sig','التوقيعات']].forEach(([s,t])=>{const z=el('button'+(SM.step===s?'.on':''),t);z.onclick=()=>{SM.step=s;smRender()};sw.append(z)});
- const u=locFor(est)||(r.coords?mapUrl('',r.coords):''),tools=el('div.sm-t',u&&Object.assign(el('a',elIc('pin',19),'الخريطة'),{href:u,target:'_blank',rel:'noopener'}),phoBtn(est,'',()=>{}));
+ const u0=locFor(est)||(r.coords?mapUrl('',r.coords):''),nr=u0?null:locNear(est,r.station),u=u0||(nr?mapUrl('',nr.g):''),tools=el('div.sm-t',u?Object.assign(el('a',elIc('pin',19),nr?'مكان تقريبي':'الخريطة'),{href:u,target:'_blank',rel:'noopener'}):el('span.sm-no','مفيش إحداثيات'),phoBtn(est,'',()=>{}));
  if(SM.step==='eq'){const left=stOf(r,k).un.length;b.replaceChildren(head(sub||'الفحص'),sw,el('div.sm-b',tools,el('h3','اضغط على اللي خلص'),...eqRows(est,k,r,true)),el('div.sm-f',btn('sm-go','','التالي: التوقيعات',()=>{SM.step='sig';smRender()}),left>0&&el('small','باقي '+nAr(left,'معدة واحدة','معدتين','معدات','معدة'))))}
  else{const n=el('textarea');n.rows=2;n.value=r.note||'';n.placeholder='ملاحظة (اختياري)';n.setAttribute('aria-label','ملاحظة');n.onchange=()=>recEdit(k,est,z=>{z.note=n.value.trim()},'',true);
   b.replaceChildren(head(sub||'التوقيعات'),sw,el('div.sm-b',el('h3','مين وقّع؟'),...SIGS[k].map(z=>okRow(est,k,r,z,true)),n),el('div.sm-f',btn('sm-go ok','check','خلصت، اللي بعدها',()=>{n.onchange();SM.done[eqKey(est)]=1;smNext()})))}}
