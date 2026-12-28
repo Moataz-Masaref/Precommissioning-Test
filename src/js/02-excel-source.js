@@ -50,12 +50,13 @@ const drop=$('drop');
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)readFile(f)});
 
+function sp3(d,t){d.children[3].append(t||'—')}
 $('search').oninput=()=>{
  const q=norm($('search').value),c=cols(),box=$('results');box.replaceChildren();chosen=null;$('approve').disabled=true;if(!q)return;
  const hits=dataRows.filter(r=>matchVals([r[c.estimate],r[c.branch],r[c.station]],$('search').value));
  hits.slice(0,40).forEach(r=>{
-  const d=document.createElement('div');d.className='res';
-  d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>المحطة</small></span>';
+  const d=document.createElement('div');d.className='res wt';
+  d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>المحطة</small></span><span><small>نوع أمر العمل</small></span>';sp3(d,wtTidy(r[c.wtype]));
   const sp=d.children;sp[0].append(r[c.estimate]||'—');{const L=regFind(r[c.estimate]);if(L){const s=recStatus(L),bd=document.createElement('span');bd.className='bdg bl '+(s.complete?'ok':'bad');bd.textContent=s.complete?'✔ في السجل — تم الانتهاء':'⚠ في السجل — ناقصة';sp[0].append(bd)}}sp[1].append(r[c.branch]||'—');sp[2].append(r[c.station]||'—');{const ne=noteEl(noteOf(r[c.estimate]));if(ne)d.append(ne)}
   d.title='اضغط لاعتماد المقايسة';d.onclick=()=>{box.querySelectorAll('.res').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');chosen=r;$('approve').disabled=false;$('approve').click()};
   box.append(d)});

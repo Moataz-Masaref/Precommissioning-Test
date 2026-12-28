@@ -20,6 +20,10 @@ function recStatus(r){
  OKF.forEach(([k,l])=>{const v=r[k]||'';if(v!=='OK')miss.push(l+(v==='NOT OK'?' (NOT OK)':''))});
  return {miss,untested,req,complete:!miss.length&&!untested.length}}
 function wtCode(s){s=String(s||'').trim();const m=/-\s*(\d{2,4})/.exec(s);return m?m[1]:s}
+/* نوع أمر العمل بالاسم كامل، من ملف المقايسات أو من كود السجل */
+function wtTidy(s){return String(s||'').replace(/\s+/g,' ').trim()}
+var WTN=null;function wtName(code){code=String(code||'').trim();if(!code)return '';if(!WTN||WTN.rows!==dataRows){const m=new Map(),c=cols();if(c.wtype)dataRows.forEach(r=>{const t=wtTidy(r[c.wtype]),k=(/^\d{2,4}/.exec(t)||/\d{2,4}/.exec(t)||[''])[0];if(k&&!m.has(k))m.set(k,t)});WTN={rows:dataRows,m}}return WTN.m.get(code)||code}
+function wtOf(est,rec){const r=xlRowOf(est),c=cols(),t=r&&c.wtype?wtTidy(r[c.wtype]):'';return t||wtName((rec||LOG[est]||LVREG[est]||{}).wtype)}
 function xlRow(est){if(!est||!dataRows.length)return null;const c=cols();return xlIndex(c.estimate).raw.get(String(est).trim())||null}
 /* فهرس بأرقام المقايسات بدل اللف على الملف كله مع كل بحث */
 var XLI=null;function xlIndex(col){if(XLI&&XLI.rows===dataRows&&XLI.col===col&&XLI.n===dataRows.length)return XLI;const raw=new Map(),key=new Map();dataRows.forEach(r=>{const v=String(r[col]||'').trim(),k=eqKey(r[col]);if(!raw.has(v))raw.set(v,r);if(!key.has(k))key.set(k,r)});return XLI={rows:dataRows,col,n:dataRows.length,raw,key}}
@@ -126,7 +130,7 @@ function renderSearch(){
  const q=$('lgq').value.trim(),res=$('lgres');res.replaceChildren();if(!q)return;
  const hit=Object.values(LOG).filter(l=>matchVals([l.est,l.branch,l.station],q));
  hit.slice(0,8).forEach(l=>{const s=recStatus(l),d=document.createElement('div');d.className='sres '+(s.complete?'full':'part');
-  const a=document.createElement('div');a.innerHTML='<b></b><small></small>';a.children[0].textContent='المقايسة '+l.est;a.children[1].textContent='الكود: '+(l.branch||'—')+' · المحطة: '+(l.station||'—')+(l.region?' · '+l.region:'');
+  const a=document.createElement('div');a.innerHTML='<b></b><small></small>';a.children[0].textContent='المقايسة '+l.est;a.children[1].textContent='الكود: '+(l.branch||'—')+' · المحطة: '+(l.station||'—')+(l.region?' · '+l.region:'');{const w=wtOf(l.est,l);if(w){const z=document.createElement('small');z.textContent=w;a.append(z)}}
   const m=document.createElement('div');
   if(s.complete){m.textContent='كل البيانات مكتملة وتم الأختبار لكل المعدات'}
   else{const p=[];if(s.untested.length)p.push('⚠ معدات لم تُختبر: '+s.untested.join('، '));if(s.miss.length)p.push('ناقص: '+s.miss.join('، '));m.className='why';m.textContent=p.join(' — ')}
@@ -135,7 +139,7 @@ function renderSearch(){
  const cc=cols(),inLog=new Set(Object.values(LOG).map(l=>l.est)),xs=[];for(const r of dataRows)if(matchVals([r[cc.estimate],r[cc.branch],r[cc.station]],q)&&!inLog.has(String(r[cc.estimate]||'').trim())&&xs.push(r)>=3)break;
  if(!hit.length){const d=document.createElement('div');d.className='lgbanner no';d.textContent='✘ مفيش تسجيل للمقايسة دي — لم يتم الاختبار/الإدخال';res.append(d)}
  xs.slice(0,3).forEach(r=>{const x=xlInfo(r),d=document.createElement('div');d.className='lgbanner maybe';d.innerHTML='<span></span><small></small><button></button>';
-  d.children[0].textContent='موجودة في ملف المقايسات: '+x.est;d.children[1].textContent='الكود: '+(x.branch||'—')+' · المحطة: '+(x.station||'—')+' · '+(x.region||'');
+  d.children[0].textContent='موجودة في ملف المقايسات: '+x.est;d.children[1].textContent='الكود: '+(x.branch||'—')+' · المحطة: '+(x.station||'—')+' · '+(x.region||'')+(wtTidy(r[cc.wtype])?' · '+wtTidy(r[cc.wtype]):'');
   const bt=d.querySelector('button');bt.textContent='إضافتها للسجل';bt.onclick=()=>{ED={mode:'add',rec:Object.assign(blankRec(),x),orig:null};renderEditor();edModal('edcard',true);$('ed_est').parentElement.classList.add('autof');$('edcard').scrollIntoView({behavior:'smooth'})};res.append(d)})}
 /* بيترسم الظاهر بس: كروت على الموبايل أو جدول على الكمبيوتر، و100 مقايسة في المرة */
 const CARDS=matchMedia('(max-width:700px)'),CAP={mv:{k:'',n:100},lv:{k:'',n:100}};

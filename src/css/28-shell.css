@@ -200,3 +200,7 @@ html.vt #side{view-transition-name:side}
 .geo-m .svbox{width:min(640px,100%);margin-top:6vh;max-height:84vh;overflow:auto}.geo-h{display:flex;align-items:center;justify-content:space-between}.geo-h h2{margin:0!important}.geo-m h3{font-size:16px;margin:18px 0 2px;color:var(--txt)}
 .geo-r{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 2px}.geo-r>div{flex:1;min-width:0}.geo-r b{font-size:16px;color:var(--txt)}.geo-r b small{margin-inline-start:9px;color:var(--act);font-weight:700;font-size:14px}.geo-r p{font-size:14px}.geo-r.bad>div>p:first-of-type{color:var(--bad-t);font-weight:600}
 .geo-x{display:flex;flex-wrap:wrap;gap:2px 8px}.geo-x bdi{overflow-wrap:anywhere}.geo-x strong{color:var(--txt)}.geo-r .v-map{width:auto;padding:0 14px;flex:none}.geo-n{border-top:1px solid var(--line);margin-top:10px!important;padding-top:10px}
+.sm-pick .sm-cd{display:block;font-size:16px;font-weight:700;color:var(--act);line-height:1.5}.sm-pick .sm-wt{color:var(--txt)}.sm-h h2{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.sm-hc{font-size:.68em;font-weight:700;color:rgba(255,255,255,.88)}
+/* نوع أمر العمل في نتايج البحث */
+.res.wt,.lvresults .res.wt{grid-template-columns:1.15fr .8fr .9fr 2fr}
+@media (max-width:700px){.res.wt,.lvresults .res.wt{grid-template-columns:1.2fr 1fr 1fr;gap:6px 10px}.res.wt>*:nth-child(3){display:block}.res.wt>*:nth-child(4){grid-column:1/-1}}

@@ -68,7 +68,7 @@ function lvAdd(row){
 function lvSearch(){
  const q=$('lvq').value,box=$('lvres');box.replaceChildren();if(!norm(q))return;
  const hits=lvRows.filter(r=>{const x=lvInfo(r);return matchVals([x.est,x.branch,x.station],q)});
- hits.slice(0,25).forEach(r=>{const x=lvInfo(r),d=document.createElement('div');d.className='res';d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>المحطة / المنطقة</small></span>';
+ hits.slice(0,25).forEach(r=>{const x=lvInfo(r),d=document.createElement('div');d.className='res wt';d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>المحطة / المنطقة</small></span><span><small>نوع أمر العمل</small></span>';sp3(d,wtName(wtTidy(x.wtype))||wtOf(x.est,x));
   d.children[0].append(x.est||'—');d.children[1].append(x.branch||'—');d.children[2].append((x.station||'—')+(x.region?' · '+x.region:''));
   if(lvForms.some(z=>z.key===x.est)){const b=document.createElement('span');b.className='bdg bl ok';b.textContent='✔ مضاف';d.children[0].append(b)}
   d.onclick=()=>lvAdd(r);box.append(d)});
@@ -319,7 +319,7 @@ function lvrRender(){
  $('lvrEmpty').classList.toggle('hidden',!!rows.length)}
 function lvrSearch(){
  const q=$('lvrq').value,box=$('lvrres');box.replaceChildren();if(!norm(q))return;
- const mk=(x,badge,cls,fn)=>{const d=document.createElement('div');d.className='res';d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>المحطة / المنطقة</small></span>';
+ const mk=(x,badge,cls,fn)=>{const d=document.createElement('div');d.className='res wt';d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>المحطة / المنطقة</small></span><span><small>نوع أمر العمل</small></span>';sp3(d,wtName(wtTidy(x.wtype))||wtOf(x.est,x));
   d.children[0].append(x.est||'—');d.children[1].append(x.branch||'—');d.children[2].append((x.station||'—')+(x.region?' · '+x.region:''));
   const b=document.createElement('span');b.className='bdg '+cls;b.textContent=badge;d.children[0].append(b);d.onclick=fn;box.append(d)};
  Object.values(LVREG).filter(r=>matchVals([r.est,r.branch,r.station],q)).slice(0,8).forEach(r=>{const s=lvrStatus(r);mk(r,s.complete?'✔ مكتمل':'⚠ ناقص','bl '+(s.complete?'ok':'bad'),()=>lvrOpen(r,'edit'))});
