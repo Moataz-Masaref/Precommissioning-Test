@@ -22,8 +22,8 @@ function clxXlFields(a){const c=cols();return {region:String(a[c.region]||'').tr
 function clxXlMap(rows){const m={},c=cols();(rows||[]).forEach(r=>{const k=eqKey(r[c.estimate]);if(k)m[k]=clxXlFields(r)});return m}
 function clxFromExcel(oldMap,force){let n=0;if(!dataRows||!dataRows.length)return 0;const nw=clxXlMap(dataRows),from=ymd(wkStartOf(new Date()));
  wkItems().forEach(x=>{const k=eqKey(x.est),nv=nw[k];if(!nv)return;if(!force&&x.date&&x.date<from)return;const ov=(oldMap||{})[k];
-  const ch=Object.keys(nv).filter(f=>nv[f]&&String(x[f]||'')!==nv[f]&&(force||!x[f]||(ov&&String(x[f]||'')===ov[f])));if(!ch.length)return;
-  const y=Object.assign({},x);ch.forEach(f=>y[f]=nv[f]);if(ch.includes('coords')&&(force||!x.link||(ov&&x.link===buildLink('',ov.coords))))y.link=buildLink('',nv.coords);
+  const eq=(f,p,q)=>String(p||'')===String(q||'')||(f==='coords'&&!!geoOf(p)&&geoOf(p)===geoOf(q)),ch=Object.keys(nv).filter(f=>nv[f]&&!eq(f,x[f],nv[f])&&(force||!x[f]||(ov&&eq(f,x[f],ov[f]))));if(!ch.length)return;
+  const y=Object.assign({},x);ch.forEach(f=>y[f]=nv[f]);if(ch.includes('coords')&&(force||!x.link||(ov&&x.link===buildLink('',ov.coords))||(x.coords&&geoLink(x.link)===geoOf(x.coords))))y.link=buildLink('',nv.coords);
   const key=y.key;delete y.key;delete y.ts;svPut({key,kind:'clx',est:y.est,branch:y.branch||'',station:y.station||'',label:JSON.stringify(y)},y);n++});
  if(n){try{if(!$('wkModal').classList.contains('hidden'))wkRender()}catch(e){}}return n}
 function clxNextDay(base){const d=base?new Date(base+'T00:00'):new Date();d.setDate(d.getDate()+1);while(d.getDay()===5)d.setDate(d.getDate()+1);return ymd(d)}
@@ -34,7 +34,7 @@ function clxStrip(){const box=$('clxDays'),add=$('clxAddDay');if(!box)return;con
  E.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='ghost sm'+(x.key===cur?' on':'');
   b.textContent=x.date?WK_DAYS[new Date(x.date+'T00:00').getDay()]+' '+fmtDate(x.date)+(x.time?' · '+fmtTime(x.time):''):'من غير تاريخ';
   b.onclick=()=>{CLX.key=x.key;['date','time','desc'].forEach(k=>{M[k]=x[k]||'';EDITED[k]=!!x[k];const i=document.querySelector('#mfields .mf[data-k='+k+'] input');if(i)i.value=M[k]});paintMsg();toast('✎ بتعدّل كليشة يوم '+(x.date?fmtDate(x.date):'من غير تاريخ'))};box.append(b)})}
-function clxParse(x){try{const d=JSON.parse(x.label||'{}');d.key=x.key;d.ts=x.ts||0;d.coords=coClean(d.coords);if(linkBad(d.link))d.link=buildLink('',d.coords);return d.est?d:null}catch(e){return null}}
+function clxParse(x){try{const d=JSON.parse(x.label||'{}');d.key=x.key;d.ts=x.ts||0;coPair(d);return d.est?d:null}catch(e){return null}}
 var WK={start:null,remote:null};
 try{const c=JSON.parse(localStorage.getItem('secpc:svcache')||'null');if(c&&Array.isArray(c.l)){WK.remote=c.l;svRemote=c.l;svRemoteAt=c.t||0}}catch(e){}
 function wkStartOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+1)%7));return x} // الأسبوع من السبت

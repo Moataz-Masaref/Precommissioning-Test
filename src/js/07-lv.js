@@ -10,7 +10,7 @@ function lvStoreSave(){lsSet('secpc:lvforms',JSON.stringify({s:lvSel,f:lvForms})
 function lvStoreLoad(){let old=null;try{old=JSON.parse(localStorage.getItem('secpc:lvdata')||'null');const f=JSON.parse(localStorage.getItem('secpc:lvforms')||'null');if(f){lvForms=f.f||[];lvSel=f.s||null}}catch(e){}
  const use=d=>{if(!d||lvRows.length||lvFileName)return false;lvFileName=d.f||'';lvHeaders=d.h||[];lvRows=d.r||[];return true};
  if(old){use(old);idbSet('lvdata',old).then(()=>{LVD_SAVED=lvRows;try{localStorage.removeItem('secpc:lvdata')}catch(e){}}).catch(()=>{});return}   /* ترحيل من النسخ القديمة */
- idbGet('lvdata').then(d=>{if(use(d)){LVD_SAVED=lvRows;lvRender()}}).catch(()=>{})}
+ idbGet('lvdata').then(d=>{if(use(d)){geoLv();LVD_SAVED=lvRows;lvRender()}}).catch(()=>{})}
 const LVCOL_C=new WeakMap();
 function lvCol(k){let m=LVCOL_C.get(lvHeaders);if(!m)LVCOL_C.set(lvHeaders,m={});return k in m?m[k]:(m[k]=lvColFind(k))}
 function lvColFind(k){return lvHeaders.find(h=>LV_KEYS[k].some(x=>norm(h)===norm(x)))||lvHeaders.find(h=>LV_KEYS[k].some(x=>norm(h).includes(norm(x))))}
@@ -27,13 +27,14 @@ function lvLoadGrid(grid,name){
  if(idx<0)throw Error('مش لاقي عمود «العنوان» (رقم المقايسة) في أول شيت');
  lvHeaders=grid[idx].map((v,i)=>String(v).trim()||'عمود '+i);
  lvRows=grid.slice(idx+1).filter(r=>r.some(v=>String(v).trim())).map(r=>Object.fromEntries(lvHeaders.map((h,i)=>[h,String(r[i]??'').trim()])));
+ geoLv();
  lvFileName=name||'';lvStoreSave();lvRender();
  const miss=['est','branch','station'].filter(k=>!lvCol(k));
  lvNote('تم تحميل '+lvRows.length+' صف.'+(miss.length?' ⚠ أعمدة مش لاقيها: '+miss.map(k=>LV_KEYS[k][0]).join('، '):''),miss.length?'bad':'good')}
 async function lvReadFile(file){
  try{await libs;if(typeof XLSX==='undefined')throw Error('مكتبة قراءة Excel غير متاحة، اتصل بالإنترنت');
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
-  lvLoadGrid(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'}),file.name);try{localStorage.setItem('secpc:lvsrc','file')}catch(e){}lvdSt('📂 LV شغال على الملف اللي اخترته — دوس «☁ من الدرايف» لو عايز ترجع لملف الدرايف.')
+  lvLoadGrid(XLSX.utils.sheet_to_json(xlLinks(wb.Sheets[wb.SheetNames[0]]),{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'}),file.name);try{localStorage.setItem('secpc:lvsrc','file')}catch(e){}lvdSt('📂 LV شغال على الملف اللي اخترته — دوس «☁ من الدرايف» لو عايز ترجع لملف الدرايف.')
  }catch(e){lvNote('خطأ: '+e.message,'bad')}}
 let lvType='';try{lvType=localStorage.getItem('secpc:lvtype')||''}catch(e){}
 const LV_EQMAP={'MP':'MP','MP800':'Panel 800','PANEL':'LV Panel','LV Cable':'LV Cable'};

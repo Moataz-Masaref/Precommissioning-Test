@@ -3,7 +3,7 @@ async function readFile(file){
  try{
   await libs; if(typeof XLSX==='undefined')throw Error('مكتبة قراءة Excel غير متاحة، اتصل بالإنترنت');
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
-  const sheet=wb.Sheets[wb.SheetNames[0]];
+  const sheet=xlLinks(wb.Sheets[wb.SheetNames[0]]);
   loadGrid(XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false}),file.name);
  }catch(err){note('خطأ: '+err.message,'bad')}
 }
@@ -13,12 +13,14 @@ function loadGrid(grid,name,o){o=o||{};let oldXl=null;try{oldXl=clxXlMap(dataRow
  if(idx<0)throw Error('لم أجد صف عناوين المقايسات في أول شيت');
  headers=grid[idx].map((v,i)=>String(v).trim()||'عمود '+i);
  dataRows=grid.slice(idx+1).filter(r=>r.some(v=>String(v).trim())).map(r=>Object.fromEntries(headers.map((h,i)=>[h,String(r[i]??'').trim()])));
+ const geo=geoMv();
  if(!o.silent){chosen=approved=null;$('search').focus()}$('search').disabled=false;$('dropTitle').textContent='✔ '+name+(o.drive?' (من الدرايف)':'');
  note((o.drive?'☁ اتحدّث ملف المقايسات من الدرايف: ':'')+'تم تحميل '+dataRows.length+' صف. ابحث برقم المقايسة أو الكود الداخلي أو رقم المحطة.','good');
- try{idbSet('mvdata',{f:name,h:headers,r:dataRows,t:Date.now(),dt:o.dt||0}).catch(()=>{})}catch(e){}try{if(window.bcRefresh)bcRefresh()}catch(e){}
+ try{idbSet('mvdata',{f:name,h:headers,r:dataRows,t:Date.now(),dt:o.dt||0,geo}).catch(()=>{})}catch(e){}try{if(window.bcRefresh)bcRefresh()}catch(e){}
  {const nb=logBackfill();if(nb)note('تم تحميل '+dataRows.length+' صف، وكمّلت بيانات '+nb+' مقايسة في السجل.','good')}renderLog();
  try{const nc=clxFromExcel(oldXl);if(nc)note('📅 اتحدّثت بيانات '+nc+' كليشة في جدول الأسبوع من ملف المقايسات الجديد.','good')}catch(e){}
- if(!o.silent&&$('search').value)try{$('search').oninput()}catch(e){}}
+ if(!o.silent&&$('search').value)try{$('search').oninput()}catch(e){}
+ geoDone(geo)}
 /* ☁ ملف المقايسات من فولدر على Google Drive: الأداة بتسحب أحدث ملف لوحدها */
 var XLD={busy:false,last:0};try{XLD.t=Number(localStorage.getItem('secpc:xldt')||0)}catch(e){XLD.t=0}
 function xldSt(t,link){const e=$('xlDriveSt');if(e){e.textContent=t||'';if(link){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent=' 📂 افتح الفولدر';e.appendChild(a)}e.classList.toggle('hidden',!t)}}
@@ -36,7 +38,7 @@ async function xlDriveCheck(force,which){if(XLD.busy||!SYNC_URL||!navigator.onLi
   if(!needMV&&!needLV){xldSt(okT);if(lvSrc()!=='file')lvdSt(okT);return}
   (needMV?xldSt:lvdSt)('☁ بيحمّل '+f.name+' من الدرايف…');const j=await (await fetchT(svUrl('xl=get'),null,60000)).json();if(!j.ok)throw Error(j.error||'');
   let grid=j.grid,lvGrid=j.grid;if(!grid){await libs;if(typeof XLSX==='undefined')throw Error('مكتبة قراءة Excel غير متاحة');const bin=atob(j.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-   const wb=XLSX.read(u,{type:'array'}),sh=wb.Sheets[wb.SheetNames[0]];grid=XLSX.utils.sheet_to_json(sh,{header:1,defval:'',raw:false});lvGrid=XLSX.utils.sheet_to_json(sh,{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'})}
+   const wb=XLSX.read(u,{type:'array'}),sh=xlLinks(wb.Sheets[wb.SheetNames[0]]);grid=XLSX.utils.sheet_to_json(sh,{header:1,defval:'',raw:false});lvGrid=XLSX.utils.sheet_to_json(sh,{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'})}
   const doneT='☁ آخر ملف من الدرايف: '+j.name+' · '+fmtDate(ymd(new Date(j.t)));
   if(needMV){loadGrid(grid,j.name,{silent:true,drive:true,dt:j.t});XLD.t=j.t;try{localStorage.setItem('secpc:xldt',String(j.t))}catch(e){}xldSt(doneT);if(force||dataRows.length)toast('☁ ملف المقايسات اتحدّث من الدرايف ('+dataRows.length+' صف)')}
   if(needLV){try{lvLoadGrid(lvGrid,j.name+' (من الدرايف)');try{localStorage.setItem('secpc:lvdt',String(j.t));localStorage.setItem('secpc:lvsrc','drive')}catch(e){}lvdSt(doneT);if(forLv)toast('☁ ملف LV اتحدّث من الدرايف ('+lvRows.length+' صف)')}catch(e){lvdSt('⚠ ملف الدرايف مش مناسب لـ LV: '+e.message)}}}

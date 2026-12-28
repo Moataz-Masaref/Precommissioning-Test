@@ -77,7 +77,7 @@ async function readFile(file){
  try{
   await libs; if(typeof XLSX==='undefined')throw Error('مكتبة قراءة Excel غير متاحة، اتصل بالإنترنت');
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
-  const sheet=wb.Sheets[wb.SheetNames[0]];
+  const sheet=xlLinks(wb.Sheets[wb.SheetNames[0]]);
   loadGrid(XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false}),file.name);
  }catch(err){note('خطأ: '+err.message,'bad')}
 }
@@ -87,12 +87,14 @@ function loadGrid(grid,name,o){o=o||{};let oldXl=null;try{oldXl=clxXlMap(dataRow
  if(idx<0)throw Error('لم أجد صف عناوين المقايسات في أول شيت');
  headers=grid[idx].map((v,i)=>String(v).trim()||'عمود '+i);
  dataRows=grid.slice(idx+1).filter(r=>r.some(v=>String(v).trim())).map(r=>Object.fromEntries(headers.map((h,i)=>[h,String(r[i]??'').trim()])));
+ const geo=geoMv();
  if(!o.silent){chosen=approved=null;$('search').focus()}$('search').disabled=false;$('dropTitle').textContent='✔ '+name+(o.drive?' (من الدرايف)':'');
  note((o.drive?'☁ اتحدّث ملف المقايسات من الدرايف: ':'')+'تم تحميل '+dataRows.length+' صف. ابحث برقم المقايسة أو الكود الداخلي أو رقم المحطة.','good');
- try{idbSet('mvdata',{f:name,h:headers,r:dataRows,t:Date.now(),dt:o.dt||0}).catch(()=>{})}catch(e){}try{if(window.bcRefresh)bcRefresh()}catch(e){}
+ try{idbSet('mvdata',{f:name,h:headers,r:dataRows,t:Date.now(),dt:o.dt||0,geo}).catch(()=>{})}catch(e){}try{if(window.bcRefresh)bcRefresh()}catch(e){}
  {const nb=logBackfill();if(nb)note('تم تحميل '+dataRows.length+' صف، وكمّلت بيانات '+nb+' مقايسة في السجل.','good')}renderLog();
  try{const nc=clxFromExcel(oldXl);if(nc)note('📅 اتحدّثت بيانات '+nc+' كليشة في جدول الأسبوع من ملف المقايسات الجديد.','good')}catch(e){}
- if(!o.silent&&$('search').value)try{$('search').oninput()}catch(e){}}
+ if(!o.silent&&$('search').value)try{$('search').oninput()}catch(e){}
+ geoDone(geo)}
 /* ☁ ملف المقايسات من فولدر على Google Drive: الأداة بتسحب أحدث ملف لوحدها */
 var XLD={busy:false,last:0};try{XLD.t=Number(localStorage.getItem('secpc:xldt')||0)}catch(e){XLD.t=0}
 function xldSt(t,link){const e=$('xlDriveSt');if(e){e.textContent=t||'';if(link){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent=' 📂 افتح الفولدر';e.appendChild(a)}e.classList.toggle('hidden',!t)}}
@@ -110,7 +112,7 @@ async function xlDriveCheck(force,which){if(XLD.busy||!SYNC_URL||!navigator.onLi
   if(!needMV&&!needLV){xldSt(okT);if(lvSrc()!=='file')lvdSt(okT);return}
   (needMV?xldSt:lvdSt)('☁ بيحمّل '+f.name+' من الدرايف…');const j=await (await fetchT(svUrl('xl=get'),null,60000)).json();if(!j.ok)throw Error(j.error||'');
   let grid=j.grid,lvGrid=j.grid;if(!grid){await libs;if(typeof XLSX==='undefined')throw Error('مكتبة قراءة Excel غير متاحة');const bin=atob(j.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-   const wb=XLSX.read(u,{type:'array'}),sh=wb.Sheets[wb.SheetNames[0]];grid=XLSX.utils.sheet_to_json(sh,{header:1,defval:'',raw:false});lvGrid=XLSX.utils.sheet_to_json(sh,{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'})}
+   const wb=XLSX.read(u,{type:'array'}),sh=xlLinks(wb.Sheets[wb.SheetNames[0]]);grid=XLSX.utils.sheet_to_json(sh,{header:1,defval:'',raw:false});lvGrid=XLSX.utils.sheet_to_json(sh,{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'})}
   const doneT='☁ آخر ملف من الدرايف: '+j.name+' · '+fmtDate(ymd(new Date(j.t)));
   if(needMV){loadGrid(grid,j.name,{silent:true,drive:true,dt:j.t});XLD.t=j.t;try{localStorage.setItem('secpc:xldt',String(j.t))}catch(e){}xldSt(doneT);if(force||dataRows.length)toast('☁ ملف المقايسات اتحدّث من الدرايف ('+dataRows.length+' صف)')}
   if(needLV){try{lvLoadGrid(lvGrid,j.name+' (من الدرايف)');try{localStorage.setItem('secpc:lvdt',String(j.t));localStorage.setItem('secpc:lvsrc','drive')}catch(e){}lvdSt(doneT);if(forLv)toast('☁ ملف LV اتحدّث من الدرايف ('+lvRows.length+' صف)')}catch(e){lvdSt('⚠ ملف الدرايف مش مناسب لـ LV: '+e.message)}}}
@@ -489,12 +491,20 @@ function cleanConsultant0(s){return String(s||'').replace(/شركة\s*تطوير
 function coClean(v){v=String(v==null?'':v).trim();return /^[0٠\s.,،-]*$/.test(v)?'':v}
 /* أي شكل للإحداثيات (فاصلة، مسافة، درجات ودقايق، أرقام عربي) ← «خط العرض,خط الطول» أو فاضي لو مش مفهومة */
 function geoOf(v){v=coClean(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.');if(!v)return '';const r=coParse(v);if(r.ok)return r.lat+','+r.lng;
- const D=[...v.matchAll(/(\d{1,3})\s*°\s*(\d{1,2})\s*['’′]\s*(\d{1,2}(?:\.\d+)?)?/g)].map(m=>+(+m[1]+m[2]/60+(m[3]||0)/3600).toFixed(6));if(D.length===2){const q=coParse(D.join(','));if(q.ok)return q.lat+','+q.lng}return ''}
+ const D=[...v.matchAll(/(\d{1,3})\s*°\s*(\d{1,2})\s*['’′]\s*(\d{1,2}(?:\.\d+)?)?/g)].map(m=>+(+m[1]+m[2]/60+(m[3]||0)/3600).toFixed(6));if(D.length===2){const q=coParse(D.join(','));if(q.ok)return q.lat+','+q.lng}
+ /* أرقام اتكتبت غلط: لازقة في بعض، أو الفاصلة العشرية فاصلة عادية، أو العلامة العشرية واقعة، أو معاها كلام */
+ const s=v.replace(/[^\d.,،;\s]/g,' ').trim(),T=[];let m;
+ if(m=/^(\d{2}\.\d+)[\s.,،;]*(\d{2}\.\d+)$/.exec(s))T.push([m[1],m[2]]);
+ if(m=/^(\d{2})\s*[,،]\s*(\d{2,9})\s*[,،;\s]\s*(\d{2})\s*[,،]\s*(\d{2,9})$/.exec(s))T.push([m[1]+'.'+m[2],m[3]+'.'+m[4]]);
+ const w=s.split(/[\s,،;]+/).filter(Boolean);if(w.length===2)T.push(w.map(x=>/^\d{6,10}$/.test(x)?x.slice(0,2)+'.'+x.slice(2):x));
+ for(const x of T){const q=coParse(x.join(','));if(q.ok)return q.lat+','+q.lng}return ''}
+/* إحداثيات ولينك الكليشة المحفوظة: معكوسة تتعدل، واللينك يمشي على الإحداثيات */
+function coPair(o){o.coords=coClean(o.coords);const g=geoOf(o.coords);if(g&&!geoTidy(o.coords,g))o.coords=g.replace(',',', ');const q=linkQ(o.link);if(linkBad(o.link)||(g&&q!=null&&/^[\d٠-٩\s.,،-]*$/.test(q)&&!geoLinkOk(o.link,g)))o.link=buildLink('',o.coords);return o}
 /* اللي جوه لينك خرايط جوجل: مكان مكتوب بالأرقام، ولو الأرقام غلط (زي 0) يبقى اللينك مكسور */
 function linkQ(l){const m=/^https?:\/\/(?:www\.|maps\.)?google\.[a-z.]+\/(?:maps\/?)?(?:search\/([^/?]*)\/?$|(?:search\/)?\?(?:.*&)?(?:q|query)=([^&]*))/i.exec(String(l||'').trim());if(!m)return null;try{return decodeURIComponent((m[1]||m[2]||'').replace(/\+/g,' '))}catch(e){return m[1]||m[2]||''}}
 function linkBad(l){const q=linkQ(l);return q!=null&&/^[\d٠-٩\s.,،-]*$/.test(q)&&!geoOf(q)}
 function buildLink(loc,coord){loc=String(loc||'').trim();if(linkBad(loc))loc='';const bad=!loc||/[\s"'°]/.test(loc);
- if(!bad)return loc;const g=geoOf(coord)||geoOf(linkQ(loc)||'');return g?'https://www.google.com/maps?q='+g:loc}
+ if(!bad&&!(linkQ(loc)!=null&&geoLink(loc)&&!geoLinkOk(loc,geoLink(loc))))return loc;const g=geoOf(coord)||geoOf(linkQ(loc)||'');return g?'https://www.google.com/maps?q='+g:loc}
 /* لينك الموقع من الإحداثية: بيتعمل لما الإحداثية تبقى مظبوطة */
 function coLink(v){const r=coParse(v);return r.ok?'https://www.google.com/maps?q='+r.lat+','+r.lng:''}
 function initMsg(){
@@ -504,7 +514,7 @@ function initMsg(){
   consultant:cleanConsultant(a[c.consultant]),reqNo:a[c.estimate]||'',district:a[c.region]||'',link:buildLink(a[c.loc],a[c.coord]),coords:coClean(a[c.coord]),notice:a[c.notice]||''};
  ['contractor','office','phone'].forEach(k=>{if(g[k])EDITED[k]=true});
  Object.keys(saved).forEach(k=>{M[k]=saved[k];EDITED[k]=true});
- M.coords=coClean(M.coords);if(linkBad(M.link))M.link=buildLink('',M.coords);
+ coPair(M);
  if(saved.coords&&!saved.link)M.link=coLink(saved.coords);
  renderMsg(true)}
 function onQtyChange(){}
@@ -868,7 +878,7 @@ function lvStoreSave(){lsSet('secpc:lvforms',JSON.stringify({s:lvSel,f:lvForms})
 function lvStoreLoad(){let old=null;try{old=JSON.parse(localStorage.getItem('secpc:lvdata')||'null');const f=JSON.parse(localStorage.getItem('secpc:lvforms')||'null');if(f){lvForms=f.f||[];lvSel=f.s||null}}catch(e){}
  const use=d=>{if(!d||lvRows.length||lvFileName)return false;lvFileName=d.f||'';lvHeaders=d.h||[];lvRows=d.r||[];return true};
  if(old){use(old);idbSet('lvdata',old).then(()=>{LVD_SAVED=lvRows;try{localStorage.removeItem('secpc:lvdata')}catch(e){}}).catch(()=>{});return}   /* ترحيل من النسخ القديمة */
- idbGet('lvdata').then(d=>{if(use(d)){LVD_SAVED=lvRows;lvRender()}}).catch(()=>{})}
+ idbGet('lvdata').then(d=>{if(use(d)){geoLv();LVD_SAVED=lvRows;lvRender()}}).catch(()=>{})}
 const LVCOL_C=new WeakMap();
 function lvCol(k){let m=LVCOL_C.get(lvHeaders);if(!m)LVCOL_C.set(lvHeaders,m={});return k in m?m[k]:(m[k]=lvColFind(k))}
 function lvColFind(k){return lvHeaders.find(h=>LV_KEYS[k].some(x=>norm(h)===norm(x)))||lvHeaders.find(h=>LV_KEYS[k].some(x=>norm(h).includes(norm(x))))}
@@ -885,13 +895,14 @@ function lvLoadGrid(grid,name){
  if(idx<0)throw Error('مش لاقي عمود «العنوان» (رقم المقايسة) في أول شيت');
  lvHeaders=grid[idx].map((v,i)=>String(v).trim()||'عمود '+i);
  lvRows=grid.slice(idx+1).filter(r=>r.some(v=>String(v).trim())).map(r=>Object.fromEntries(lvHeaders.map((h,i)=>[h,String(r[i]??'').trim()])));
+ geoLv();
  lvFileName=name||'';lvStoreSave();lvRender();
  const miss=['est','branch','station'].filter(k=>!lvCol(k));
  lvNote('تم تحميل '+lvRows.length+' صف.'+(miss.length?' ⚠ أعمدة مش لاقيها: '+miss.map(k=>LV_KEYS[k][0]).join('، '):''),miss.length?'bad':'good')}
 async function lvReadFile(file){
  try{await libs;if(typeof XLSX==='undefined')throw Error('مكتبة قراءة Excel غير متاحة، اتصل بالإنترنت');
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
-  lvLoadGrid(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'}),file.name);try{localStorage.setItem('secpc:lvsrc','file')}catch(e){}lvdSt('📂 LV شغال على الملف اللي اخترته — دوس «☁ من الدرايف» لو عايز ترجع لملف الدرايف.')
+  lvLoadGrid(XLSX.utils.sheet_to_json(xlLinks(wb.Sheets[wb.SheetNames[0]]),{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'}),file.name);try{localStorage.setItem('secpc:lvsrc','file')}catch(e){}lvdSt('📂 LV شغال على الملف اللي اخترته — دوس «☁ من الدرايف» لو عايز ترجع لملف الدرايف.')
  }catch(e){lvNote('خطأ: '+e.message,'bad')}}
 let lvType='';try{lvType=localStorage.getItem('secpc:lvtype')||''}catch(e){}
 const LV_EQMAP={'MP':'MP','MP800':'Panel 800','PANEL':'LV Panel','LV Cable':'LV Cable'};
@@ -1464,8 +1475,8 @@ function clxXlFields(a){const c=cols();return {region:String(a[c.region]||'').tr
 function clxXlMap(rows){const m={},c=cols();(rows||[]).forEach(r=>{const k=eqKey(r[c.estimate]);if(k)m[k]=clxXlFields(r)});return m}
 function clxFromExcel(oldMap,force){let n=0;if(!dataRows||!dataRows.length)return 0;const nw=clxXlMap(dataRows),from=ymd(wkStartOf(new Date()));
  wkItems().forEach(x=>{const k=eqKey(x.est),nv=nw[k];if(!nv)return;if(!force&&x.date&&x.date<from)return;const ov=(oldMap||{})[k];
-  const ch=Object.keys(nv).filter(f=>nv[f]&&String(x[f]||'')!==nv[f]&&(force||!x[f]||(ov&&String(x[f]||'')===ov[f])));if(!ch.length)return;
-  const y=Object.assign({},x);ch.forEach(f=>y[f]=nv[f]);if(ch.includes('coords')&&(force||!x.link||(ov&&x.link===buildLink('',ov.coords))))y.link=buildLink('',nv.coords);
+  const eq=(f,p,q)=>String(p||'')===String(q||'')||(f==='coords'&&!!geoOf(p)&&geoOf(p)===geoOf(q)),ch=Object.keys(nv).filter(f=>nv[f]&&!eq(f,x[f],nv[f])&&(force||!x[f]||(ov&&eq(f,x[f],ov[f]))));if(!ch.length)return;
+  const y=Object.assign({},x);ch.forEach(f=>y[f]=nv[f]);if(ch.includes('coords')&&(force||!x.link||(ov&&x.link===buildLink('',ov.coords))||(x.coords&&geoLink(x.link)===geoOf(x.coords))))y.link=buildLink('',nv.coords);
   const key=y.key;delete y.key;delete y.ts;svPut({key,kind:'clx',est:y.est,branch:y.branch||'',station:y.station||'',label:JSON.stringify(y)},y);n++});
  if(n){try{if(!$('wkModal').classList.contains('hidden'))wkRender()}catch(e){}}return n}
 function clxNextDay(base){const d=base?new Date(base+'T00:00'):new Date();d.setDate(d.getDate()+1);while(d.getDay()===5)d.setDate(d.getDate()+1);return ymd(d)}
@@ -1476,7 +1487,7 @@ function clxStrip(){const box=$('clxDays'),add=$('clxAddDay');if(!box)return;con
  E.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='ghost sm'+(x.key===cur?' on':'');
   b.textContent=x.date?WK_DAYS[new Date(x.date+'T00:00').getDay()]+' '+fmtDate(x.date)+(x.time?' · '+fmtTime(x.time):''):'من غير تاريخ';
   b.onclick=()=>{CLX.key=x.key;['date','time','desc'].forEach(k=>{M[k]=x[k]||'';EDITED[k]=!!x[k];const i=document.querySelector('#mfields .mf[data-k='+k+'] input');if(i)i.value=M[k]});paintMsg();toast('✎ بتعدّل كليشة يوم '+(x.date?fmtDate(x.date):'من غير تاريخ'))};box.append(b)})}
-function clxParse(x){try{const d=JSON.parse(x.label||'{}');d.key=x.key;d.ts=x.ts||0;d.coords=coClean(d.coords);if(linkBad(d.link))d.link=buildLink('',d.coords);return d.est?d:null}catch(e){return null}}
+function clxParse(x){try{const d=JSON.parse(x.label||'{}');d.key=x.key;d.ts=x.ts||0;coPair(d);return d.est?d:null}catch(e){return null}}
 var WK={start:null,remote:null};
 try{const c=JSON.parse(localStorage.getItem('secpc:svcache')||'null');if(c&&Array.isArray(c.l)){WK.remote=c.l;svRemote=c.l;svRemoteAt=c.t||0}}catch(e){}
 function wkStartOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+1)%7));return x} // الأسبوع من السبت
@@ -2311,7 +2322,7 @@ $('setClose').onclick=()=>$('setModal').classList.add('hidden');$('setModal').on
 
 lvStoreLoad();lvRender();lvTypePaint();
 /* ملف إكسيل المقايسات MV بيفضل محفوظ على الجهاز بعد ما تقفل التطبيق */
-idbGet('mvdata').then(d=>{if(!d||!Array.isArray(d.r)||dataRows.length)return;headers=d.h||[];dataRows=d.r;$('search').disabled=false;$('dropTitle').textContent='✔ '+(d.f||'ملف المقايسات');
+idbGet('mvdata').then(d=>{if(!d||!Array.isArray(d.r)||dataRows.length)return;headers=d.h||[];dataRows=d.r;const geo=geoMv();if(!d.geo&&geo.fix.length+geo.rev.length){d.geo=geo;idbSet('mvdata',d).catch(()=>{});geoDone(geo)}else geoDone(d.geo||geo,true);$('search').disabled=false;$('dropTitle').textContent='✔ '+(d.f||'ملف المقايسات');
  note('ملف المقايسات «'+(d.f||'')+'» محمّل ('+dataRows.length+' صف) — ابحث برقم المقايسة أو الكود الداخلي أو رقم المحطة، أو ارفع ملف أحدث.','good');try{if(window.bcRefresh)bcRefresh()}catch(e){}}).catch(()=>{});
 setTab('log');
 syncInit();
@@ -2830,7 +2841,7 @@ function mvAsk(o,to){const P=mvPlan(o,to),est=o.est,name=to==='fin'?'خلصت':S
  if(P.stop==='eq'||P.stop==='cab'){toast(P.stop==='eq'?'حدّد المعدات المطلوبة الأول':'اكتب عدد الكابلات الأول','bad',{label:'افتحها',fn:()=>vwGo('file',{est})});return}
  const m=el('div.svmodal.v-ask'),close=()=>m.remove(),yes=btn('','check','أيوه، سجّل',()=>{close();const k=o.regLv?'lv':'mv',u=P.rec.length?recEdit(k,est,x=>P.rec.forEach(f=>f(x)),'',true):null;P.marks.forEach(s=>pipeMark(est,s,true));vwDirty();toast('المقايسة '+est+' اتنقلت لـ «'+name+'»',undefined,{label:'تراجع',fn:()=>{if(u)u();P.marks.forEach(s=>pipeMark(est,s,false));vwDirty()}})});
  m.append(el('div.svbox',el('h2','نقل ',ltr(est),' لـ «'+name+'»؟'),el('p','هيتسجل:'),el('ul',...P.say.map(t=>el('li',t))),el('div.v-fb',yes,btn('ghost','','إلغاء',close))));m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};document.body.append(m);yes.focus()}
-function bdCard(o){const r=o.reg,k=o.regLv?'lv':'mv',eq=r?Object.keys(r.eq||{}).filter(e=>r.eq[e]):[],c=el('div.bd-card',el('button.bd-t',ltr(o.est),el('span',[o.regLv?'LV':'',o.station&&'محطة '+o.station,o.region].filter(Boolean).join('، ')||o.branch||'')),ageTag(o),eq.length>0&&el('div.bd-eq',...eq.map(e=>el('span'+(r.eq[e]==='done'?'.ok':''),eqAr(e)))));
+function bdCard(o){const r=o.reg,k=o.regLv?'lv':'mv',eq=r?Object.keys(r.eq||{}).filter(e=>r.eq[e]):[],cd=String(o.branch||(r&&r.branch)||'').trim(),c=el('div.bd-card',el('button.bd-t',ltr(o.est),cd&&el('b.bd-cd',ltr(cd)),el('span',[o.regLv?'LV':'',o.station&&'محطة '+o.station,o.region].filter(Boolean).join('، '))),ageTag(o),eq.length>0&&el('div.bd-eq',...eq.map(e=>el('span'+(r.eq[e]==='done'?'.ok':''),eqAr(e)))));
  c.querySelector('.bd-t').onclick=()=>{if(!c._drag)vwGo('file',{est:o.est,kind:k})};const i=STG.findIndex(x=>x[0]===o.cur),mv=btn('ghost bd-mv','','انقل',e=>popMenu(e.currentTarget,STG.slice(i+1).concat([['fin','خلصت']]).map(([s,t])=>['لـ «'+t+'»',()=>mvAsk(o,s)])));mv.setAttribute('aria-label','انقل المقايسة '+o.est);c.append(mv);bdDrag(c,o);return c}
 function bdDrag(c,o){c.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button||e.target.closest('.bd-mv'))return;const x0=e.clientX,y0=e.clientY;let g=null,over=null;const b=c.getBoundingClientRect();
   const mv=ev=>{if(!g){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<7)return;g=c.cloneNode(true);g.classList.add('bd-ghost');g.style.width=b.width+'px';document.body.append(g);c.classList.add('bd-src');c._drag=true;document.body.classList.add('bd-on')}
@@ -2892,3 +2903,46 @@ function cmdFind(raw){const q=cmdNorm(raw),out=[],add=(i,t,s,fn,sc)=>out.push({i
  window.cmdOpen=(q)=>{inp.value=q||'';m.classList.remove('hidden');paint();setTimeout(()=>inp.focus(),40)};
  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.code==='KeyK'){e.preventDefault();m.classList.contains('hidden')?cmdOpen():close()}})})();
 navPaint();
+/* ===================== معالجة الموقع والإحداثيات في ملف المقايسات =====================
+   بتشتغل على كل ملف بيتحمّل (الدرايف أو الجهاز، MV وLV). بتعدّل اللي جوه الأداة بس، الملف الأصلي مش بيتلمس */
+/* اللينك نفسه بيفتح على النقطة دي بالظبط؟ (مش معكوس ولا أرقامه لازقة) */
+function geoLinkOk(l,g){if(geoLink(l)!==g)return false;let u=l;try{u=decodeURIComponent(l.replace(/\+/g,' '))}catch(e){}if(/!3d[\d.]+!4d/.test(u))return true;const m=/(?:=|\/|loc:)\s*(\d{2}(?:\.\d+)?\s*,\s*\d{2}(?:\.\d+)?)/i.exec(u);return !!m&&geoTidy(m[1],g)}
+/* النقطة اللي جوه أي لينك خرايط */
+function geoLink(l){l=String(l||'').trim();if(!l)return '';if(!/^https?:\/\//i.test(l))return geoOf(l);let u=l;try{u=decodeURIComponent(l.replace(/\+/g,' '))}catch(e){}
+ const m=/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(u);if(m)return geoOf(m[1]+','+m[2]);
+ for(const re of [/[?&](?:q|query|destination|daddr|ll|sll|center|cbll|viewpoint)=([^&]*)/i,/\/(?:search|place|dir)\/([^/?@]*)/i,/@(-?\d+(?:\.\d+)?,\s*-?\d+(?:\.\d+)?)/]){const x=re.exec(u),g=x?geoOf(x[1]):'';if(g)return g}return ''}
+function geoKm(a,b){const [p,q]=[a,b].map(s=>s.split(',').map(Number)),r=Math.PI/180;return 6371*Math.hypot((p[0]-q[0])*r,(p[1]-q[1])*r*Math.cos((p[0]+q[0])/2*r))}
+/* مكتوبة صح أصلاً (العرض الأول وبينهم فاصلة)؟ سيبها بحروفها */
+function geoTidy(v,g){const m=/^\s*(\d{2}(?:\.\d+)?)\s*,\s*(\d{2}(?:\.\d+)?)\s*$/.exec(v);return !!m&&Number(m[1])+','+Number(m[2])===g}
+/* c={coord,loc,est,branch} أسماء الأعمدة. بترجّع تقرير: fix (اتصلحت) وrev (محتاجة مراجعة) وnone (من غير إحداثيات) */
+function geoClean(rows,c){const R={fix:[],rev:[],none:0,n:0};if(!rows||!rows.length||!c||(!c.coord&&!c.loc))return R;
+ const P=rows.map(r=>{const rc=String(c.coord?r[c.coord]||'':'').trim(),rl=String(c.loc?r[c.loc]||'':'').trim();return {r,rc,rl,a:geoOf(rc),b:geoLink(rl)}});
+ /* نص الملف: لو نقطة أبعد من 150 كم عن باقي المقايسات تبقى غالباً رقم مكتوب غلط */
+ const pts=P.map(p=>p.a||p.b).filter(Boolean).map(s=>s.split(',').map(Number)),md=i=>{const s=pts.map(p=>p[i]).sort((x,y)=>x-y);return s[s.length>>1]},mid=pts.length>=8?md(0)+','+md(1):'',far=g=>!!mid&&geoKm(g,mid)>150;
+ P.forEach(({r,rc,rl,a,b})=>{const has=!!coClean(rc),hl=!!rl&&!linkBad(rl)&&!/^[0٠\s]*$/.test(rl),who={est:String(r[c.est]||'').trim(),branch:String(c.branch?r[c.branch]||'':'').trim(),raw:rc,link:rl};
+  let g=a||b,why='',km=0;if(!g){if(has){R.rev.push(Object.assign(who,{why:'الإحداثيات مكتوبة بشكل مش مفهوم'}))}else if(!hl)R.none++;return}
+  R.n++;if(a&&b&&a!==b){km=geoKm(a,b);if(far(a)&&!far(b)){g=b;why='الإحداثيات كانت بعيدة، واتاخدت من اللينك'}}
+  const [la,ln]=g.split(','),out=la+', '+ln,sw=a&&g===a&&(()=>{const n=(rc.match(/\d+(?:\.\d+)?/g)||[]).map(Number);return n.length===2&&n[0]>=34&&n[1]<=33})();
+  if(c.coord&&!(g===a&&geoTidy(rc,g))){r[c.coord]=out;why=why||(!has?'كانت ناقصة، واتاخدت من اللينك':sw?'كانت معكوسة':a?'اتظبطت كتابتها':'كانت غلط، واتاخدت من اللينك')}
+  if(c.loc&&rl&&!geoLinkOk(rl,g)){r[c.loc]='https://www.google.com/maps?q='+g;if(!why&&(linkBad(rl)||b))why=b===g?'اللينك كان معكوس أو مكتوب غلط':'اللينك كان على مكان غلط';else if(!why&&!/^https?:/i.test(rl))why='اللينك كان ناقص'}
+  who.g=g;if(far(g)){R.rev.push(Object.assign(who,{why:'المكان بعيد '+Math.round(geoKm(g,mid))+' كم عن باقي المقايسات'}));return}
+  if(km>1&&!far(a)&&!far(b)){R.rev.push(Object.assign(who,{why:'الإحداثيات واللينك كانوا على مكانين بينهم '+(km<10?km.toFixed(1):Math.round(km))+' كم. الأداة مشيت على الإحداثيات'}));return}
+  if(why)R.fix.push(Object.assign(who,{why}))});
+ return R}
+var GEO=null;
+function geoMv(){const c=cols();return geoClean(dataRows,{coord:c.coord,loc:c.loc,est:c.estimate,branch:c.branch})}
+function geoLv(){const f=k=>lvHeaders.find(h=>norm(h)===norm(k));return geoClean(lvRows,{coord:lvCol('coords'),loc:f('الموقع')||f('رابط'),est:lvCol('est'),branch:lvCol('branch')})}
+/* لو الخانة مكتوب فيها كلمة زي «الموقع» وتحتها لينك، ناخد اللينك نفسه */
+function xlLinks(sh){try{Object.keys(sh).forEach(k=>{const x=sh[k];if(k[0]==='!'||!x||!x.l||!x.l.Target)return;const t=String(x.l.Target),s=String(x.w||x.v||'');if(/^https?:\/\/[^ ]*(google\.|goo\.gl)/i.test(t)&&!/^https?:/i.test(s)&&!geoOf(s)){x.t='s';x.v=x.w=t;delete x.r;delete x.h}})}catch(e){}return sh}
+function geoPaint(){const a=$('xlDriveSt');if(!a)return;let e=$('geoSt');if(!e){e=el('div.geo-st');e.id='geoSt';a.after(e)}const R=GEO;e.replaceChildren();e.classList.toggle('hidden',!R||!(R.fix.length+R.rev.length));if(!R||!(R.fix.length+R.rev.length))return;
+ e.append(elIc('pin',17),el('span',geoSay(R)),btn('ghost sm','','اعرضها',geoOpen))}
+function geoN(n){return nAr(n,'موقع واحد','موقعين','مواقع','موقع')}
+function geoSay(R){return [R.fix.length&&'اتصلح '+geoN(R.fix.length)+' في ملف المقايسات',R.rev.length&&geoN(R.rev.length)+' للمراجعة'].filter(Boolean).join('، و')}
+function geoDone(R,quiet){GEO=R;geoPaint();if(!quiet&&R.fix.length+R.rev.length)toast(geoSay(R),R.rev.length?'bad':undefined,{label:'اعرضها',fn:geoOpen})}
+function geoOpen(){const R=GEO;if(!R)return;const m=el('div.svmodal.v-ask.geo-m'),close=()=>m.remove(),x=btn('ghost','x','',close);x.setAttribute('aria-label','قفل');
+ const row=(o,bad)=>{const u=o.g?mapUrl('',o.g):'',d=el('div.geo-r'+(bad?'.bad':''),el('div',el('b',ltr(o.est||'—'),o.branch&&el('small',ltr(o.branch))),el('p',o.why),o.g&&geoTidy(o.raw,o.g)?el('p.geo-x',el('strong',ltr(o.raw))):el('p.geo-x',el('span',ltr(o.raw||'فاضية')),o.g&&el('span','بقت'),o.g&&el('strong',ltr(o.g.replace(',',', '))))));
+   if(u){const l=el('a.v-map',elIc('pin',17),'الخريطة');l.href=u;l.target='_blank';l.rel='noopener';d.append(l)}else if(o.est)d.append(btn('ghost','pen','اكتبها',()=>{close();estOpen(o.est,'msg')}));return d};
+ const b=el('div.svbox',el('div.geo-h',el('h2','مواقع ملف المقايسات'),x),el('p','التصليح جوه الأداة بس. الملف اللي على الدرايف زي ما هو.'));
+ if(R.rev.length)b.append(el('h3','محتاجة مراجعتك ('+R.rev.length+')'),...R.rev.slice(0,150).map(o=>row(o,true)));if(R.fix.length)b.append(el('h3','اتصلحت ('+R.fix.length+')'),...R.fix.slice(0,150).map(o=>row(o)));
+ if(R.fix.length>150||R.rev.length>150)b.append(el('p','معروض أول 150 من كل قايمة.'));if(R.none)b.append(el('p.geo-n','غير دول، '+R.none+' صف في الملف من غير إحداثيات خالص (فاضية أو 0).'));
+ m.append(b);m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};document.body.append(m);x.focus()}

@@ -64,7 +64,7 @@ $('setClose').onclick=()=>$('setModal').classList.add('hidden');$('setModal').on
 
 lvStoreLoad();lvRender();lvTypePaint();
 /* ملف إكسيل المقايسات MV بيفضل محفوظ على الجهاز بعد ما تقفل التطبيق */
-idbGet('mvdata').then(d=>{if(!d||!Array.isArray(d.r)||dataRows.length)return;headers=d.h||[];dataRows=d.r;$('search').disabled=false;$('dropTitle').textContent='✔ '+(d.f||'ملف المقايسات');
+idbGet('mvdata').then(d=>{if(!d||!Array.isArray(d.r)||dataRows.length)return;headers=d.h||[];dataRows=d.r;const geo=geoMv();if(!d.geo&&geo.fix.length+geo.rev.length){d.geo=geo;idbSet('mvdata',d).catch(()=>{});geoDone(geo)}else geoDone(d.geo||geo,true);$('search').disabled=false;$('dropTitle').textContent='✔ '+(d.f||'ملف المقايسات');
  note('ملف المقايسات «'+(d.f||'')+'» محمّل ('+dataRows.length+' صف) — ابحث برقم المقايسة أو الكود الداخلي أو رقم المحطة، أو ارفع ملف أحدث.','good');try{if(window.bcRefresh)bcRefresh()}catch(e){}}).catch(()=>{});
 setTab('log');
 syncInit();
