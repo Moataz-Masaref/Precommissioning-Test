@@ -86,7 +86,7 @@ function loadDraft(){draftFlush();try{const d=JSON.parse(localStorage.getItem(dr
 $('approve').onclick=()=>{
  if(!chosen)return;approved=chosen;values={};quantities={};selectedKey=null;
  const restored=loadDraft(),c=cols();
- $('approvedBadge').textContent='المقايسة: '+(approved[c.estimate]||'—');
+ $('approvedBadge').replaceChildren('المقايسة: '+(approved[c.estimate]||'—'),cdLine(approved[c.estimate],{branch:approved[c.branch]}));
  $('sumChips').innerHTML='';
  [['المقايسة',approved[c.estimate]],['الكود الداخلي',approved[c.branch]],['الاستشاري',approved[c.consultant]],['المحطة',approved[c.station]]].concat(c.coord?[['الإحداثيات',approved[c.coord]]]:[]).forEach(([k,v])=>{const s=document.createElement('span');s.className='chip';const b=document.createElement('b');b.textContent=k;s.append(b,v||'—');$('sumChips').append(s)});
  $('s1').classList.add('hidden');$('sum').classList.remove('hidden');$('s2').classList.remove('hidden');$('exportbar').classList.remove('hidden');

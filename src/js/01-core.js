@@ -69,6 +69,6 @@ function tickGet(k,fn){if(!TICK){TICK={};queueMicrotask(tickClear)}return k in T
 const colsFind=()=>({estimate:column(['العنوان','رقم المقايسة','المقايسة']),branch:column(['الكود الداخلي للفرع','رقم الكود الداخلي للفرع']),consultant:column(['الاستشاري','الأستشاري']),station:column(['رقم المحطة']),coord:column(['الاحداثيات','احداثيات','الإحداثيات','coordinates','coordinate']),region:column(['المنطقة','الحي']),loc:column(['الموقع','رابط']),wtype:column(['نوع أمر العمل','نوع العمل']),notice:column(['رقم الفصل','رقم الأشعار','الفصل'])});
 const SS_PREFIX='4100-KKS-';
 const FOOT_LBL={branch:'الكود الداخلي للفرع',consultant:'الاستشاري',station:'رقم المحطة'};
-function note(t,cls){const m=$('message');m.textContent=t;m.className='note '+(cls||'')}
+function note(t,cls){const m=$('message');m.textContent=cdText(t);m.className='note '+(cls||'')}
 function setStep(n){document.querySelectorAll('.step').forEach(s=>{const k=+s.dataset.s;s.classList.toggle('on',k===n);s.classList.toggle('done',k<n)})}
 

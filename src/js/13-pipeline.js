@@ -64,9 +64,9 @@ function ppRender(){const m=$('ppModal');if(!m||m.classList.contains('hidden'))r
  if(L2.length>PP.n){const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='اعرض كمان ('+(L2.length-PP.n)+')';b.onclick=()=>{PP.n+=60;ppRender()};L.append(b)}}
 function ppRefresh(){ppRender();const td=$('tdModal');if(td&&!td.classList.contains('hidden'))tdRender();const g=$('gsModal');if(g&&!g.classList.contains('hidden'))gsRender()}
 function ppRow(o){const r=document.createElement('div');r.className='pprow'+(PP.hl&&o.k===PP.hl?' hl':'');
- const h=document.createElement('div');h.className='pp-h';const b=document.createElement('b');b.textContent=o.est;h.append(b);
+ const h=document.createElement('div');h.className='pp-h';const b=document.createElement('b');b.textContent=o.est;h.append(b);const cdx=cdLine(o.est,o);
  if(o.lv){const t=document.createElement('span');t.className='eh-tag';t.textContent='LV';h.append(t)}
- const sm=document.createElement('small');sm.textContent=[o.branch,o.station&&'محطة '+o.station,o.region,o.consultant&&cleanConsultant(o.consultant)].filter(Boolean).join(' · ')||'—';h.append(sm);
+ h.append(cdx);const sm=document.createElement('small');const gq=$('gsModal'),sq=(gq&&!gq.classList.contains('hidden')&&norm($('gsQ').value))||norm(PP.q||'');sm.textContent=[sq&&wtOf(o.est,o.reg),o.station&&'محطة '+o.station,o.region,o.consultant&&cleanConsultant(o.consultant)].filter(Boolean).join(' · ')||'—';h.append(sm);
  {const ne=noteEl(o.reg&&o.reg.note);if(ne)h.append(ne)}
  const st=document.createElement('div');st.className='ppsteps';
  PIPE_ST.forEach(([k,ic,lb])=>{const d=document.createElement('button');d.type='button';d.className='ppst'+(o.done[k]?' d':o.cur===k?' c':'')+(o.man[k]?' m':'');

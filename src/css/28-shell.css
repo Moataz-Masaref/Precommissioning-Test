@@ -204,3 +204,9 @@ html.vt #side{view-transition-name:side}
 /* نوع أمر العمل في نتايج البحث */
 .res.wt,.lvresults .res.wt{grid-template-columns:1.15fr .8fr .9fr 2fr}
 @media (max-width:700px){.res.wt,.lvresults .res.wt{grid-template-columns:1.2fr 1fr 1fr;gap:6px 10px}.res.wt>*:nth-child(3){display:block}.res.wt>*:nth-child(4){grid-column:1/-1}}
+/* الكود الداخلي تحت رقم المقايسة في كل مكان */
+.cdl{display:block;font-size:.88em;font-weight:700;line-height:1.45;color:var(--act);direction:ltr;unicode-bidi:isolate;text-align:start}
+[dir=rtl] .cdl,body .cdl{text-align:right}
+.sm-h .cdl{color:rgba(255,255,255,.88);font-size:.66em}.sm-h h2{display:block!important}#vw .v-ht h2 .cdl{font-size:.62em}.v-ask h2 .cdl{font-size:.8em}
+#vw .v-id .cdl{font-size:15px}.pp-h .cdl{font-size:15px}.wk-row b .wk-ec{display:inline-flex;flex-direction:column;flex:none;color:inherit;font-size:inherit;min-width:0}.wk-row b .wk-ec .cdl{font-size:14.5px}
+#approvedBadge .cdl{color:inherit;opacity:.9}.v-ev .cd{font-size:.93em}

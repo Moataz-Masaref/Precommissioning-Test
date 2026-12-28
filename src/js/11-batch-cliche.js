@@ -26,7 +26,7 @@ function bcOpen(){const old=$('bcModal');if(old)old.remove();
  const close=()=>{m.remove();window.bcRefresh=null},ask=()=>{if(!SEL.size||confirm('المقايسات اللي اخترتها لسه ما اتحفظتش. تقفل من غير حفظ؟'))close()};m.querySelectorAll('[data-x]').forEach(b=>b.onclick=ask);m.addEventListener('click',e=>{if(e.target===m)ask()});
  function rowEl(c){const r=document.createElement('div');r.className='bcrow';const v=SEL.get(c.est);
   r.innerHTML='<div class="bcest"><b></b><small></small></div><label>التاريخ<input type="date" data-k="date"></label><label>الموعد<input type="time" data-k="time"></label><label class="bcdesc">وصف الفحص<input type="text" data-k="desc" list="dtplList"></label><button type="button" class="ghost sm" title="شيلها">✕</button>';
-  r.querySelector('b').textContent=c.est;r.querySelector('small').textContent=[c.branch,c.station&&'محطة '+c.station,c.region].filter(Boolean).join(' · ')+(v.had?' · ✎ ليها كليشة قبل كده':'');
+  r.querySelector('b').append(c.est,cdLine(c.est,c));r.querySelector('small').textContent=[c.station&&'محطة '+c.station,c.region].filter(Boolean).join(' · ')+(v.had?' · ✎ ليها كليشة قبل كده':'');
   ['date','time','desc'].forEach(k=>{const i=r.querySelector('[data-k='+k+']');i.value=v[k]||'';i.addEventListener('input',()=>{v[k]=i.value;if(k==='desc')v.auto=!i.value.trim()})});
   r.append(wpEqRow(v,()=>{if(v.auto){v.desc=wpDesc(v.q);r.querySelector('[data-k=desc]').value=v.desc}sum()}),wpInfoRow(v,m,sum));
   r.querySelector('button').onclick=()=>{SEL.delete(c.est);paint()};return r}
@@ -38,7 +38,7 @@ function bcOpen(){const old=$('bcModal');if(old)old.remove();
   if(!cands.length){const e=document.createElement('div');e.className='bcempty';e.textContent='مفيش مقايسات — ارفع ملف إكسيل المقايسات من زرار «📂 ارفع ملف المقايسات».';box.append(e);Q('[data-n]').textContent='';return}
   const f=cands.filter(c=>(SRC==='all'||c.src===SRC)&&(!q||norm([c.est,c.branch,c.station,c.region,c.consultant].join(' ')).includes(q)));const show=f.slice(0,150);
   show.forEach(c=>{const l=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=SEL.has(c.est);
-   const b=document.createElement('b');b.textContent=c.est;const sp=document.createElement('span');sp.textContent=[c.branch,c.station&&'محطة '+c.station,c.region,c.consultant].filter(Boolean).join(' · ');
+   const b=document.createElement('b');b.append(c.est,cdLine(c.est,c));const sp=document.createElement('span');sp.textContent=[q&&wtOf(c.est),c.station&&'محطة '+c.station,c.region,c.consultant].filter(Boolean).join(' · ');
    const ex=bcExisting(c.est),em=document.createElement('em');em.textContent=(ex&&ex.date?'📅 '+fmtDate(ex.date)+' · ':'')+BC_SRC[c.src];
    cb.onchange=()=>{if(cb.checked){const e=bcExisting(c.est);const up=!!e&&(!e.date||e.date>=ymd(new Date())),v={c,had:!!e,date:up?e.date||def.date:def.date||'',time:up&&e.time||def.time||(e&&e.time)||'',desc:up&&e.desc||def.desc||(e&&e.desc)||'',ekey:up?e.key:null,q:{},load:true,info:wpInfo(c,e)};v.auto=!v.desc;SEL.set(c.est,v);
      wpExisting(c).then(x=>{v.q=x.q;v.err=x.err}).catch(()=>{v.err=true}).then(()=>{v.load=false;if(v.auto)v.desc=wpDesc(v.q);if(SEL.get(c.est)===v&&document.body.contains(m))paintSel()})}else SEL.delete(c.est);paintSel()};

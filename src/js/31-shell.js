@@ -42,7 +42,7 @@ async function estExport(est){await estOpen(est,'forms');if(!units().length){toa
 function regAddOf(est){const o=pipeMap()[eqKey(est)]||{},r=xlRowOf(est),x=r?xlInfo(r):{est,branch:o.branch||'',station:o.station||'',region:o.region||'',consultant:SEL.consultant.includes(cleanConsultant(o.consultant||''))?cleanConsultant(o.consultant):''};
  if(o.lv&&!svAll().some(z=>z.kind==='main'&&eqKey(z.est)===eqKey(est))){lvrNew(x);edModal('lvrEd',true)}else{ED={mode:'add',rec:Object.assign(blankRec(),x),orig:null};renderEditor();edModal('edcard',true)}}
 /* الخطوة الجاية */
-function nextAct(o){const est=o.est,k=o.regLv?'lv':'mv',ok=(f,q,m)=>{if(confirm(q))recEdit(k,est,r=>{r[f]='OK'},m)};
+function nextAct(o){const est=o.est,k=o.regLv?'lv':'mv',ok=(f,q,m)=>{if(confirm(cdText(q)))recEdit(k,est,r=>{r[f]='OK'},m)};
  return {clx:['msg','اكتب الكليشة',()=>estOpen(est,'msg')],forms:['forms','جهّز النماذج',()=>estOpen(est,'forms')],reg:['plus','ضيفها للسجل',()=>regAddOf(est)],test:['flask','كمّل الفحص',()=>smOpen(est,'eq')],sig:['pen','سجّل التوقيع',()=>smOpen(est,'sig')],
   email:['mail','الإيميل اتبعت',()=>ok('email','تسجّل إن إيميل الاعتماد اتبعت للمقايسة '+est+'؟','اتسجل إيميل الاعتماد')],
   done:['flag','علّمها انتهت',()=>{const m=o.reg?AFTER[k].filter(([f])=>f!=='done'&&o.reg[f]!=='OK').map(x=>x[1]):[];ok('done','تسجّل إن المقايسة '+est+' انتهت؟'+(m.length?'\n\nخد بالك، لسه ناقص: '+m.join('، '):''),'اتسجلت منتهية')}]}[o.cur]||null}
@@ -95,7 +95,7 @@ VW_R.home=function(box){const D=weekDays(),all=wkItems(),W=all.filter(d=>D.inclu
  D.forEach(d=>{const L=W.filter(x=>x.date===d),dow=new Date(d+'T00:00').getDay();if(dow===5&&!L.length)return;const c=el('div.v-day'+(d===today?'.now':'')+(L.length?'':'.none')+(d<today?'.past':''),el('div.v-dh',el('b',WK_DAYS[dow]),el('span',d===today?'النهارده':d.slice(8))));
   L.forEach(x=>{const cd=String(x.branch||(pipeMap()[eqKey(x.est)]||{}).branch||'').trim(),b=el('button.v-ev',el('span.v-en',ltr(x.est),cd&&el('small.cd',ltr(cd))),el('small',x.time?ltr(fmtTime(x.time)):'من غير ميعاد'),x.region&&el('small.rg',x.region),wpMiss(x).length>0&&el('small.ms',elIc('warn',13),'ناقص'));b.style.setProperty('--dc','#'+WK_COL[dow]);if(wpMiss(x).length){b.classList.add('miss');b.title='ناقص في الكليشة: '+wpMiss(x).join('، ')}b.onclick=()=>vwGo('file',{est:x.est});c.append(b)});if(!L.length)c.append(el('p','فاضي'));g.append(c)});wk.append(g);
  const need=el('section.v-card.v-need',el('h3',elIc('warn'),'محتاجة منك دلوقتي',late.length>0&&el('small',late.length>6?'أول 6 من '+late.length:'الأكتر تأخير الأول')));
- late.slice(0,6).forEach(o=>{const a=nextAct(o),r=el('div.v-row',el('button.v-id',ltr(o.est),el('span',whyOf(o))),ageTag(o),a&&btn('ghost','',a[1],a[2]));r.firstChild.onclick=()=>vwGo('file',{est:o.est});need.append(r)});
+ late.slice(0,6).forEach(o=>{const a=nextAct(o),r=el('div.v-row',el('button.v-id',ltr(o.est),cdLine(o.est,o),el('span',whyOf(o))),ageTag(o),a&&btn('ghost','',a[1],a[2]));r.firstChild.onclick=()=>vwGo('file',{est:o.est});need.append(r)});
  if(!late.length)need.append(el('p.v-empty',P.length?'مفيش مقايسات MV متأخرة.':'لسه مفيش مقايسات. ابدأ بـ «تجهيز الأسبوع» أو ارفع ملف المقايسات من الكليشة.'));
  if(late.length>6)need.append(btn('ghost v-all','','اعرض الكل في لوحة المراحل',goB('mv')));
  const t=box.dataset.v==='home';box.dataset.v='home';box.className='v-home'+(t?'':' v-in');box.replaceChildren(btn('ghost v-srch','search','ابحث أو اكتب أمر',()=>cmdOpen()),hero,wk,prog,need)};

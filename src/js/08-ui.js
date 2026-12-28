@@ -47,7 +47,7 @@ var ICONS={
 function ic(n,sz){return '<svg class="ic" viewBox="0 0 24 24" width="'+(sz||18)+'" height="'+(sz||18)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||'')+'</svg>'}
 function setIc(sel,n,label){document.querySelectorAll(sel).forEach(el=>{if(!el)return;const t=label!=null?label:el.textContent.replace(/^[^؀-ۿA-Za-z0-9＋]+/,'').trim();el.innerHTML=ic(n)+'<span>'+t+'</span>'})}
 /* ---- رسائل منبثقة ---- */
-function toast(t,kind,act){if(kind==='bad'&&window.logErr)logErr('رسالة: '+t);const box=$('toasts');if(!box)return;const d=document.createElement('div');d.className='toast '+(kind||'ok');d.append(t);let tm;const close=()=>{clearTimeout(tm);d.classList.remove('in');setTimeout(()=>d.remove(),300)};
+function toast(t,kind,act){t=cdText(t);if(kind==='bad'&&window.logErr)logErr('رسالة: '+t);const box=$('toasts');if(!box)return;const d=document.createElement('div');d.className='toast '+(kind||'ok');d.append(t);let tm;const close=()=>{clearTimeout(tm);d.classList.remove('in');setTimeout(()=>d.remove(),300)};
  if(act){const b=document.createElement('button');b.type='button';b.textContent=act.label;b.onclick=()=>{act.fn();close()};d.append(b)}box.append(d);requestAnimationFrame(()=>d.classList.add('in'));tm=setTimeout(close,act?5200:2600);
  if((kind||'ok')==='ok'&&/^\s*(✔|💾)/.test(t)){okAnim();hap(18)}}
 /* ---- نوافذ إضافة/تعديل المقايسة ---- */
@@ -60,15 +60,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
 mkModal('edcard');mkModal('lvrEd');
 /* ---- كروت السجل على الموبايل ---- */
 function regCard(o){const d=document.createElement('div');d.className='rcard';d.onclick=o.open;
- const h=document.createElement('div');h.className='rc-h';const b=document.createElement('b');b.textContent=o.est||'—';const s=document.createElement('span');s.className='sbdg '+(o.ok?'ok':'bad');s.textContent=o.ok?'✔ تم الانتهاء':'⚠ ناقصة';h.append(b,s);
+ const h=document.createElement('div');h.className='rc-h';const b=document.createElement('b');b.append(o.est||'—',cdLine(o.est,{branch:o.cd}));const s=document.createElement('span');s.className='sbdg '+(o.ok?'ok':'bad');s.textContent=o.ok?'✔ تم الانتهاء':'⚠ ناقصة';h.append(b,s);
  const m=document.createElement('div');m.className='rc-m';m.textContent=o.meta.filter(Boolean).join(' · ')||'—';d.append(h,m);
  if(o.miss&&o.miss.length){const w=document.createElement('div');w.className='rc-x';o.miss.slice(0,4).forEach(t=>{const c=document.createElement('span');c.textContent=t;w.append(c)});if(o.miss.length>4){const c=document.createElement('span');c.textContent='+'+(o.miss.length-4);w.append(c)}d.append(w)}return d}
 function mvCards(rows,total){const box=$('lgcards');if(!box)return;box.replaceChildren();
  if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent=total?'مفيش نتائج':'لسه مفيش مقايسات مسجلة';box.append(e);return}
- rows.forEach((l,i)=>{const s=recStatus(l),c=regCard({est:l.est,ok:s.complete,meta:[l.branch,l.station&&'محطة '+l.station,l.date],miss:s.untested.map(e=>e+' لم يُختبر').concat(OKF.filter(([k])=>l[k]!=='OK').map(x=>x[1])),open:()=>openEditor(l,'edit')});box.append(c);cardBar(c,progOf(l.eq,OKF.map(x=>x[0]),l),i)})}
+ rows.forEach((l,i)=>{const s=recStatus(l),c=regCard({est:l.est,ok:s.complete,cd:l.branch,meta:[l.station&&'محطة '+l.station,l.date],miss:s.untested.map(e=>e+' لم يُختبر').concat(OKF.filter(([k])=>l[k]!=='OK').map(x=>x[1])),open:()=>openEditor(l,'edit')});box.append(c);cardBar(c,progOf(l.eq,OKF.map(x=>x[0]),l),i)})}
 function lvCards(rows,total){const box=$('lvrcards');if(!box)return;box.replaceChildren();
  if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent=total?'مفيش نتائج':'لسه مفيش مقايسات في السجل';box.append(e);return}
- rows.forEach((r,i)=>{const s=lvrStatus(r),c=regCard({est:r.est,ok:s.complete,meta:[r.branch,r.station&&'محطة '+r.station,r.region],miss:s.un.map(e=>e+' لم يُختبر').concat(s.miss),open:()=>lvrOpen(r,'edit')});box.append(c);cardBar(c,progOf(r.eq,LVR_OK.map(x=>x[0]),r),i)})}
+ rows.forEach((r,i)=>{const s=lvrStatus(r),c=regCard({est:r.est,ok:s.complete,cd:r.branch,meta:[r.station&&'محطة '+r.station,r.region],miss:s.un.map(e=>e+' لم يُختبر').concat(s.miss),open:()=>lvrOpen(r,'edit')});box.append(c);cardBar(c,progOf(r.eq,LVR_OK.map(x=>x[0]),r),i)})}
 /* ---- تحميل السجل (شكل رمادي بدل الفاضي) ---- */
 function skel(box,n){if(!box)return;box.replaceChildren();for(let i=0;i<n;i++){const d=document.createElement('div');d.className='rcard skel';d.innerHTML='<i></i><i></i><i></i>';box.append(d)}}
 /* ---- الشريط السفلي ---- */

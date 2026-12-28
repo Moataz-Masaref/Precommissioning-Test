@@ -81,7 +81,7 @@ async function wpPdf(L,name){progStart('نماذج الأسبوع PDF');const ho
 /* إكسيل بالقالب الرسمي لكل مقايسة (ملف لكل واحدة، ولو أكتر من مقايسة في zip واحد) وبعده الطباعة على طول */
 var WPX=false;
 async function wpXlsx(L,print){if(WPX)return;WPX=true;progStart('Excel'+(print?' + طباعة':''));try{await libs;if(typeof JSZip==='undefined')throw Error('مكتبة Excel مش متاحة، افتح النت مرة وجرّب تاني');
-  const files=[];for(let i=0;i<L.length;i++){const o=L[i];progSet(5+85*i/L.length,'بيجهّز Excel للمقايسة '+o.d.est+' ('+(i+1)+' من '+L.length+')…');
+  const files=[];for(let i=0;i<L.length;i++){const o=L[i];progSet(5+85*i/L.length,cdText('بيجهّز Excel للمقايسة '+o.d.est)+' ('+(i+1)+' من '+L.length+')…');
    const [arr,name]=wpCtx({h:o.h,row:o.row,q:o.q,v:o.v},()=>{prefillAll();return [units(),baseName()+'.xlsx']});files.push([name,await makeXlsx(arr,o)])}
   if(files.length===1)saveBlob(files[0][1],files[0][0]);else{const z=new JSZip();files.forEach(([n,b])=>z.file(n,b));saveBlob(await z.generateAsync({type:'blob'}),'نماذج-الأسبوع-Excel-'+(fmtDateRaw(L[0].d.date)||'')+'.zip')}
   pipeFormsDone(L.map(o=>o.d.est));progEnd(true,'✔ ملف Excel اتحمّل');if(print)await wpPrint(L)}
@@ -102,13 +102,13 @@ async function wpOpen(items){const old=$('wpModal');if(old)old.remove();
   if(n){s1.append(el('p','','مترتبة باليوم والموعد، وبيانات المقايسة مكتوبة فيها.'));const r=el('div','wpbtns');
    r.append(btn('اطبع نماذج الأسبوع','',()=>wpPrint(F).catch(e=>toast('تعذرت الطباعة: '+e.message,'bad'))),btn('Excel + طباعة','ghost',()=>wpXlsx(F,true)),btn('PDF','ghost',()=>wpPdf(F,'نماذج-الأسبوع-'+(fmtDateRaw((F.find(o=>o.d.date)||F[0]).d.date)||'')+'.pdf')));s1.append(r)}
   /* تعبئة نماذج كل مقايسة قبل الطباعة */
-  F.forEach(o=>{const [f,t]=wpCtx({h:o.h,row:o.row,q:o.q,v:o.v},()=>{prefillAll();return units().map(unitProg).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0])}),r=el('div','wpcl'),tx=el('div'),b=el('b');b.append(wkBdi('',o.d.est));
+  F.forEach(o=>{const [f,t]=wpCtx({h:o.h,row:o.row,q:o.q,v:o.v},()=>{prefillAll();return units().map(unitProg).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0])}),r=el('div','wpcl'),tx=el('div'),b=el('b');b.append(wkBdi('',o.d.est),cdLine(o.d.est,o.d));
    tx.append(b,el('small','',WP_EQ.filter(e=>+o.q[e.i]).map(e=>e.l+(+o.q[e.i]>1?' × '+o.q[e.i]:'')).join('، ')+'، اتملى '+f+' من '+t+' خانة'));const bs=el('div','wpacts');bs.append(btn('تعبئة النماذج','ghost sm',()=>wpFill(o,F.map(z=>z.d),items)),btn('Excel + طباعة','ghost sm',()=>wpXlsx([o],true)));r.append(tx,bs);s1.append(r)});
-  if(none.length)s1.append(el('p','bad','من غير معدات: '+none.map(o=>o.d.est).join('، ')+'. ارجع لـ «تجهيز الأسبوع» وحدّد معداتها.'));
-  if(bad.length)s1.append(el('p','bad','تعذر فتح نماذج: '+bad.map(o=>o.d.est).join('، ')+'. جرّب تاني والنت شغال.'));box.append(s1);
+  if(none.length)s1.append(el('p','bad','من غير معدات: '+none.map(o=>cdText(String(o.d.est))).join('، ')+'. ارجع لـ «تجهيز الأسبوع» وحدّد معداتها.'));
+  if(bad.length)s1.append(el('p','bad','تعذر فتح نماذج: '+bad.map(o=>cdText(String(o.d.est))).join('، ')+'. جرّب تاني والنت شغال.'));box.append(s1);
   const s2=el('section','wpsec');s2.append(el('h3','','الكليشات'));const G={};items.forEach(d=>(G[d.consultant||'من غير استشاري']=G[d.consultant||'من غير استشاري']||[]).push(d));
   Object.entries(G).forEach(([c,D])=>{const h=el('div','wpcons');h.append(el('b','',c+' ('+D.length+')'),btn('انسخ الكل','ghost sm',async()=>{if(await copyText(D.map(wpText).join('\n\n--------------------\n\n'))){D.forEach(d=>wpSent(d.key||d.est,1));toast('✔ اتنسخت كليشات '+c);paint()}else toast('تعذر النسخ','bad')}));s2.append(h);
-   D.forEach(d=>{const k=d.key||d.est,ms=wpMiss(d),r=el('div','wpcl'+(wpSent(k)?' sent':'')),t=el('div','');const b=el('b');b.append(wkBdi('',d.est));if(wpSent(k))b.append(el('span','ok','✔ اتاخدت'));t.append(b);
+   D.forEach(d=>{const k=d.key||d.est,ms=wpMiss(d),r=el('div','wpcl'+(wpSent(k)?' sent':'')),t=el('div','');const b=el('b');b.append(wkBdi('',d.est));if(wpSent(k))b.append(el('span','ok','✔ اتاخدت'));b.append(cdLine(d.est,d));t.append(b);
     const sm=el('small');sm.append(d.date?WK_DAYS[new Date(d.date+'T00:00').getDay()]+' ':'من غير تاريخ ',wkBdi('',[fmtDate(d.date),fmtTime(d.time)].filter(Boolean).join('  ')));t.append(sm);if(ms.length)t.append(el('small','bad','ناقص: '+ms.join('، ')));
     r.append(t,btn('عدّل','ghost sm',()=>{close();clxOpen(d)}),btn('واتساب','wa sm',()=>{open('https://wa.me/?text='+encodeURIComponent(wpText(d)),'_blank','noopener');wpSent(k,1);paint()}));s2.append(r)})});
   box.append(s2)};paint()}
@@ -125,5 +125,5 @@ function wpfBack(){const it=WPF.items;wpfSave();WPF=null;wpfPaint();wpOpen(it)}
 async function wpfNext(){const L=WPF.list,items=WPF.items,i=L.findIndex(d=>eqKey(d.est)===eqKey(WPF.est)),d=L[i+1];if(!d)return;wpfSave();const x=await wpExisting(d);if(x.err){toast('تعذر فتح نماذج '+d.est+' دلوقتي','bad');return}wpApply(x,d);wpFill(Object.assign(x,{d}),L,items)}
 function wpfPaint(){let b=$('wpfBar');if(!b){b=document.createElement('div');b.id='wpfBar';b.innerHTML='<div><b></b><small></small></div><button type="button" class="ghost" data-n>المقايسة اللي بعدها</button><button type="button" data-b>رجوع للطباعة</button>';$('exportbar').prepend(b);b.querySelector('[data-b]').onclick=wpfBack;b.querySelector('[data-n]').onclick=wpfNext}
  const on=!!(WPF&&approved&&eqKey(approved[cols().estimate])===eqKey(WPF.est));document.body.classList.toggle('wpfill',on);if(!on){b.className='hidden';return}b.className='';
- const i=WPF.list.findIndex(d=>eqKey(d.est)===eqKey(WPF.est));b.querySelector('b').textContent='نماذج '+WPF.est;b.querySelector('small').textContent=(i+1)+' من '+WPF.list.length+' في الأسبوع';b.querySelector('[data-n]').classList.toggle('hidden',i<0||i>=WPF.list.length-1)}
+ const i=WPF.list.findIndex(d=>eqKey(d.est)===eqKey(WPF.est));b.querySelector('b').textContent=cdText('نماذج '+WPF.est);b.querySelector('small').textContent=(i+1)+' من '+WPF.list.length+' في الأسبوع';b.querySelector('[data-n]').classList.toggle('hidden',i<0||i>=WPF.list.length-1)}
 var wpfCb0=cbPaint;cbPaint=function(){wpfCb0();try{wpfPaint()}catch(e){}};

@@ -20,6 +20,11 @@ function recStatus(r){
  OKF.forEach(([k,l])=>{const v=r[k]||'';if(v!=='OK')miss.push(l+(v==='NOT OK'?' (NOT OK)':''))});
  return {miss,untested,req,complete:!miss.length&&!untested.length}}
 function wtCode(s){s=String(s||'').trim();const m=/-\s*(\d{2,4})/.exec(s);return m?m[1]:s}
+/* ===== الكود الداخلي مع كل رقم مقايسة =====
+   cdOf = الكود من أي مصدر، cdLine = سطر تحت الرقم في أي كارت، cdText = جوه أي رسالة أو عنوان */
+function cdOf(est,rec){est=String(est||'').trim();if(!est)return '';const v=x=>String((x&&x.branch)||'').trim();let c=v(rec)||v(regFind(est))||v(lvrFind(est));if(c)return c;try{const r=xlRowOf(est);c=r?String(r[cols().branch]||'').trim():''}catch(e){}return c||v(pipeMap()[eqKey(est)])}
+function cdLine(est,rec){const c=cdOf(est,rec);if(!c)return '';const s=document.createElement('bdi');s.className='cdl';s.textContent=c;return s}
+function cdText(t){if(typeof t!=='string')return t;try{return t.replace(/(^|[^\d.,\-\/])(\d{6,12})(?![\d.\-\/])/g,(m,a,est,i)=>{const c=cdOf(est);return c&&!t.includes(c)?a+est+' ('+c+')':m})}catch(e){return t}}
 /* نوع أمر العمل بالاسم كامل، من ملف المقايسات أو من كود السجل */
 function wtTidy(s){return String(s||'').replace(/\s+/g,' ').trim()}
 var WTN=null;function wtName(code){code=String(code||'').trim();if(!code)return '';if(!WTN||WTN.rows!==dataRows){const m=new Map(),c=cols();if(c.wtype)dataRows.forEach(r=>{const t=wtTidy(r[c.wtype]),k=(/^\d{2,4}/.exec(t)||/\d{2,4}/.exec(t)||[''])[0];if(k&&!m.has(k))m.set(k,t)});WTN={rows:dataRows,m}}return WTN.m.get(code)||code}
@@ -71,7 +76,7 @@ function cabSync(quiet){const r=ED.rec;if(!(r.eq||{})['MV Cable']){return}
 function renderEditor(){renderEditor0();edHeroPaint('edcard');locPaint('edcard',ED.rec.est);lockPaint('edcard',ED.mode==='edit'&&!ED.unlocked&&isDoneMV(LOG[ED.orig]||ED.rec),'المقايسة '+(ED.rec.est||'')+' تم الانتهاء منها',()=>{ED.unlocked=true;renderEditor()},()=>newEditor())}
 function renderEditor0(){
  const r=ED.rec,box=$('edForm');box.replaceChildren();
- $('edTitle').textContent=ED.mode==='add'?'إضافة مقايسة جديدة':'تعديل المقايسة '+r.est;$('edcard').classList.toggle('edit',ED.mode==='edit');
+ $('edTitle').textContent=ED.mode==='add'?'إضافة مقايسة جديدة':cdText('تعديل المقايسة '+r.est);$('edcard').classList.toggle('edit',ED.mode==='edit');
  FIELDS.forEach(([k,l,type])=>{
   const w=document.createElement('label');w.className='edf';w.dataset.k=k;w.append(l);let el;
   if(SEL[type]){el=document.createElement('select');[''].concat(SEL[type]).forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o||'— اختار —';el.append(op)});el.value=r[k]||''}

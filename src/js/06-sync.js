@@ -76,7 +76,7 @@ function cfShow(){let md=$('cfModal');if(!CONFLICTS.length){if(md)md.remove();re
  if(!md){md=document.createElement('div');md.className='svmodal';md.id='cfModal';md.innerHTML='<div class="svbox"><div class="svhead"><h2>⚠ تعارض في التعديل</h2><button class="ghost sm" type="button">✕</button></div><p class="mnote">المقايسات دي اتعدلت من جهاز تاني (أو في الشيت نفسه) بعد آخر مرة الجهاز ده اتزامن. اختار لكل واحدة تحتفظ بأنهي نسخة — ولحد ما تختار، تعديلك محفوظ هنا ومش هيضيع.</p><div id="cfList"></div></div>';
   md.querySelector('.svhead button').onclick=()=>md.classList.add('hidden');document.body.append(md)}
  md.classList.remove('hidden');const box=md.querySelector('#cfList');box.replaceChildren();
- CONFLICTS.forEach(c=>{const d=document.createElement('div');d.className='cfrow';const h=document.createElement('div');h.className='cfh';h.append('المقايسة '+c.est);
+ CONFLICTS.forEach(c=>{const d=document.createElement('div');d.className='cfrow';const h=document.createElement('div');h.className='cfh';{const n=document.createElement('span');n.append('المقايسة '+c.est,cdLine(c.est,c.mine||c.theirs));h.append(n)}
   const bd=document.createElement('span');bd.className='bdg bl';bd.textContent=c.kind==='lv'?'سجل LV':'سجل الأصول MV';h.append(bd);d.append(h);
   const df=document.createElement('div');df.className='cfd';const rows=cfDiff(c.mine,c.theirs);
   rows.slice(0,10).forEach(([k,a,b])=>{const r=document.createElement('div');const t=document.createElement('b');t.textContent=k+': ';const s1=document.createElement('small');s1.textContent='عندك ';const s2=document.createElement('small');s2.textContent=' · في الشيت ';r.append(t,s1,a,s2,b);df.append(r)});
@@ -127,14 +127,14 @@ function regAlertFill(el){
  const btn=txt=>{const b=document.createElement('button');b.textContent=txt;return b};
  if(rec){
   const s=recStatus(rec);
-  if(s.complete){el.classList.add('ok');ttl.textContent='✔ المقايسة '+est+' موجودة في سجل الأصول — تم الانتهاء';
+  if(s.complete){el.classList.add('ok');ttl.textContent=cdText('✔ المقايسة '+est+' موجودة في سجل الأصول — تم الانتهاء');
    const p=document.createElement('span');p.textContent='كل البيانات مكتملة وتم الأختبار لكل المعدات'+(rec.date?' (تاريخ الفحص '+(fmtDate(rec.date)||rec.date)+')':'')+'.';el.append(p)}
-  else{el.classList.add('bad');ttl.textContent='⚠ المقايسة '+est+' موجودة في سجل الأصول — وناقصة';
+  else{el.classList.add('bad');ttl.textContent=cdText('⚠ المقايسة '+est+' موجودة في سجل الأصول — وناقصة');
    s.untested.forEach(e=>{const m=document.createElement('span');m.className='mchip u';m.textContent='معدة لم تُختبر: '+e;el.append(m)});
    s.miss.forEach(x=>{const m=document.createElement('span');m.className='mchip m';m.textContent='ناقص: '+x;el.append(m)})}
   const b=btn('فتحها في السجل');b.onclick=()=>openEditor(rec,'edit');el.append(b)}
  else{
-  el.classList.add('info');ttl.textContent='ℹ المقايسة '+est+' لسه مش مسجلة في سجل الأصول';
+  el.classList.add('info');ttl.textContent=cdText('ℹ المقايسة '+est+' لسه مش مسجلة في سجل الأصول');
   const other=br?Object.values(LOG).find(l=>norm(l.branch)===norm(br)&&eqKey(l.est)!==eqKey(est)):null;
   if(other){const p=document.createElement('span');p.textContent='⚠ لكن نفس الكود الداخلي ('+br+') موجود في السجل تحت المقايسة '+other.est+'.';p.style.color='#a4281b';p.style.fontWeight='700';el.append(p)}
   const b=btn('إضافتها للسجل');b.onclick=()=>{const x=xlInfo(approved);ED={mode:'add',rec:Object.assign(blankRec(),x),orig:null};renderEditor();edModal('edcard',true);const e=$('ed_est');if(e)e.parentElement.classList.add('autof')};el.append(b)}
