@@ -1,6 +1,6 @@
 /* ===== حركة سلسة: التبويبات تعدّي بنعومة بدل ما تتبدّل فجأة ===== */
-function vtRun(fn,dir){const D=document.documentElement;if(D.classList.contains('nomotion')||!document.startViewTransition||document.hidden)return fn();
- D.classList.add('vt');D.style.setProperty('--vd',dir||1);const t=document.startViewTransition(()=>{try{fn()}catch(e){if(window.logErr)logErr('vt: '+e.message)}});
+function vtRun(fn,dir){const D=document.documentElement;if(vtRun.busy||D.classList.contains('nomotion')||!document.startViewTransition||document.hidden)return fn();
+ D.classList.add('vt');D.style.setProperty('--vd',dir||1);const t=document.startViewTransition(()=>{vtRun.busy=1;try{fn()}catch(e){setTimeout(()=>{throw e})}finally{vtRun.busy=0}});
  const end=()=>{if(vtRun.cur===t)D.classList.remove('vt')};vtRun.cur=t;t.ready.catch(()=>{});t.finished.then(end,end)}
 /* الاتجاه حسب مكان الزرار (عربي: الجاي على الشمال) */
 (function(){const wrap=box=>{const B=[...box.querySelectorAll('button')];B.forEach((b,i)=>{const o=b.onclick;if(!o||b._vt)return;b._vt=1;

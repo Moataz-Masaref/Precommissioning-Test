@@ -39,7 +39,7 @@ function pipeMini(est){const o=pipeFor(est);const b=document.createElement('butt
  const keys=PIPE_ST.map(x=>x[0]);
  keys.forEach(k=>{const d=document.createElement('s');if(o&&o.done[k])d.className='d';else if(o?o.cur===k:k==='clx')d.className='c';b.append(d)});
  const lbl=o&&!o.cur?'✔ خلصت كل المراحل':PIPE_WAIT[o?o.cur:'clx'];if(o&&!o.cur)b.classList.add('fin');b.title='مسار المقايسة: '+lbl+' — اضغط للتفاصيل';b.setAttribute('aria-label',b.title);
- b.onclick=e=>{e.stopPropagation();ppOpen({q:est})};return b}
+ b.onclick=e=>{e.stopPropagation();vwGo('file',{est})};return b}
 
 var PP={f:'open',q:'',n:60};
 function ppOpen(o){o=o||{};PP.q=o.q||'';PP.f=o.f||(o.q?'all':'open');PP.n=60;PP.hl=o.q?eqKey(o.q):'';

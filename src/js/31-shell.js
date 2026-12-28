@@ -6,7 +6,7 @@ function btn(cls,icn,label,fn){const b=el('button'+(cls?'.'+cls.trim().replace(/
 var VW={v:'',est:null,kind:'',back:'home',stage:null,q:''},VW_R={};
 (function(){const s=el('section');s.id='vw';document.querySelector('main.wrap').prepend(s)})();
 function vwGo(v,o){o=o||{};['tdModal','wkModal','ppModal','gsModal','setModal','svModal','cmdM','smM'].forEach(i=>{const m=$(i);if(m)m.classList.add('hidden')});['edcard','lvrEd'].forEach(i=>{const m=$(i+'M');if(m&&m.classList.contains('open'))edModal(i,false)});
- const run=()=>{if(v!=='file')VW.back=v;VW.v=v;if(v==='file'){VW.est=o.est;VW.kind=o.kind||''}if(o.stage)VW.stage=o.stage;document.body.dataset.view=v;vwRender();navPaint();scrollTo(0,0)};
+ const run=()=>{if(v!=='file')VW.back=v;else if(VW.v!=='file')VW.back=VW.v||(tab==='lv'&&LVT==='reg'?'lvreg':tab==='log'?'log':'home');VW.v=v;if(v==='file'){VW.est=o.est;VW.kind=o.kind||''}if(o.stage)VW.stage=o.stage;document.body.dataset.view=v;vwRender();navPaint();scrollTo(0,o.y||0)};
  if(VW.v===v&&v!=='file')run();else vtRun(run,o.dir||-1)}
 function vwOff(){if(!VW.v)return;VW.v='';delete document.body.dataset.view;$('vw').replaceChildren()}
 function vwRender(){const f=VW_R[VW.v];if(!f)return;try{f($('vw'))}catch(e){setTimeout(()=>{throw e})}}
@@ -63,7 +63,8 @@ function ltr(t){const b=document.createElement('bdi');b.textContent=t;return b}
 
 /* ---------- القايمة الجانبية (كمبيوتر) ---------- */
 function newMenu(a){popMenu(a,[['مقايسة MV',()=>{setTab('log');newEditor();edModal('edcard',true)}],['مقايسة LV',()=>{setTab('lv');document.querySelector('[data-lvt=reg]').click();lvrNew();edModal('lvrEd',true)}]])}
-var lvSub=k=>{setTab('lv');const t=document.querySelector('[data-lvt='+k+']');if(t)t.click();navPaint()};
+/* يختار الجزء الأول وبعدين يعرضه، عشان النموذج ما يومضش قبل السجل */
+var lvSub=k=>{const b=vtRun.busy;vtRun.busy=1;try{const t=document.querySelector('[data-lvt='+k+']');if(t&&(typeof LVT==='undefined'||LVT!==k))t.click();if(tab!=='lv'||VW.v)setTab('lv')}finally{vtRun.busy=b}navPaint()};
 var NAV=[['','المتابعة'],['home','grid','الرئيسية',()=>vwGo('home')],['week','cal','الأسبوع',()=>wkOpen()],['board','path','لوحة المراحل',()=>{VW.kd='';vwGo('board')}],['log','book','سجل MV',()=>vtRun(()=>setTab('log'))],['lvreg','folder','سجل LV',()=>vtRun(()=>lvSub('reg'))],['site','pin','وضع الموقع',()=>smOpen()],
  ['','التجهيز'],['msg','msg','الكليشة',()=>vtRun(()=>setTab('msg'))],['forms','forms','نماذج MV',()=>vtRun(()=>setTab('forms'))],['lvform','lv','نموذج LV',()=>vtRun(()=>lvSub('form'))]];
 (function(){const s=el('aside');s.id='side';const img=document.createElement('img');img.src='asas-logo.svg';img.alt='شركة الأساس العريض';const nb=btn('sd-new','plus','مقايسة جديدة',e=>newMenu(e.currentTarget));s.append(img,nb);

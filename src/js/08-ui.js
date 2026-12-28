@@ -75,7 +75,7 @@ function skel(box,n){if(!box)return;box.replaceChildren();for(let i=0;i<n;i++){c
 function bnPaint(){document.querySelectorAll('#botnav button').forEach(b=>b.classList.toggle('on',(b.dataset.bn==='lv'&&tab==='lv')||(b.dataset.bn==='mv'&&tab!=='lv')))}
 document.querySelectorAll('#botnav button').forEach(b=>b.onclick=()=>{const k=b.dataset.bn;if(k==='mv')setTab(lastMv);else if(k==='lv')setTab('lv');else if(k==='search')$('gsBtn').click();else if(k==='today'){tdOpen();return}else if(k==='week'){wkOpen();return}else if(k==='set')$('setBtn').click();bnPaint();scrollTo({top:0,behavior:'smooth'})});
 /* ---- الهيدر بيصغر مع النزول (موبايل) ---- */
-addEventListener('scroll',()=>{const y=scrollY,b=document.body;if(y>90&&!b.classList.contains('scrolled'))b.classList.add('scrolled');else if(y<20&&b.classList.contains('scrolled'))b.classList.remove('scrolled')},{passive:true});
+addEventListener('scroll',()=>{const y=scrollY,b=document.body;if(innerWidth<=700)return;if(y>90&&!b.classList.contains('scrolled'))b.classList.add('scrolled');else if(y<20&&b.classList.contains('scrolled'))b.classList.remove('scrolled')},{passive:true});
 /* ---- زرار التصدير المجمّع (موبايل) ---- */
 $('expToggle').onclick=e=>{e.stopPropagation();$('expOpts').classList.toggle('open')};
 document.addEventListener('click',e=>{const o=$('expOpts');if(o&&o.classList.contains('open')&&!e.target.closest('#expOpts'))o.classList.remove('open')});

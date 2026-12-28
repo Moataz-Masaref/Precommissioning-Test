@@ -148,8 +148,8 @@ function renderSearch(){
   const bt=d.querySelector('button');bt.textContent='إضافتها للسجل';bt.onclick=()=>{ED={mode:'add',rec:Object.assign(blankRec(),x),orig:null};renderEditor();edModal('edcard',true);$('ed_est').parentElement.classList.add('autof');$('edcard').scrollIntoView({behavior:'smooth'})};res.append(d)})}
 /* بيترسم الظاهر بس: كروت على الموبايل أو جدول على الكمبيوتر، و100 مقايسة في المرة */
 const CARDS=matchMedia('(max-width:700px)'),CAP={mv:{k:'',n:100},lv:{k:'',n:100}};
-function rowCap(kind,rows,k){const c=CAP[kind];k+='|'+((typeof SCOPE!=='undefined'&&SCOPE&&SCOPE[kind])||'');if(c.k!==k){c.k=k;c.n=100}return rows.length>c.n?rows.slice(0,c.n):rows}
-function capMore(kind,total,render){const host=$(kind==='mv'?'lgcards':'lvrcards');if(!host)return;let b=$(kind+'More');if(!b){b=document.createElement('button');b.type='button';b.id=kind+'More';b.className='ghost capmore';host.after(b)}const left=total-CAP[kind].n;b.classList.toggle('hidden',left<=0);b.textContent='اعرض '+Math.min(100,left)+' كمان (باقي '+left+')';b.onclick=()=>{CAP[kind].n+=100;render()}}
+function rowCap(kind,rows,k){const c=CAP[kind];k+='|'+((typeof SCOPE!=='undefined'&&SCOPE&&SCOPE[kind])||'');if(c.k!==k){c.k=k;c.n=CARDS.matches?40:100}return rows.length>c.n?rows.slice(0,c.n):rows}
+function capMore(kind,total,render){const host=$(kind==='mv'?'lgcards':'lvrcards');if(!host)return;let b=$(kind+'More');if(!b){b=document.createElement('button');b.type='button';b.id=kind+'More';b.className='ghost capmore';host.after(b)}const left=total-CAP[kind].n;const step=CARDS.matches?40:100;b.classList.toggle('hidden',left<=0);b.textContent='اعرض '+Math.min(step,left)+' كمان (باقي '+left+')';b.onclick=()=>{CAP[kind].n+=step;render()}}
 CARDS.addEventListener('change',()=>{renderTable();lvrRender()});
 function renderTable(){
  const all=Object.values(LOG),sm=new Map(),st=l=>{let s=sm.get(l);if(!s)sm.set(l,s=recStatus(l));return s};

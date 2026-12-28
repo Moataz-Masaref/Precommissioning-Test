@@ -138,9 +138,9 @@ with sync_playwright() as p:
         check('زرار تجهيز الأسبوع في تبويب الكليشة', r == 'true,true,true', r)
         # السرعة: 100 مقايسة في المرة، وشكل واحد بس بيترسم، والبحث بيدوّر في الكل
         r = pg.evaluate("""()=>{const keep=LOG,sc=SCOPE.mv,su=SYNC_URL;SYNC_URL='';try{LOG={};for(let i=0;i<250;i++){const e='77'+(1000+i);LOG[e]=Object.assign(blankRec(),{est:e,branch:'Z'+i,station:String(i),ts:i})}SCOPE.mv='all';$('lgtq').value='';setTab('log');renderTable();
-          const cnt=()=>$('lgbody').querySelectorAll('tr').length+$('lgcards').querySelectorAll('.rcard').length,a=cnt();$('mvMore').click();const b=cnt();$('mvMore').click();const c=cnt(),h=$('mvMore').classList.contains('hidden');
+          const cnt=()=>$('lgbody').querySelectorAll('tr').length+$('lgcards').querySelectorAll('.rcard').length,a=cnt();$('mvMore').click();const b=cnt();for(let k=0;k<9&&!$('mvMore').classList.contains('hidden');k++)$('mvMore').click();const c=cnt(),h=$('mvMore').classList.contains('hidden');
           $('lgtq').value='771003';renderTable();const d=cnt();$('lgtq').value='';renderTable();return [a,b,c,h,d,cnt()].join()}catch(e){return 'err '+e.message}finally{LOG=keep;SCOPE.mv=sc;SYNC_URL=su;tickClear();renderTable()}}""")
-        check('السجل بيعرض 100 في المرة والبحث في الكل', r == '100,200,250,true,1,100', r)
+        check('السجل بيعرض جزء في المرة والبحث في الكل', r == ('100,200,250,true,1,100' if dev == 'كمبيوتر' else '40,80,250,true,1,40'), r)
         # تنضيف المسودات: يمسح الفاضي، ويسيب اللي فيه قراءات
         r = pg.evaluate("""()=>{localStorage.setItem('secpc:9991|a',JSON.stringify({q:{},v:{}}));localStorage.setItem('secpc:9992|a',JSON.stringify({q:{0:1},v:{'0:0':{B2:'x'}}}));localStorage.setItem('secpc:9993|a',JSON.stringify({q:{},v:{'0:0':{B2:'x'}}}));localStorage.setItem('secmsg:secpc:9992|a',JSON.stringify({desc:'x'}));tidyDrafts();
           const r=['secpc:9991|a','secpc:9992|a','secpc:9993|a','secmsg:secpc:9992|a','secpc:log'].map(k=>localStorage.getItem(k)!=null).join();['secpc:9992|a','secpc:9993|a','secmsg:secpc:9992|a'].forEach(k=>localStorage.removeItem(k));return r}""")
@@ -209,6 +209,16 @@ with sync_playwright() as p:
             pg.evaluate(js); pg.wait_for_timeout(700); k, miss = pg.evaluate(SCAN); seen += k; bad += [n + ': ' + x[:120] for x in miss]
         pg.evaluate("()=>{" + CLR + ";$('lgq').value='';renderSearch();const s=_a[2];Object.keys(SVL).forEach(k=>{if(!s[k])delete SVL[k]});[LOG,LVREG]=_a;SYNC_URL=_a[3];qOp=_a[4];logSave();lvrSave();tickClear();setTab('msg')}")
         check('الكود الداخلي مع كل رقم مقايسة في كل الشاشات (' + str(seen) + ' رقم)', seen > 40 and not bad, bad[:6])
+        # التنقل: زرار الرجوع، ومكانك في الشاشة، والقايمة بتعلّم على الصح
+        pg.evaluate("()=>{setTab('msg');vwGo('home')}"); pg.wait_for_timeout(700); pg.evaluate("vwGo('board')"); pg.wait_for_timeout(700)
+        o = []
+        pg.evaluate("document.body.style.minHeight='3000px';scrollTo(0,300)"); pg.wait_for_timeout(120); pg.evaluate("vwGo('file',{est:'1'})"); pg.wait_for_timeout(700); o.append(pg.evaluate("VW.v==='file'&&scrollY===0"))
+        pg.go_back(); pg.wait_for_timeout(700); o.append(pg.evaluate("VW.v==='board'&&Math.abs(scrollY-300)<3||[VW.v,scrollY].join()"))
+        pg.evaluate("()=>{cmdOpen('');document.body.click()}"); pg.wait_for_timeout(200); pg.go_back(); pg.wait_for_timeout(300); o.append(pg.evaluate("VW.v==='board'&&$('cmdM').classList.contains('hidden')"))
+        pg.go_back(); pg.wait_for_timeout(700); o.append(pg.evaluate("VW.v==='home'"))
+        o.append(pg.evaluate("""async()=>{document.body.style.minHeight='';const w=t=>new Promise(r=>setTimeout(r,t)),on=()=>document.querySelector('#side .on').dataset.nav,r=[];lvSub('reg');await w(500);r.push(on()==='lvreg');lvSub('form');await w(500);r.push(on()==='lvform');wkOpen();await w(700);r.push(on()==='week'&&$('wkModal').parentElement===$('vw')&&$('wkModal').offsetHeight>0);ppOpen();await w(700);r.push($('ppModal').parentElement===$('vw')&&$('wkModal').parentElement===document.body);setTab('log');await w(300);r.push($('ppModal').parentElement===document.body&&!$('lgtq').offsetParent);
+          $('lgq').value='zz9';$('lgq').dispatchEvent(new Event('input'));await w(200);r.push($('lgtq').value==='zz9');$('lgq').value='';$('lgq').dispatchEvent(new Event('input'));await w(200);setTab('msg');return r.every(Boolean)||r.join()}"""))
+        check('التنقل: الرجوع بيقفل النافذة أو يرجّع لنفس المكان، والقايمة بتعلّم صح، وبحث السجل واحد', all(x is True for x in o), o)
         check('لينكات الموقع سليمة، والإحداثيات «0» بتتحسب ناقصة', r == 'true|true,true,true,true,true', r)
         # الشكل الجديد: الرئيسية، ملف المقايسة، اللوحة، وضع الموقع، الأوامر
         pg.evaluate("""()=>{window._k=[SYNC_URL,qOp,LOG,LVREG,window.confirm];SYNC_URL='';window.Q=[];qOp=o=>{if(o.type!=='delete'&&o.type!=='delform')Q.push(o)};window.confirm=()=>window._yes!==false;LOG={};LVREG={};const D=n=>{const x=new Date();x.setDate(x.getDate()+n);return ymd(x)};

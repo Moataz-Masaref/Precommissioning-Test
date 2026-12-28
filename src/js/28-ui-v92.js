@@ -64,7 +64,7 @@ function tdLate(box){const L=ppList().filter(o=>o.cur&&o.age>0).sort((a,b)=>b.ag
 
 /* ---- أيقونات خطية بدل الإيموجي في الزراير والعناوين ---- */
 var EMO={'📅':'cal','🗓':'cal','🧭':'path','🔍':'search','🔎':'search','⚙':'gear','💬':'msg','📋':'forms','📒':'book','🔄':'swap','↻':'swap','↺':'swap','⚡':'mv','🔌':'lv','📂':'folder','☁':'cloud','✍':'pen','✎':'pen','⛶':'max','📍':'pin','💾':'save','📷':'cam','🖼':'img','✕':'x','⬇':'dl','🖨':'print','📊':'chart','🗂':'folder','📦':'box','☰':'menu','⬆':'up','🎲':'swap','🎨':'look','🧩':'grid','🔤':'note','✨':'star','⭐':'star','🛠':'gear','🖥':'screen','📖':'book','🧰':'box','🛟':'save','💽':'save','🐞':'warn','🗑':'trash','📄':'note','➕':'plus','＋':'plus','🔒':'lock','🔓':'lock','⏭':'cal','🧪':'flask','📧':'mail','🏁':'flag','⚠':'warn','⏳':'clock','📝':'note','🗺':'pin','👁':'eye','🚀':'star','📱':'screen','💡':'star','📲':'dl','ℹ':'note'};
-var EMO_RE=new RegExp('^\\s*('+Object.keys(EMO).join('|')+')\\uFE0F?\\s*','u'),EMO_SEL='button,h2,h3,summary,.lockbar,.xlm-t,.drop .ic,.gsgrp,.cabbox>b,.eh-tag';
+var EMO_RE=new RegExp('^\\s*('+Object.keys(EMO).join('|')+')\\uFE0F?\\s*','u'),EMO_SEL='.toast,button,h2,h3,summary,.lockbar,.xlm-t,.drop .ic,.gsgrp,.cabbox>b,.eh-tag';
 function emoFix(el){const n=[...el.childNodes].find(x=>x.nodeType!==3||x.data.trim());if(!n||n.nodeType!==3)return;const m=EMO_RE.exec(n.data);if(!m)return;
  const t=document.createElement('template');t.innerHTML=ic(EMO[m[1]],17);const rest=n.data.slice(m[0].length);n.data=(rest?' ':'')+rest;n.before(t.content);el.classList.add('hasic')}
 function emoAll(root){if(root.nodeType!==1)return;if(root.matches(EMO_SEL))emoFix(root);root.querySelectorAll(EMO_SEL).forEach(emoFix)}
