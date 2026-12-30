@@ -39,8 +39,8 @@ function cabSet(r,n){const t=parseInt(r.cabTotal,10)||0;n=Math.max(0,Math.min(t|
 /* فتح المقايسة في الكليشة أو النماذج */
 function estOpen(est,where){const o=pipeMap()[eqKey(est)]||{},d=clxEntries(est)[0]||{est,branch:o.branch||'',station:o.station||'',region:o.region||'',consultant:o.consultant||''};clxOpen(d);if(where==='forms'){setTab('forms');if(!units().length){const it=svAll().filter(x=>x.kind==='main'&&eqKey(x.est)===eqKey(est)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];if(it)return Promise.resolve(svOpenItem(it))}}return Promise.resolve()}
 async function estExport(est){await estOpen(est,'forms');if(!units().length){toast('مفيش نماذج للمقايسة دي. اختار المعدات الأول','bad');return}runExport(true,false)}
-function regAddOf(est){const o=pipeMap()[eqKey(est)]||{},r=xlRowOf(est),x=r?xlInfo(r):{est,branch:o.branch||'',station:o.station||'',region:o.region||'',consultant:SEL.consultant.includes(cleanConsultant(o.consultant||''))?cleanConsultant(o.consultant):''};
- if(o.lv&&!svAll().some(z=>z.kind==='main'&&eqKey(z.est)===eqKey(est))){lvrNew(x);edModal('lvrEd',true)}else{ED={mode:'add',rec:Object.assign(blankRec(),x),orig:null};renderEditor();edModal('edcard',true)}}
+function regAddOf(est){const o=pipeMap()[eqKey(est)]||{},r=xlRowOf(est,o.branch),x=r?xlInfo(r):{est,branch:o.branch||'',station:o.station||'',region:o.region||'',consultant:SEL.consultant.includes(cleanConsultant(o.consultant||''))?cleanConsultant(o.consultant):''};
+ if(o.lv&&!svAll().some(z=>z.kind==='main'&&eqKey(z.est)===eqKey(est))){lvrNew(x);edModal('lvrEd',true)}else{ED={mode:'add',rec:recNew(x),orig:null};renderEditor();edModal('edcard',true)}}
 /* الخطوة الجاية */
 function nextAct(o){const est=o.est,k=o.regLv?'lv':'mv',ok=(f,q,m)=>{if(confirm(cdText(q)))recEdit(k,est,r=>{r[f]='OK'},m)};
  return {clx:['msg','اكتب الكليشة',()=>estOpen(est,'msg')],forms:['forms','جهّز النماذج',()=>estOpen(est,'forms')],reg:['plus','ضيفها للسجل',()=>regAddOf(est)],test:['flask','كمّل الفحص',()=>smOpen(est,'eq')],sig:['pen','سجّل التوقيع',()=>smOpen(est,'sig')],

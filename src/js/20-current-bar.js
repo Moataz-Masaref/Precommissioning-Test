@@ -12,7 +12,7 @@ $('cbMsg').onclick=()=>setTab('msg');$('cbForms').onclick=()=>setTab('forms');
 $('cbChange').onclick=()=>{if(tab==='lv'){const q=$('lvq');const t=document.querySelector('[data-lvt=form]');if(t)t.click();if(q){q.value='';q.focus();q.scrollIntoView({behavior:'smooth',block:'center'})}}else $('change').click()};
 $('cbReg').onclick=()=>{const k=$('cbReg').dataset.kind,est=$('cbReg').dataset.est;
  if(k==='lv'){if(est&&lvrFind(est)){setTab('lv');const t=document.querySelector('[data-lvt=reg]');if(t)t.click();lvrOpen(lvrFind(est),'edit')}else $('lvToReg').click();return}
- const rec=est&&regFind(est);if(rec){openEditor(rec,'edit');return}if(approved){const x=xlInfo(approved);ED={mode:'add',rec:Object.assign(blankRec(),x),orig:null};renderEditor();edModal('edcard',true)}};
+ const rec=est&&regFind(est);if(rec){openEditor(rec,'edit');return}if(approved){const x=xlInfo(approved);ED={mode:'add',rec:recNew(x),orig:null};renderEditor();edModal('edcard',true)}};
 /* ارتفاع الهيدر (لما يكون ثابت فوق على الموبايل) عشان الشريط يقف تحته */
 (function(){const h=document.querySelector('header.top'),set=()=>{const st=getComputedStyle(h).position==='sticky';document.documentElement.style.setProperty('--hdrH',(st?h.offsetHeight:0)+'px')};if(!h)return;set();try{new ResizeObserver(set).observe(h)}catch(e){}addEventListener('resize',set)})();
 

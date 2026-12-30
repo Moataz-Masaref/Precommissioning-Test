@@ -40,7 +40,7 @@ $('ppBtn').onclick=()=>ppOpen();$('wkBtn').onclick=()=>wkOpen();
  try{new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(upd)}).observe(bar,{attributes:true,attributeFilter:['class']})}catch(e){}upd()})();
 
 /* فتح كليشة مقايسة من جدول الأسبوع */
-function clxOpen(d){['gsModal','ppModal','tdModal','wkModal'].forEach(i=>{const x=$(i);if(x)x.classList.add('hidden')});try{edModal('edcard',false);edModal('lvrEd',false)}catch(e){}let row=xlRow(d.est);
+function clxOpen(d){['gsModal','ppModal','tdModal','wkModal'].forEach(i=>{const x=$(i);if(x)x.classList.add('hidden')});try{edModal('edcard',false);edModal('lvrEd',false)}catch(e){}let row=xlRow(d.est,d.branch);
  if(!row){row={};const vals={estimate:d.est,branch:d.branch,station:d.station,region:d.region,consultant:d.consultant};   /* الملف مش مرفوع أو المقايسة مش فيه */
   MAN_F.forEach(([k,,canon])=>{if(vals[k]==null||vals[k]==='')return;let name=cols()[k];if(!name){name=canon;if(!headers.includes(name))headers.push(name)}row[name]=vals[k]});row.__manual=true}
  $('wkModal').classList.add('hidden');WK.userSet=false;chosen=row;$('approve').disabled=false;$('approve').click();

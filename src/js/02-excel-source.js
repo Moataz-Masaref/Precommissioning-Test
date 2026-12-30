@@ -17,7 +17,7 @@ function loadGrid(grid,name,o){o=o||{};let oldXl=null;try{oldXl=clxXlMap(dataRow
  if(!o.silent){chosen=approved=null;$('search').focus()}$('search').disabled=false;$('dropTitle').textContent='✔ '+name+(o.drive?' (من الدرايف)':'');
  note((o.drive?'☁ اتحدّث ملف المقايسات من الدرايف: ':'')+'تم تحميل '+dataRows.length+' صف. ابحث برقم المقايسة أو الكود الداخلي أو رقم المحطة.','good');
  try{idbSet('mvdata',{f:name,h:headers,r:dataRows,t:Date.now(),dt:o.dt||0,geo}).catch(()=>{})}catch(e){}try{if(window.bcRefresh)bcRefresh()}catch(e){}
- {const nb=logBackfill();if(nb)note('تم تحميل '+dataRows.length+' صف، وكمّلت بيانات '+nb+' مقايسة في السجل.','good')}renderLog();
+ {const nb=logBackfill(),nl=lvrBackfill();if(nl)lvrRender();if(nb)note('تم تحميل '+dataRows.length+' صف، وكمّلت بيانات '+nb+' مقايسة في السجل.','good')}renderLog();
  try{const nc=clxFromExcel(oldXl);if(nc)note('📅 اتحدّثت بيانات '+nc+' كليشة في جدول الأسبوع من ملف المقايسات الجديد.','good')}catch(e){}
  if(!o.silent&&$('search').value)try{$('search').oninput()}catch(e){}
  geoDone(geo)}
@@ -54,9 +54,9 @@ function sp3(d,t){d.children[3].append(t||'—')}
 $('search').oninput=()=>{
  const q=norm($('search').value),c=cols(),box=$('results');box.replaceChildren();chosen=null;$('approve').disabled=true;if(!q)return;
  const hits=dataRows.filter(r=>matchVals([r[c.estimate],r[c.branch],r[c.station]],$('search').value));
- hits.slice(0,40).forEach(r=>{
+ last801(hits,r=>r[c.wtype]).slice(0,40).forEach(r=>{
   const d=document.createElement('div');d.className='res wt';
-  d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>المحطة</small></span><span><small>نوع أمر العمل</small></span>';sp3(d,wtTidy(r[c.wtype]));
+  d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>المحطة</small></span><span><small>نوع أمر العمل</small></span>';sp3(d,wtTidy(r[c.wtype]));mark801(d,r[c.wtype],d.children[3]);
   const sp=d.children;sp[0].append(r[c.estimate]||'—');{const L=regFind(r[c.estimate]);if(L){const s=recStatus(L),bd=document.createElement('span');bd.className='bdg bl '+(s.complete?'ok':'bad');bd.textContent=s.complete?'✔ في السجل — تم الانتهاء':'⚠ في السجل — ناقصة';sp[0].append(bd)}}sp[1].append(r[c.branch]||'—');sp[2].append(r[c.station]||'—');{const ne=noteEl(noteOf(r[c.estimate]));if(ne)d.append(ne)}
   d.title='اضغط لاعتماد المقايسة';d.onclick=()=>{box.querySelectorAll('.res').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');chosen=r;$('approve').disabled=false;$('approve').click()};
   box.append(d)});

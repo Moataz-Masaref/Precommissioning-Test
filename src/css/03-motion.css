@@ -46,16 +46,16 @@ html[data-theme="dark"] .ringtile b{color:#fff}
 .swt input:checked+.sw-t::after{right:23px}
 /* شاشة البداية */
 #splash .splogo{display:flex;align-items:center;gap:14px;direction:ltr;width:min(84vw,440px)}
-#splash .spmark{width:27%;aspect-ratio:608/644;height:auto;overflow:visible;flex:none}
+#splash .spmark{position:relative;display:block;width:27%;aspect-ratio:608/644;flex:none}
+#splash .spmark svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #splash .sptext{width:73%;height:auto;min-width:0}
 #splash .spline{font-family:Cairo,system-ui,sans-serif;font-size:clamp(20px,5.5vw,28px);font-weight:700;color:#1730c9;border-top:3px solid #f26522;padding-top:14px}
-#splash.anim .sp0{animation:spIn .55s .05s both cubic-bezier(.2,.9,.3,1.2);--dx:-40px;--dy:-40px}
-#splash.anim .sp1{animation:spIn .55s .2s both cubic-bezier(.2,.9,.3,1.2);--dx:-40px;--dy:-40px}
-#splash.anim .sp2{animation:spIn .6s .35s both cubic-bezier(.2,.9,.3,1.2);--dx:40px;--dy:40px}
-#splash.anim .sp3{animation:spIn .6s .5s both cubic-bezier(.2,.9,.3,1.2);--dx:40px;--dy:40px}
-#splash.anim .sptext{animation:fadeSlide .6s .8s both}
-#splash.anim .spline{animation:fadeSlide .6s 1.1s both}
-@keyframes spIn{from{opacity:0;transform:translate(var(--dx),var(--dy))}to{opacity:1;transform:none}}
+/* الحركة بتبدأ مع أول رسمة من الـ CSS نفسه (مش بعد تحميل الكود)، وكل حتة طبقة لوحدها عشان تفضل ناعمة والأداة بتحمّل */
+html.standalone:not(.nomotion) #splash :is(.spmark svg,.sptext,.spline){animation:spIn .5s both cubic-bezier(.22,.8,.24,1);will-change:transform,opacity}
+#splash .sp0,#splash .sp1{--dx:-34px;--dy:34px}#splash .sp2,#splash .sp3{--dx:34px;--dy:-34px}#splash .sptext,#splash .spline{--dy:12px}
+html.standalone #splash .sp0{animation-delay:.05s!important}html.standalone #splash .sp1{animation-delay:.14s!important}html.standalone #splash .sp2{animation-delay:.23s!important}html.standalone #splash .sp3{animation-delay:.32s!important}html.standalone #splash .sptext{animation-delay:.45s!important}html.standalone #splash .spline{animation-delay:.6s!important}
+#splash .splogo,#splash .spline{transition:scale .42s cubic-bezier(.4,0,.2,1)}#splash.out .splogo,#splash.out .spline{scale:1.05}
+@keyframes spIn{from{opacity:0;transform:translate3d(var(--dx,0),var(--dy,0),0)}to{opacity:1;transform:none}}
 @keyframes fadeSlide{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (max-width:700px){
  .edmodal.open{display:flex;flex-direction:column;justify-content:flex-end}

@@ -137,7 +137,7 @@ function regAlertFill(el){
   el.classList.add('info');ttl.textContent=cdText('ℹ المقايسة '+est+' لسه مش مسجلة في سجل الأصول');
   const other=br?Object.values(LOG).find(l=>norm(l.branch)===norm(br)&&eqKey(l.est)!==eqKey(est)):null;
   if(other){const p=document.createElement('span');p.textContent='⚠ لكن نفس الكود الداخلي ('+br+') موجود في السجل تحت المقايسة '+other.est+'.';p.style.color='#a4281b';p.style.fontWeight='700';el.append(p)}
-  const b=btn('إضافتها للسجل');b.onclick=()=>{const x=xlInfo(approved);ED={mode:'add',rec:Object.assign(blankRec(),x),orig:null};renderEditor();edModal('edcard',true);const e=$('ed_est');if(e)e.parentElement.classList.add('autof')};el.append(b)}
+  const b=btn('إضافتها للسجل');b.onclick=()=>{const x=xlInfo(approved);ED={mode:'add',rec:recNew(x),orig:null};renderEditor();edModal('edcard',true);const e=$('ed_est');if(e)e.parentElement.classList.add('autof')};el.append(b)}
 }
 function paintRegAlert(){regAlertFill($('regAlertMsg'));regAlertFill($('regAlertForms'))}
 

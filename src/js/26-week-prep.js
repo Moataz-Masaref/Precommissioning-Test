@@ -12,7 +12,7 @@ function wpDesc(q){const n=r=>{const e=WP_EQ.find(x=>x.r===r);return e?+(q||{})[
  return p.length?'فحص '+p.join(' و'):''}
 /* شغل على مقايسة من غير ما نغيّر المقايسة المفتوحة قدامك */
 function wpCtx(d,fn){const k=[headers,approved,quantities,values];try{headers=d.h;approved=d.row;quantities=d.q;values=d.v;return fn()}finally{[headers,approved,quantities,values]=k}}
-function wpRow(c){const r=xlRowOf(c.est);if(r)return {h:headers.slice(),row:Object.assign({},r)};
+function wpRow(c){const r=xlRowOf(c.est,c.branch);if(r)return {h:headers.slice(),row:Object.assign({},r)};
  const v={estimate:c.est,branch:c.branch,station:c.station,region:c.region,consultant:c.consultant,coord:c.coords,notice:c.notice},row={__manual:true},h=[];MAN_F.forEach(([k,,n])=>{h.push(n);row[n]=v[k]||''});return {h,row}}
 /* النماذج الموجودة قبل كده: المفتوح دلوقتي ← مسودة الجهاز ← المحفوظ في الشيت. لو تعذر فتح المحفوظ بنقول ومش بنكتب فوقه */
 async function wpExisting(c){const k=eqKey(c.est),it=svAll().filter(x=>x.kind==='main'&&eqKey(x.est)===k).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]||null,b=wpRow(c);let saved=null,err=false;
@@ -60,7 +60,7 @@ function wpText(d){const k=M,g=mgLoad();try{M={contractor:g.contractor||'الأ�
 function wpMiss(d){const g=mgLoad();return [['date','التاريخ'],['time','الموعد'],['desc','الوصف'],['consultant','الاستشاري'],['region','الحي'],['coords','الأحداثيات']].filter(([k])=>!String(d[k]||'').trim()).map(x=>x[1]).concat(d.phone||g.phone?[]:['رقم التواصل'])}
 function wpSent(k,set){let m={};try{m=JSON.parse(localStorage.getItem('secpc:wpsent')||'{}')||{}}catch(e){}if(set){m[k]=Date.now();Object.keys(m).forEach(x=>{if(Date.now()-m[x]>30*864e5)delete m[x]});lsSet('secpc:wpsent',JSON.stringify(m))}return !!m[k]}
 /* السجل: الإضافة بعد ما توافق، واللي متسجل قبل كده مش بيتلمس */
-function wpRegRec(o){const x=xlRowOf(o.d.est),i=x?xlInfo(x):{},eq={};WP_EQ.forEach(e=>{if(+o.q[e.i])eq[e.r]='req'});const cab=+o.q[(WP_EQ.find(e=>e.r==='MV Cable')||{}).i]||0,cons=cleanConsultant(o.d.consultant||'');
+function wpRegRec(o){const x=xlRowOf(o.d.est,o.d.branch),i=x?xlInfo(x):{},eq={};WP_EQ.forEach(e=>{if(+o.q[e.i])eq[e.r]='req'});const cab=+o.q[(WP_EQ.find(e=>e.r==='MV Cable')||{}).i]||0,cons=cleanConsultant(o.d.consultant||'');
  return Object.assign(blankRec(),{est:o.d.est,branch:o.d.branch||i.branch||'',wtype:i.wtype||'',date:o.d.date||'',consultant:SEL.consultant.includes(cons)?cons:i.consultant||'',region:o.d.region||i.region||'',station:o.d.station||i.station||'',eq,cabTotal:cab?String(cab):'',cabDone:cab?'0':'',ts:Date.now()})}
 function wpRegAdd(L){const ok=[];L.forEach(o=>{const r=wpRegRec(o);if(findDup(r,null))return;LOG[r.est]=r;qOp({type:'upsert',entry:r});ok.push(r)});logSave();try{renderLog();cbPaint();if(approved)paintRegAlert()}catch(e){}
  toast('✔ اتضافت '+wpM(ok.length)+' في السجل','ok',{label:'↶ تراجع',fn:()=>{ok.forEach(r=>{delete LOG[r.est];qOp({type:'delete',est:r.est})});logSave();renderLog();const b=$('wpModal');if(b&&b._paint)b._paint()}});return ok.length}

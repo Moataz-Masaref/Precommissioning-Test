@@ -256,6 +256,27 @@ with sync_playwright() as p:
         pg.evaluate("[SYNC_URL,qOp,LOG,LVREG,window.confirm]=_k;logSave();lvrSave();setTab('msg')")
         check('مفيش أخطاء في الصفحة', not errs, errs[:3])
         c.close()
+        # فتح الأداة كتطبيق مثبت: شاشة البدء الأول ومفيش أي شاشة بتبان قبلها، وبعدها الرئيسية
+        c = b.new_context(service_workers='block', **kw); c.route('https://script.google.com/**', gas)
+        c.add_init_script("""(()=>{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});const m=matchMedia.bind(window);window.matchMedia=q=>/standalone/.test(q)?{matches:true,media:q,addEventListener(){},addListener(){}}:m(q);
+          const S=window.__S={vt:0,over:0,seen:0,off:0},v=document.startViewTransition;if(v)document.startViewTransition=function(f){if(!S.off)S.vt++;return v.call(document,f)};
+          const t=()=>{const s=document.getElementById('splash');if(s){S.seen++;if(!s.classList.contains('out')&&![[.5,.5],[.5,.03],[.9,.5]].every(([x,y])=>{const e=document.elementFromPoint(innerWidth*x,innerHeight*y);return e&&e.closest('#splash')}))S.over++}else if(S.seen&&!S.off)S.off=performance.now();requestAnimationFrame(t)};t()})()""")
+        pg = c.new_page(); pg.goto(URL); pg.wait_for_function('__S.off>0', timeout=9000)
+        r = pg.evaluate("async()=>{const h=VW.v;setTab('log');await new Promise(r=>setTimeout(r,1700));return [__S.vt,__S.over,__S.off<6000,h,VW.v===''&&tab==='log'].join()}")
+        check('شاشة البدء بتظهر الأول ومرة واحدة، وبعدها الرئيسية', r == '0,0,true,home,true', r)
+        # المقايسة المكتوبة مرتين (801 وصف الشغل) وكل طرق الإضافة للسجلين
+        r = pg.evaluate("""async()=>{const H=['الكود الداخلي للفرع','العنوان','نوع أمر العمل','رقم المحطة','المنطقة','الاستشاري','الأحداثيات'],X=[H,['K1','261900001','801 - تركيب عداد','011','الدلم','المكيال','24.1, 47.1'],['K2','261900001','802 - تمديد شبكة أرضية LV','011','الدلم','المكيال','24.2, 47.2'],['K3','261900002','402 - توصيل عداد','012','السيح','الصخرة','24.3, 47.3']];
+          LVREG={'261900002':Object.assign(lvrBlank(),{est:'261900002',ts:1})};loadGrid(X,'t.xlsx',{silent:true});const out=[LVREG['261900002'].wtype.slice(0,3)+LVREG['261900002'].consultant+LVREG['261900002'].branch==='402الصخرةK3'];
+          const ty=(id,v)=>{const e=$(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},ok=r=>r.branch==='K2'&&/^802/.test(r.wtype)&&r.consultant==='المكيال السعودي'&&r.region==='الدلم';
+          for(const f of [()=>{lvRows=[];lvHeaders=[]},()=>lvLoadGrid(X,'t.xlsx')]){f();lvrNew();ty('lvr_est','261900001');out.push(ok(LVE.rec)&&$('lvr_consultant').value==='المكيال السعودي'&&!!$('lvrHint').querySelector('button'))}
+          $('lvrHint').querySelector('button').click();out.push(LVE.rec.branch==='K1');ty('lvr_est','261900009');out.push(!LVE.rec.branch&&!LVE.rec.wtype);
+          newEditor();ty('ed_est','261900001');out.push(ok(ED.rec));lvrNew({est:'261900001'});out.push(ok(LVE.rec));lvrNew({est:'261900001',branch:'K1'});out.push(/^801/.test(LVE.rec.wtype));
+          out.push(lvrAddQuiet({est:'261900001'})&&ok(LVREG['261900001']),xlRowOf('261900001')[H[0]]==='K2'&&xlRowOf('261900001','K1')[H[0]]==='K1');
+          const last=q=>{const L=[...document.querySelectorAll(q)];return L.length>1&&!L[0].classList.contains('is801')&&L.at(-1).classList.contains('is801')&&!!L.at(-1).querySelector('.tag801')};LVREG={};LOG={};
+          $('search').value='2619';$('search').oninput();out.push(last('#results .res'));$('lvq').value='2619';lvSearch();out.push(last('#lvres .res'));$('lvrq').value='2619';lvrSearch();out.push(last('#lvrres .res'));$('lgq').value='2619';renderSearch();out.push(last('#lgres .lgbanner.maybe'));
+          loadGrid(X.concat([['K4','261800001','801 - تركيب عداد','013','السيح','الصخرة','24.4, 47.4']]).sort((a,b)=>a===H?-1:b===H?1:a[1]-b[1]),'t.xlsx',{silent:true});bcOpen();out.push(last('.bccand label'));$('bcModal').remove();lvrNew();ty('lvr_est','261800001');out.push($('lvrHint').classList.contains('est-801')&&LVE.rec.branch==='K4');return out.join()}""")
+        check('إضافة المقايسة للسجل: أمر العمل والاستشاري وباقي البيانات بتتملا لوحدها', r == ','.join(['true'] * 16), r)
+        c.close()
     b.close()
 srv.shutdown()
 print('\nالنتيجة:', 'كله تمام ✔' if not fails else 'فشل ✘ ' + ' | '.join(fails))

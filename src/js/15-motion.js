@@ -44,8 +44,6 @@ function dashFx(box){if(!box)return;box.querySelectorAll('.tile').forEach(t=>{co
 function progOf(eq,okKeys,r){const req=Object.keys(eq||{}).filter(k=>eq[k]),dn=req.filter(k=>eq[k]==='done').length,ok=okKeys.filter(k=>r[k]==='OK').length;return {d:dn+ok,t:req.length+okKeys.length}}
 function cardBar(c,p,i){const pct=p.t?Math.round(p.d*100/p.t):0;const w=document.createElement('div');w.className='rc-p';w.innerHTML='<div class="rc-pb"><i></i></div><small>'+p.d+' من '+p.t+'</small>';const b=w.querySelector('i');b.style.background='hsl('+Math.round(pct*1.25)+',70%,45%)';
   if(MOTION){b.style.width='0';c.style.animationDelay=Math.min(i,12)*35+'ms';c.classList.add('rc-in');setTimeout(()=>b.style.width=pct+'%',60+Math.min(i,12)*35)}else b.style.width=pct+'%';c.append(w)}
-/* 13) شاشة البداية بحركة الشعار */
-(function(){const sp=$('splash');if(sp&&MOTION)sp.classList.add('anim')})();
 
 
 /* ---------- بحث شامل ---------- */
@@ -69,8 +67,8 @@ function gsAddBox(box,q){const v=String(q||'').trim();if(v.length<3)return;const
  const inMv=Object.values(LOG).some(l=>norm(l[f])===n),inLv=Object.values(LVREG).some(r=>norm(r[f])===n);if(inMv&&inLv)return;
  const w=document.createElement('div');w.className='gsadd';const t=document.createElement('div');t.textContent=(isEst?'المقايسة ':'الكود الداخلي ')+val+(isEst?' مش موجودة':' مش موجود')+(inMv?' في سجل LV':inLv?' في سجل MV':' في السجلات')+' — تضيفه؟';w.append(t);
  const bt=document.createElement('div');bt.className='gsaddb';const mk=(lbl,fn)=>{const b=document.createElement('button');b.type='button';b.className='sm';b.textContent=lbl;b.onclick=()=>{$('gsModal').classList.add('hidden');fn()};bt.append(b)};
- if(!inMv)mk('＋ أضف لسجل الأصول MV',()=>{setTab('log');newEditor();ED.rec[f]=val;renderEditor();edModal('edcard',true)});
- if(!inLv)mk('＋ أضف لسجل LV',()=>{setTab('lv');const t=document.querySelector('[data-lvt=reg]');if(t)t.click();lvrNew({[f]:val});edModal('lvrEd',true)});
+ if(!inMv)mk('＋ أضف لسجل الأصول MV',()=>{setTab('log');newEditor();ED.rec[f]=val;renderEditor();edModal('edcard',true);aLookup(f)});
+ if(!inLv)mk('＋ أضف لسجل LV',()=>{setTab('lv');const t=document.querySelector('[data-lvt=reg]');if(t)t.click();lvrNew();LVE.rec[f]=val;lvrRenderEd();edModal('lvrEd',true);lvrLookup(f)});
  w.append(bt);box.append(w)}
 $('gsBtn').onclick=()=>{$('gsModal').classList.remove('hidden');$('gsQ').value='';gsRender();setTimeout(()=>$('gsQ').focus(),50);if(SYNC_URL)syncPull()};
 $('gsQ').oninput=gsRender;$('gsClose').onclick=()=>$('gsModal').classList.add('hidden');/* v87: شاشة البحث بتتقفل من ✕ بس، مش لما تدوس براها */
@@ -81,7 +79,12 @@ $('gsQ').oninput=gsRender;$('gsClose').onclick=()=>$('gsModal').classList.add('h
  navigator.serviceWorker.addEventListener('controllerchange',show);
  const chk=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
  setInterval(chk,30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-(function(){const sp=$('splash');if(!sp)return;if(!document.documentElement.classList.contains('standalone')){sp.remove();return}setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),500)},document.documentElement.classList.contains('nomotion')?1000:2300)})();
+/* شاشة البدء: بتقفل مرة واحدة لما الشعار يخلص رسم والأداة تبقى جاهزة تحتها، وبحد أقصى 4 ثواني */
+(function(){const D=document.documentElement,sp=$('splash');if(!sp)return;if(!D.classList.contains('standalone')){sp.remove();return}
+ const w=n=>new Promise(r=>setTimeout(r,n)),idle=()=>new Promise(r=>window.requestIdleCallback?requestIdleCallback(r,{timeout:900}):setTimeout(r,120));
+ const anim=D.classList.contains('nomotion')?w(700):Promise.all((sp.getAnimations?sp.getAnimations({subtree:true}):[]).map(a=>a.finished.catch(()=>{}))).then(()=>w(250));
+ const ready=w(0).then(idle);
+ Promise.race([Promise.all([anim,ready]),w(4000)]).then(()=>{D.classList.add('booted');sp.classList.add('out');setTimeout(()=>sp.remove(),450)})})();
 /* ---------- تحميل PDF مباشر (النموذج بالعرض + الصور بالطول) — بيتعمل جوه الأداة من غير نافذة طباعة ---------- */
 const RAST_PROPS=['display','position','left','top','right','bottom','width','height','min-width','min-height','max-width','max-height','margin-top','margin-right','margin-bottom','margin-left','padding-top','padding-right','padding-bottom','padding-left','border-top-width','border-right-width','border-bottom-width','border-left-width','border-top-style','border-right-style','border-bottom-style','border-left-style','border-top-color','border-right-color','border-bottom-color','border-left-color','border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius','border-collapse','border-spacing','table-layout','background-color','color','font-family','font-size','font-weight','font-style','line-height','text-align','vertical-align','white-space','word-break','overflow-wrap','overflow','box-sizing','z-index','text-decoration-line','letter-spacing','direction','unicode-bidi','align-items','justify-content','flex-direction','object-fit','opacity','transform','transform-origin','text-indent','visibility'];
 function rastInline(src,dst){const cs=getComputedStyle(src);let t='';RAST_PROPS.forEach(p=>{const v=cs.getPropertyValue(p);if(v!=='')t+=p+':'+v+';'});dst.setAttribute('style',t);dst.removeAttribute('class');

@@ -87,7 +87,7 @@ function ppRow(o){const r=document.createElement('div');r.className='pprow'+(PP.
  if(o.clx)btn('💬 الكليشة',()=>{ppClose();edModal('edcard',false);edModal('lvrEd',false);clxOpen(o.clx)});
  if(o.reg)btn('📒 السجل',()=>{if(!splitOn())ppClose();if(o.regLv){setTab('lv');const t=document.querySelector('[data-lvt=reg]');if(t)t.click();lvrOpen(o.reg,'edit')}else{setTab('log');openEditor(o.reg,'edit')}});
  else btn('＋ للسجل',()=>{if(!splitOn())ppClose();const x={est:o.est,branch:o.branch,station:o.station,region:o.region,consultant:o.consultant};
-  if(o.lv){setTab('lv');const t=document.querySelector('[data-lvt=reg]');if(t)t.click();lvrNew(x);edModal('lvrEd',true)}else{setTab('log');ED={mode:'add',rec:Object.assign(blankRec(),x),orig:null};renderEditor();edModal('edcard',true)}},o.cur==='reg'?'':'ghost');
+  if(o.lv){setTab('lv');const t=document.querySelector('[data-lvt=reg]');if(t)t.click();lvrNew(x);edModal('lvrEd',true)}else{setTab('log');ED={mode:'add',rec:recNew(x),orig:null};renderEditor();edModal('edcard',true)}},o.cur==='reg'?'':'ghost');
  f.append(w,a);r.append(h,st,f);return r}
 /* قايمة «المزيد» في الكليشة: تتقفل بعد أي اختيار أو دوسة برّه */
 (function(){const d=$('mMore');if(!d)return;d.querySelectorAll('.mmenu button').forEach(b=>b.addEventListener('click',()=>{d.open=false}));

@@ -1,8 +1,8 @@
 /* ===================== كليشات لكذا مقايسة مرة واحدة ===================== */
 /* المصادر: شيت المقايسات المرفوع + سجل الأصول MV */
 function bcCands(){const out=[],seen=new Set(),add=(o)=>{if(!o.est||seen.has(o.est))return;seen.add(o.est);out.push(o)};
- if(dataRows&&dataRows.length){const c=cols();dataRows.forEach(r=>add({est:String(r[c.estimate]||'').trim(),branch:String(r[c.branch]||'').trim(),station:String(r[c.station]||'').trim(),region:String(r[c.region]||'').trim(),consultant:cleanConsultant(r[c.consultant]||''),coords:coClean(r[c.coord]),link:buildLink(r[c.loc],r[c.coord]),notice:String(r[c.notice]||'').trim(),src:'xmv'}))}
- if(typeof lvRows!=='undefined'&&lvRows.length)lvRows.forEach(r=>{const x=lvInfo(r);add({est:x.est,branch:x.branch,station:x.station,region:x.region,consultant:cleanConsultant(x.consultant||''),coords:x.coords,link:'',notice:'',src:'xlv'})});
+ if(dataRows&&dataRows.length){const c=cols();dataRows.forEach(r=>xlRowOf(r[c.estimate])===r&&add({est:String(r[c.estimate]||'').trim(),branch:String(r[c.branch]||'').trim(),station:String(r[c.station]||'').trim(),region:String(r[c.region]||'').trim(),consultant:cleanConsultant(r[c.consultant]||''),coords:coClean(r[c.coord]),link:buildLink(r[c.loc],r[c.coord]),notice:String(r[c.notice]||'').trim(),src:'xmv'}))}
+ if(typeof lvRows!=='undefined'&&lvRows.length)lvRows.forEach(r=>{const x=lvInfo(r);add({est:x.est,branch:x.branch,station:x.station,region:x.region,consultant:cleanConsultant(x.consultant||''),coords:x.coords,link:'',notice:'',wtype:x.wtype,src:'xlv'})});
  Object.values(LOG).forEach(l=>add({est:String(l.est||'').trim(),branch:String(l.branch||'').trim(),station:String(l.station||'').trim(),region:String(l.region||'').trim(),consultant:cleanConsultant(l.consultant||''),coords:String(l.coords||'').trim(),link:'',notice:'',src:'rmv'}));
  Object.values(LVREG).forEach(l=>add({est:String(l.est||'').trim(),branch:String(l.branch||'').trim(),station:String(l.station||'').trim(),region:String(l.region||'').trim(),consultant:cleanConsultant(l.consultant||''),coords:String(l.coords||'').trim(),link:'',notice:'',src:'rlv'}));
  return out}
@@ -36,13 +36,13 @@ function bcOpen(){const old=$('bcModal');if(old)old.remove();
  function sum(){let n=0;SEL.forEach(v=>n+=wpTotal(v.q));const b=Q('[data-save]');b.disabled=!SEL.size||[...SEL.values()].some(v=>v.load);b.textContent=SEL.size?'جهّز الأسبوع: '+wpM(SEL.size)+(n?' و'+wpN(n):''):'جهّز الأسبوع'}
  function paintCand(){const q=norm(Q('[data-q]').value||''),box=Q('.bccand');box.replaceChildren();
   if(!cands.length){const e=document.createElement('div');e.className='bcempty';e.textContent='مفيش مقايسات — ارفع ملف إكسيل المقايسات من زرار «📂 ارفع ملف المقايسات».';box.append(e);Q('[data-n]').textContent='';return}
-  const f=cands.filter(c=>(SRC==='all'||c.src===SRC)&&(!q||norm([c.est,c.branch,c.station,c.region,c.consultant].join(' ')).includes(q)));const show=f.slice(0,150);
+  const f=cands.filter(c=>(SRC==='all'||c.src===SRC)&&(!q||norm([c.est,c.branch,c.station,c.region,c.consultant].join(' ')).includes(q)));const w8=c=>{const r=/^x/.test(c.src)&&xlRowOf(c.est,c.branch);return r?r[cols().wtype]:c.wtype||''},show=last801(f,w8).slice(0,150);
   show.forEach(c=>{const l=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=SEL.has(c.est);
    const b=document.createElement('b');b.append(c.est,cdLine(c.est,c));const sp=document.createElement('span');sp.textContent=[q&&wtOf(c.est),c.station&&'محطة '+c.station,c.region,c.consultant].filter(Boolean).join(' · ');
    const ex=bcExisting(c.est),em=document.createElement('em');em.textContent=(ex&&ex.date?'📅 '+fmtDate(ex.date)+' · ':'')+BC_SRC[c.src];
    cb.onchange=()=>{if(cb.checked){const e=bcExisting(c.est);const up=!!e&&(!e.date||e.date>=ymd(new Date())),v={c,had:!!e,date:up?e.date||def.date:def.date||'',time:up&&e.time||def.time||(e&&e.time)||'',desc:up&&e.desc||def.desc||(e&&e.desc)||'',ekey:up?e.key:null,q:{},load:true,info:wpInfo(c,e)};v.auto=!v.desc;SEL.set(c.est,v);
      wpExisting(c).then(x=>{v.q=x.q;v.err=x.err}).catch(()=>{v.err=true}).then(()=>{v.load=false;if(v.auto)v.desc=wpDesc(v.q);if(SEL.get(c.est)===v&&document.body.contains(m))paintSel()})}else SEL.delete(c.est);paintSel()};
-   l.append(cb,b,sp,em);box.append(l)});
+   l.append(cb,b,sp,em);mark801(l,w8(c),sp);box.append(l)});
   Q('[data-n]').textContent=f.length>show.length?'ظاهر '+show.length+' من '+f.length+' — دقّق البحث':f.length+' مقايسة'}
  function paintSrc(){const box=Q('.bcchips');box.replaceChildren();const n={all:cands.length};cands.forEach(c=>n[c.src]=(n[c.src]||0)+1);
   if(SRC!=='all'&&!n[SRC])SRC='all';

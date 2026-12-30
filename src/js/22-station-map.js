@@ -9,7 +9,7 @@ function locNear(est,station){if(!dataRows||!dataRows.length)return null;const c
 function locSrc(est){est=String(est||'').trim();const k=eqKey(est),L=[];if(!k)return L;
  try{if(approved&&eqKey(approved[cols().estimate])===k)L.push([M.link,M.coords])}catch(e){}
  clxEntries(est).slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(d=>L.push([d.link,d.coords]));
- let r=null;try{r=xlRowOf(est)}catch(e){}const o=LOG[est]||LVREG[est]||{};
+ let r=null;const o=LOG[est]||LVREG[est]||{};try{r=xlRowOf(est,o.branch)}catch(e){}
  [r&&r[cols().branch],o.branch].forEach(b=>{if(b==null)return;try{const s=JSON.parse(localStorage.getItem('secmsg:secpc:'+norm(est)+'|'+norm(b))||'null');if(s)L.push([s.link,s.coords])}catch(e){}});
  if(r){const c=cols();L.push([buildLink(r[c.loc],r[c.coord]),r[c.coord]])}
  const lv=lvrFind(est);if(lv)L.push(['',lv.coords]);return L}

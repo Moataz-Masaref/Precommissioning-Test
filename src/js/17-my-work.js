@@ -11,8 +11,6 @@ function tdOpen(){$('tdModal').classList.remove('hidden');wtStrip('tdModal');tdR
  m.innerHTML='<div class="svbox tdbox"><div class="svhead"><h2>📅 شغلي</h2><button class="ghost sm" id="tdClose" type="button">✕</button></div><div class="tdhead"><b id="tdDate"></b><span id="tdSum"></span></div><div id="tdBody"></div></div>';
  document.body.append(m);const close=()=>{m.classList.add('hidden');bnPaint()};$('tdClose').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
  $('tdBtn').onclick=tdOpen;
- let on=true;try{on=localStorage.getItem('secpc:todayOpen')!=='0'}catch(e){}$('optToday').checked=on;$('optToday').onchange=()=>lsSet('secpc:todayOpen',$('optToday').checked?'1':'0');
- /* تفتح لوحدها أول ما التطبيق يفتح (مش لو جاي من مشاركة صور) */
- if(on&&!/[?&]shared=/.test(location.search)&&!navigator.webdriver)setTimeout(()=>{if(document.querySelector('.svmodal:not(.hidden),.edmodal.open'))return;const has=wkItems().length||Object.keys(LOG).length||Object.keys(LVREG).length;if(has)tdOpen()},1300)})();
+ let on=true;try{on=localStorage.getItem('secpc:todayOpen')!=='0'}catch(e){}$('optToday').checked=on;$('optToday').onchange=()=>lsSet('secpc:todayOpen',$('optToday').checked?'1':'0');})();
 addEventListener('keydown',e=>{if(e.key==='Escape'){const m=$('tdModal');if(m&&!m.classList.contains('hidden')){m.classList.add('hidden');bnPaint()}}});
 

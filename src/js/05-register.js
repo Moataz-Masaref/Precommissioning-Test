@@ -28,13 +28,54 @@ function cdText(t){if(typeof t!=='string')return t;try{return t.replace(/(^|[^\d
 /* نوع أمر العمل بالاسم كامل، من ملف المقايسات أو من كود السجل */
 function wtTidy(s){return String(s||'').replace(/\s+/g,' ').trim()}
 var WTN=null;function wtName(code){code=String(code||'').trim();if(!code)return '';if(!WTN||WTN.rows!==dataRows){const m=new Map(),c=cols();if(c.wtype)dataRows.forEach(r=>{const t=wtTidy(r[c.wtype]),k=(/^\d{2,4}/.exec(t)||/\d{2,4}/.exec(t)||[''])[0];if(k&&!m.has(k))m.set(k,t)});WTN={rows:dataRows,m}}return WTN.m.get(code)||code}
-function wtOf(est,rec){const r=xlRowOf(est),c=cols(),t=r&&c.wtype?wtTidy(r[c.wtype]):'';return t||wtName((rec||LOG[est]||LVREG[est]||{}).wtype)}
-function xlRow(est){if(!est||!dataRows.length)return null;const c=cols();return xlIndex(c.estimate).raw.get(String(est).trim())||null}
+function wtOf(est,rec){const R=rec||LOG[est]||LVREG[est]||{},r=xlRowOf(est,R.branch),c=cols(),t=r&&c.wtype?wtTidy(r[c.wtype]):'';if(t&&R.wtype&&R.branch&&norm(r[c.branch])!==norm(R.branch))return wtName(wtTidy(R.wtype));return t||wtName(R.wtype)}
+/* المقايسة ممكن تبقى مكتوبة مرتين في الملف: صف 801 (تركيب عداد) وصف الشغل نفسه (802 أو 803 أو 804 أو 805) بكود داخلي تاني.
+   الأداة بتاخد الصف اللي كوده مطابق للكود المعروف، ولو مفيش كود بتاخد صف الشغل */
+function isMeter(t){return /^\s*801(?!\d)/.test(String(t||''))}
+/* صف 801 مش بيتاخد: في أي قايمة اختيار بيظهر بلون مختلف وعليه علامة، وبينزل آخر القايمة */
+function mark801(e,type,at){if(!isMeter(type))return e;e.classList.add('is801');const s=document.createElement('span');s.className='tag801';s.textContent='عداد بس';(at||e).prepend(s);e.title='أمر عمل 801 (تركيب عداد)';return e}
+function last801(L,type){return L.filter(x=>!isMeter(type(x))).concat(L.filter(x=>isMeter(type(x))))}
+function xlRow(est,branch){return xlRowOf(est,branch)}
 /* فهرس بأرقام المقايسات بدل اللف على الملف كله مع كل بحث */
-var XLI=null;function xlIndex(col){if(XLI&&XLI.rows===dataRows&&XLI.col===col&&XLI.n===dataRows.length)return XLI;const raw=new Map(),key=new Map();dataRows.forEach(r=>{const v=String(r[col]||'').trim(),k=eqKey(r[col]);if(!raw.has(v))raw.set(v,r);if(!key.has(k))key.set(k,r)});return XLI={rows:dataRows,col,n:dataRows.length,raw,key}}
+var XLI=null;function xlIndex(col){if(XLI&&XLI.rows===dataRows&&XLI.col===col&&XLI.n===dataRows.length)return XLI;const key=new Map(),all=new Map(),w=cols().wtype;dataRows.forEach(r=>{const k=eqKey(r[col]);if(!k)return;const o=key.get(k);if(!o){key.set(k,r);all.set(k,[r]);return}all.get(k).push(r);if(isMeter(o[w])&&!isMeter(r[w]))key.set(k,r)});return XLI={rows:dataRows,col,n:dataRows.length,key,all}}
 function xlInfo(r){const c=cols(),cons=cleanConsultant(r[c.consultant]);return {est:String(r[c.estimate]||'').trim(),branch:String(r[c.branch]||'').trim(),station:String(r[c.station]||'').trim(),region:String(r[c.region]||'').trim(),consultant:SEL.consultant.includes(cons)?cons:'',wtype:wtCode(r[c.wtype])}}
 function xlFind(field,val){const v=eqKey(val);if(!v||!dataRows.length)return [];const c=cols(),col=c[field];if(!col)return [];return dataRows.filter(r=>eqKey(r[col])===v&&String(r[c.estimate]||'').trim())}
-function logBackfill(){let n=0;Object.values(LOG).forEach(l=>{const r=xlRow(l.est);if(!r)return;const x=xlInfo(r);let ch=false;['branch','station','region','consultant','wtype'].forEach(k=>{if(!String(l[k]||'').trim()&&x[k]){l[k]=x[k];ch=true}});if(ch){l.ts=Date.now();qOp({type:'upsert',entry:l});n++}});if(n)logSave();return n}
+function logBackfill(){let n=0;Object.values(LOG).forEach(l=>{const r=xlRow(l.est,l.branch);if(!r)return;const x=xlInfo(r);let ch=false;['branch','station','region','consultant','wtype'].forEach(k=>{if(!String(l[k]||'').trim()&&x[k]){l[k]=x[k];ch=true}});if(ch){l.ts=Date.now();qOp({type:'upsert',entry:l});n++}});if(n)logSave();return n}
+/* سجل LV: نفس تكميل الفاضي اللي في سجل MV (مش بيغيّر أي حاجة مكتوبة) */
+function lvrBackfill(){let n=0;const F=['branch','wtype','station','region','consultant','coords'].concat(['ssloc','feeder'].filter(k=>lvCol(k)));Object.values(LVREG).forEach(l=>{if(F.every(k=>String(l[k]||'').trim()))return;const x=estSeed('lv',l,true);let ch=false;F.forEach(k=>{if(!String(l[k]||'').trim()&&x[k]){l[k]=x[k];ch=true}});if(ch){l.ts=Math.max(Date.now(),(l.ts||0)+1);lvrQ(l);n++}});if(n)lvrSave();return n}
+
+/* ===== ملء بيانات المقايسة من الملفات: طريقة واحدة للسجلين ولكل أماكن الإضافة ===== */
+function lvClean(x){const c=cleanConsultant(x.consultant);if(SEL.consultant.includes(c))x.consultant=c;x.instdate=lvDate(x.instdate);if(/^0+$/.test(x.coords||''))x.coords='';return x}
+function estMain(kind,r){const x=xlInfo(r);if(kind==='lv'){const c=cols();x.wtype=wtTidy(r[c.wtype]);x.coords=c.coord?coClean(r[c.coord]):'';if(!x.consultant)x.consultant=cleanConsultant(r[c.consultant]);if(/^0+$/.test(x.coords))x.coords=''}return x}
+/* كل الصفوف اللي فيها القيمة دي: ملف LV الأول، والناقص منه بيتكمل من ملف المقايسات */
+function estInfos(kind,field,val){const k=eqKey(val);if(!k)return [];const out=[],has=x=>out.find(o=>eqKey(o.est)===eqKey(x.est)&&(!o.branch||!x.branch||norm(o.branch)===norm(x.branch)));
+ const add=x=>{if(!x.est)return;const o=has(x);if(!o)return out.push(x);Object.keys(x).forEach(q=>{if(!String(o[q]||'').trim())o[q]=x[q]})};
+ if(kind==='lv')lvRows.forEach(r=>{const c=lvCol(field);if(c&&eqKey(r[c])===k)add(lvClean(lvInfo(r)))});
+ const seen=out.slice();seen.forEach(o=>{const r=xlRowOf(o.est,o.branch);if(r){const m=estMain(kind,r);if(!o.branch||norm(o.branch)===norm(m.branch))add(m)}});
+ xlFind({est:'estimate',branch:'branch',station:'station'}[field],val).forEach(r=>add(estMain(kind,r)));return out}
+/* {x: الصف الصح, alt: صفوف تانية لنفس المقايسة} أو {list: لازم تختار} */
+function estPick(L){if(L.length===1)return {x:L[0],alt:[]};const G=new Map(),list=[],alt=[];L.forEach(x=>{const k=eqKey(x.est);G.has(k)?G.get(k).push(x):G.set(k,[x])});
+ G.forEach(g=>{const w=g.filter(x=>!isMeter(x.wtype));if(w.length&&w.length<g.length){list.push(...w);alt.push(...g.filter(x=>isMeter(x.wtype)))}else list.push(...g)});
+ return list.length===1?{x:list[0],alt}:{list,alt:[]}}
+/* كمّل الفاضي في مقايسة قبل ما تتفتح للإضافة */
+function estSeed(kind,x,sure){x=Object.assign({},x||{});const f=['est','branch','station'].find(k=>eqKey(x[k]));if(!f||(sure&&f!=='est'))return x;let L=estInfos(kind,f,x[f]);if(f!=='branch'&&x.branch){const m=L.filter(o=>norm(o.branch)===norm(x.branch));if(m.length)L=m;else if(sure)return x}
+ const p=estPick(L);if(p.x)Object.keys(p.x).forEach(k=>{if(!String(x[k]||'').trim())x[k]=p.x[k]});return x}
+function recNew(x){return Object.assign(blankRec(),estSeed('mv',x))}
+/* وانت بتكتب الرقم أو الكود أو المحطة في نموذج الإضافة */
+function estFill(kind,src,rec,pre,keys,hint,paint){
+ const put=(k,v)=>{rec[k]=v;const el=$(pre+k);if(el){if(el.localName==='select'&&v&&![...el.options].some(o=>o.value===v)){const op=document.createElement('option');op.value=op.textContent=v;el.append(op)}el.value=v;el.parentElement.classList.toggle('autof',!!v)}};
+ const isAuto=k=>{const el=$(pre+k);return !!el&&el.parentElement.classList.contains('autof')},clear=()=>keys.forEach(k=>{if(k!==src&&isAuto(k))put(k,'')});
+ const fill=x=>{keys.forEach(k=>{if(x[k])put(k,x[k]);else if(k!==src&&isAuto(k))put(k,'')})};
+ const say=(t,cls)=>{hint.className='lgfillnote'+(cls?' '+cls:'');hint.replaceChildren(t)};
+ const opt=(x,full)=>{const b=document.createElement('button');b.type='button';b.className='ghost sm';b.textContent=[full&&x.est,wtTidy(x.wtype),x.branch&&'كود '+x.branch,full&&x.station&&'محطة '+x.station].filter(Boolean).join(' · ')||x.est;return mark801(b,x.wtype)};
+ const done=(x,alt)=>{fill(x);if(isMeter(x.wtype))say('⚠ دي بيانات صف 801 (تركيب عداد)'+(alt.length?'. صف الشغل:':'، ومفيش صف شغل تاني للمقايسة دي في الملف.'),'est-801');else say('✔ اتجابت البيانات من الملف'+(alt.length?' (صف الشغل: '+wtTidy(x.wtype)+'). المقايسة ليها صف تاني:':'، راجعها.'),alt.length?'est-alt':'');alt.forEach(a=>{const b=opt(a);b.onclick=()=>done(a,[x].concat(alt.filter(z=>z!==a)));hint.append(b)});paint()};
+ if(!eqKey(rec[src])){clear();say('');paint();return}
+ if(!dataRows.length&&!(kind==='lv'&&lvRows.length)){clear();say('ارفع ملف المقايسات الأول عشان البيانات تتملا لوحدها.');paint();return}
+ const L=estInfos(kind,src,rec[src]);if(!L.length){clear();say('مفيش مقايسة بالقيمة دي في الملف. اكتب البيانات بإيدك.');paint();return}
+ const p=estPick(L);if(p.x)return done(p.x,p.alt);
+ /* أكتر من مقايسة: املا المشترك بينهم، والباقي بعد ما تختار */
+ clear();const same={};keys.forEach(k=>{if(k!==src&&p.list.every(x=>x[k]&&norm(x[k])===norm(p.list[0][k])))same[k]=p.list[0][k]});Object.keys(same).forEach(k=>put(k,same[k]));
+ say('اختار المقايسة (فيه '+p.list.length+' بنفس القيمة):','est-pick');last801(p.list,x=>x.wtype).slice(0,8).forEach(x=>{const b=opt(x,true);b.onclick=()=>done(x,[]);hint.append(b)});paint()}
 function findDup(rec,exceptEst){const e=eqKey(rec.est),b=norm(rec.branch);return Object.values(LOG).find(l=>l.est!==exceptEst&&((e&&eqKey(l.est)===e)||(b&&norm(l.branch)===b)))||null}
 
 /* ---- editor ---- */
@@ -58,16 +99,7 @@ function paintEditor(){
  document.querySelectorAll('#edForm .edf[data-k]').forEach(w=>{const k=w.dataset.k,v=ED.rec[k]||'';const isOk=OKF.some(o=>o[0]===k);
   w.classList.toggle('miss',!isOk&&!String(v).trim());w.classList.toggle('okv',isOk&&v==='OK');w.classList.toggle('nok',isOk&&v==='NOT OK')});
  const dup=ED.mode==='add'?findDup(ED.rec,null):null,box=$('edDup');if(box){box.replaceChildren();if(dup){box.style.display='';const sp=document.createElement('span');sp.textContent='⚠ فيه صف مطابق: المقايسة '+dup.est+' · الكود '+(dup.branch||'—')+'. مينفعش تتضاف تاني.';const bt=document.createElement('button');bt.textContent='فتحه للتعديل';bt.onclick=()=>openEditor(dup,'edit');box.append(sp,bt)}else box.style.display='none'}}
-function aLookup(src){
- if(ED.mode!=='add')return;
- const col={est:'estimate',branch:'branch',station:'station'}[src],val=ED.rec[src],hint=$('edHint');hint.replaceChildren();
- const setAuto=(k,v)=>{ED.rec[k]=v;const el=$('ed_'+k);if(el){el.value=v;el.parentElement.classList.toggle('autof',!!v)}};
- const clearAuto=ex=>FIELDS.forEach(([k])=>{if(k!==ex&&['est','branch','station','region','consultant','wtype'].includes(k)){const el=$('ed_'+k);if(el&&el.parentElement.classList.contains('autof')){setAuto(k,'');el.parentElement.classList.remove('autof')}}});
- const ms=xlFind(col,val);
- if(!ms.length){clearAuto(src);hint.textContent=dataRows.length?(eqKey(val)?'مفيش مقايسة بالقيمة دي في ملف المقايسات — اكتب البيانات بإيدك.':''):'ارفع ملف المقايسات (في أول الصفحة) عشان البيانات تتملا تلقائي.';paintEditor();return}
- if(ms.length===1){const x=xlInfo(ms[0]);Object.keys(x).forEach(k=>{setAuto(k,x[k])});hint.textContent='✔ اتجابت البيانات من الملف — راجعها.';paintEditor();return}
- clearAuto(src);hint.append('فيه '+ms.length+' مقايسات بنفس القيمة، اختار: ');
- ms.slice(0,6).forEach(r=>{const x=xlInfo(r),b=document.createElement('button');b.type='button';b.className='ghost sm';b.textContent=x.est+' · '+(x.branch||'—')+' · '+(x.station||'—');b.onclick=()=>{Object.keys(x).forEach(k=>setAuto(k,x[k]));hint.textContent='✔ اتجابت البيانات من الملف.';paintEditor()};hint.append(b)});paintEditor()}
+function aLookup(src){if(ED.mode==='add')estFill('mv',src,ED.rec,'ed_',['est','branch','station','region','consultant','wtype'],$('edHint'),paintEditor)}
 function cabShow(){const c=$('edCab');if(!c)return;const on=!!(ED.rec.eq||{})['MV Cable'];c.style.display=on?'':'none';cabSync(true)}
 function cabSync(quiet){const r=ED.rec;if(!(r.eq||{})['MV Cable']){return}
  const tot=parseInt(r.cabTotal,10)||0,dn=parseInt(r.cabDone,10)||0;
@@ -141,11 +173,11 @@ function renderSearch(){
   else{const p=[];if(s.untested.length)p.push('⚠ معدات لم تُختبر: '+s.untested.join('، '));if(s.miss.length)p.push('ناقص: '+s.miss.join('، '));m.className='why';m.textContent=p.join(' — ')}
   d.append(a,m,badge(s));d.onclick=()=>openEditor(l,'edit');res.append(d)});
  if(hit.length>8){const d=document.createElement('div');d.className='lgcount';d.textContent='و '+(hit.length-8)+' نتيجة تانية في الجدول تحت';res.append(d)}
- const cc=cols(),inLog=new Set(Object.values(LOG).map(l=>l.est)),xs=[];for(const r of dataRows)if(matchVals([r[cc.estimate],r[cc.branch],r[cc.station]],q)&&!inLog.has(String(r[cc.estimate]||'').trim())&&xs.push(r)>=3)break;
+ const cc=cols(),inLog=new Set(Object.values(LOG).map(l=>l.est)),xs=[];for(const r of dataRows)if(matchVals([r[cc.estimate],r[cc.branch],r[cc.station]],q)&&!inLog.has(String(r[cc.estimate]||'').trim())&&xs.push(r)>=40)break;
  if(!hit.length){const d=document.createElement('div');d.className='lgbanner no';d.textContent='✘ مفيش تسجيل للمقايسة دي — لم يتم الاختبار/الإدخال';res.append(d)}
- xs.slice(0,3).forEach(r=>{const x=xlInfo(r),d=document.createElement('div');d.className='lgbanner maybe';d.innerHTML='<span></span><small></small><button></button>';
-  d.children[0].textContent='موجودة في ملف المقايسات: '+x.est;d.children[1].textContent='الكود: '+(x.branch||'—')+' · المحطة: '+(x.station||'—')+' · '+(x.region||'')+(wtTidy(r[cc.wtype])?' · '+wtTidy(r[cc.wtype]):'');
-  const bt=d.querySelector('button');bt.textContent='إضافتها للسجل';bt.onclick=()=>{ED={mode:'add',rec:Object.assign(blankRec(),x),orig:null};renderEditor();edModal('edcard',true);$('ed_est').parentElement.classList.add('autof');$('edcard').scrollIntoView({behavior:'smooth'})};res.append(d)})}
+ last801(xs,r=>r[cc.wtype]).slice(0,3).forEach(r=>{const x=xlInfo(r),d=document.createElement('div');d.className='lgbanner maybe';d.innerHTML='<span></span><small></small><button></button>';
+  d.children[0].textContent='موجودة في ملف المقايسات: '+x.est;d.children[1].textContent='الكود: '+(x.branch||'—')+' · المحطة: '+(x.station||'—')+' · '+(x.region||'')+(wtTidy(r[cc.wtype])?' · '+wtTidy(r[cc.wtype]):'');mark801(d,r[cc.wtype],d.children[1]);
+  const bt=d.querySelector('button');bt.textContent='إضافتها للسجل';bt.onclick=()=>{ED={mode:'add',rec:recNew(x),orig:null};renderEditor();edModal('edcard',true);$('ed_est').parentElement.classList.add('autof');$('edcard').scrollIntoView({behavior:'smooth'})};res.append(d)})}
 /* بيترسم الظاهر بس: كروت على الموبايل أو جدول على الكمبيوتر، و100 مقايسة في المرة */
 const CARDS=matchMedia('(max-width:700px)'),CAP={mv:{k:'',n:100},lv:{k:'',n:100}};
 function rowCap(kind,rows,k){const c=CAP[kind];k+='|'+((typeof SCOPE!=='undefined'&&SCOPE&&SCOPE[kind])||'');if(c.k!==k){c.k=k;c.n=CARDS.matches?40:100}return rows.length>c.n?rows.slice(0,c.n):rows}

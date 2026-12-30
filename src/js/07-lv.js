@@ -27,7 +27,7 @@ function lvLoadGrid(grid,name){
  if(idx<0)throw Error('مش لاقي عمود «العنوان» (رقم المقايسة) في أول شيت');
  lvHeaders=grid[idx].map((v,i)=>String(v).trim()||'عمود '+i);
  lvRows=grid.slice(idx+1).filter(r=>r.some(v=>String(v).trim())).map(r=>Object.fromEntries(lvHeaders.map((h,i)=>[h,String(r[i]??'').trim()])));
- geoLv();
+ geoLv();try{if(lvrBackfill())lvrRender()}catch(e){}
  lvFileName=name||'';lvStoreSave();lvRender();
  const miss=['est','branch','station'].filter(k=>!lvCol(k));
  lvNote('تم تحميل '+lvRows.length+' صف.'+(miss.length?' ⚠ أعمدة مش لاقيها: '+miss.map(k=>LV_KEYS[k][0]).join('، '):''),miss.length?'bad':'good')}
@@ -68,7 +68,7 @@ function lvAdd(row){
 function lvSearch(){
  const q=$('lvq').value,box=$('lvres');box.replaceChildren();if(!norm(q))return;
  const hits=lvRows.filter(r=>{const x=lvInfo(r);return matchVals([x.est,x.branch,x.station],q)});
- hits.slice(0,25).forEach(r=>{const x=lvInfo(r),d=document.createElement('div');d.className='res wt';d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>المحطة / المنطقة</small></span><span><small>نوع أمر العمل</small></span>';sp3(d,wtName(wtTidy(x.wtype))||wtOf(x.est,x));
+ last801(hits,r=>lvInfo(r).wtype).slice(0,25).forEach(r=>{const x=lvInfo(r),d=document.createElement('div');d.className='res wt';d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>المحطة / المنطقة</small></span><span><small>نوع أمر العمل</small></span>';sp3(d,wtName(wtTidy(x.wtype))||wtOf(x.est,x));mark801(d,x.wtype,d.children[3]);
   d.children[0].append(x.est||'—');d.children[1].append(x.branch||'—');d.children[2].append((x.station||'—')+(x.region?' · '+x.region:''));
   if(lvForms.some(z=>z.key===x.est)){const b=document.createElement('span');b.className='bdg bl ok';b.textContent='✔ مضاف';d.children[0].append(b)}
   d.onclick=()=>lvAdd(r);box.append(d)});
@@ -134,7 +134,7 @@ function lvRender(){
  lvRenderList();lvRenderSheet()}
 $('lvToday').onclick=()=>{const f=lvForms.find(z=>z.key===lvSel);if(!f)return;const d=new Date(),p=n=>String(n).padStart(2,'0');f.vals.D27=p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear();lvStoreSave();lvRenderSheet()};
 $('lvReset').onclick=()=>{const f=lvForms.find(z=>z.key===lvSel);if(!f)return;if(!confirm('إرجاع بيانات النموذج من ملف الإكسيل (هيمسح تعديلاتك على النموذج ده)؟'))return;
- const row=lvRows.find(r=>lvInfo(r).est===f.key);const x=row?lvInfo(row):f.src;f.src=x;f.vals=lvDefaults(x);lvStoreSave();lvRenderList();lvRenderSheet()};
+ const row=lvRows.filter(r=>lvInfo(r).est===f.key).sort((a,b)=>(lvInfo(b).branch===f.src.branch)-(lvInfo(a).branch===f.src.branch))[0];const x=row?lvInfo(row):f.src;f.src=x;f.vals=lvDefaults(x);lvStoreSave();lvRenderList();lvRenderSheet()};
 $('lvFile').onchange=e=>{if(e.target.files[0])lvReadFile(e.target.files[0]);e.target.value=''};
 (function(){const d=$('lvDrop');['dragenter','dragover'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')}));['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove('over')}));d.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)lvReadFile(f)})})();
 $('lvq').addEventListener('input',()=>{if($('lvNote').classList.contains('good'))lvNote('');lvSearch()});$('lvManual').onclick=lvManual;
@@ -253,7 +253,7 @@ function lvrStatus(r){const eq=r.eq||{},req=LVR_EQ.filter(e=>eq[e]),un=req.filte
  return {req,un,miss,complete:!miss.length&&!un.length}}
 function lvrFind(est){const k=eqKey(est);return k?Object.values(LVREG).find(l=>eqKey(l.est)===k)||null:null}
 function lvrOpen(rec,mode){LVE={mode,rec:JSON.parse(JSON.stringify(rec)),orig:rec.est};lvrRenderEd();$('lvrEd').scrollIntoView({behavior:'smooth',block:'start'});edModal('lvrEd',true)}
-function lvrNew(x){LVE={mode:'add',rec:lvrBlank(x),orig:null};lvrRenderEd()}
+function lvrNew(x){LVE={mode:'add',rec:lvrBlank(x&&estSeed('lv',x)),orig:null};lvrRenderEd()}
 function lvrBanner(){const r=LVE.rec,s=lvrStatus(r),b=$('lvrBanner');b.replaceChildren();
  if(LVE.mode==='add'&&!r.est&&!r.branch&&!r.station){b.className='edbanner new';b.textContent='اكتب رقم المقايسة أو الكود الداخلي أو رقم المحطة وباقي البيانات بتتملا من ملف LV (لو متحمّل). اختار المعدات (اضغط: أصفر = مطلوبة ← أخضر = تم الأختبار).';return}
  if(s.complete){b.className='edbanner ok';b.innerHTML='<b>✔ تم الانتهاء</b> كل المعدات اتختبرت وكل الاعتمادات OK.';return}
@@ -264,15 +264,7 @@ function lvrPaint(){lvrBanner();
  document.querySelectorAll('#lvrForm .edf[data-k]').forEach(w=>{const k=w.dataset.k,v=LVE.rec[k]||'',ok=LVR_OK.some(o=>o[0]===k);w.classList.toggle('okv',ok&&v==='OK');w.classList.toggle('nok',ok&&v==='NOT OK')});
  const d=LVE.mode==='add'?lvrFind(LVE.rec.est):null,box=$('lvrDup');box.replaceChildren();box.style.display=d?'':'none';
  if(d){const sp=document.createElement('span');sp.textContent=cdText('⚠ المقايسة '+d.est+' موجودة في السجل بالفعل. مينفعش تتضاف تاني.');const bt=document.createElement('button');bt.textContent='فتحها للتعديل';bt.type='button';bt.onclick=()=>lvrOpen(d,'edit');box.append(sp,bt)}}
-function lvrLookup(src){
- if(LVE.mode!=='add')return;const val=LVE.rec[src],hint=$('lvrHint');hint.textContent='';
- if(!eqKey(val)||!lvRows.length){if(eqKey(val)&&!lvRows.length)hint.textContent='حمّل ملف بيانات LV (من تبويب النموذج) عشان البيانات تتملا تلقائي.';lvrPaint();return}
- const ms=lvRows.filter(r=>{const x=lvInfo(r);return x.est&&eqKey(x[src])===eqKey(val)});
- const fill=x=>{x=Object.assign({},x,{instdate:lvDate(x.instdate)});LVR_TXT.forEach(([k])=>{LVE.rec[k]=x[k]||'';const el=$('lvr_'+k);if(el){el.value=LVE.rec[k];el.parentElement.classList.toggle('autof',!!LVE.rec[k])}});
-  const c=cleanConsultant(LVE.rec.consultant);if(SEL.consultant.includes(c)){LVE.rec.consultant=c;$('lvr_consultant').value=c}hint.textContent='✔ اتجابت البيانات من الملف — راجعها.';lvrPaint()};
- if(ms.length===1){fill(lvInfo(ms[0]));return}
- if(ms.length>1){hint.append('فيه '+ms.length+' مقايسات بنفس القيمة، اختار: ');ms.slice(0,6).forEach(r=>{const x=lvInfo(r),b=document.createElement('button');b.type='button';b.className='ghost sm';b.textContent=x.est+' · '+(x.branch||'—')+' · '+(x.station||'—');b.onclick=()=>fill(x);hint.append(b)})}
- lvrPaint()}
+function lvrLookup(src){if(LVE.mode==='add')estFill('lv',src,LVE.rec,'lvr_',LVR_TXT.map(x=>x[0]),$('lvrHint'),lvrPaint)}
 function lvrRenderEd(){lvrRenderEd0();edHeroPaint('lvrEd');locPaint('lvrEd',LVE.rec.est,LVE.rec.coords);lockPaint('lvrEd',LVE.mode==='edit'&&!LVE.unlocked&&isDoneLV(LVREG[LVE.orig]||LVE.rec),'المقايسة '+(LVE.rec.est||'')+' تم الانتهاء منها',()=>{LVE.unlocked=true;lvrRenderEd()},()=>lvrNew())}
 function lvrRenderEd0(){
  const r=LVE.rec,box=$('lvrForm');box.replaceChildren();
@@ -307,7 +299,7 @@ function lvrSaveEd(){
  if(LVE.mode==='edit'&&LVE.orig&&LVE.orig!==rec.est){delete LVREG[LVE.orig];qOp({type:'lvdelete',est:LVE.orig})}
  LVREG[rec.est]=rec;lvrSave();lvrQ(rec);lvrRender();lvToRegPaint();
  const was=LVE.mode;LVE={mode:'edit',rec:JSON.parse(JSON.stringify(rec)),orig:rec.est};lvrRenderEd();toast(was==='add'?'✔ اتضافت '+rec.est+' لسجل LV':'✔ اتحفظ تعديل '+rec.est);edModal('lvrEd',false);const lm2=$('lvrMsg');if(lm2)lm2.textContent=was==='add'?'✔ اتضافت لسجل LV':'✔ اتحفظ التعديل';else{const lb=document.querySelector('#lvrEd .lockbar');if(lb)lb.firstChild.textContent='✔ '+(was==='add'?'اتضافت':'اتحفظت')+' — 🔒 المقايسة '+rec.est+' تم الانتهاء منها — مقفولة عشان ما تتعدلش بالغلط'}}
-function lvrAddQuiet(x){const est=String(x.est||'').trim();if(!est||lvrFind(est))return false;const r=lvrBlank(x);r.est=est;if(x.eqk)r.eq[x.eqk]='req';r.instdate=lvDate(r.instdate);const c=cleanConsultant(r.consultant);if(SEL.consultant.includes(c))r.consultant=c;r.ts=Date.now();LVREG[est]=r;lvrSave();lvrQ(r);lvrRender();return true}
+function lvrAddQuiet(x){const est=String(x.est||'').trim();if(!est||lvrFind(est))return false;const r=lvrBlank(estSeed('lv',x));r.est=est;if(x.eqk)r.eq[x.eqk]='req';r.instdate=lvDate(r.instdate);const c=cleanConsultant(r.consultant);if(SEL.consultant.includes(c))r.consultant=c;r.ts=Date.now();LVREG[est]=r;lvrSave();lvrQ(r);lvrRender();return true}
 function lvrRender(){
  const q=$('lvrtq').value,tb=$('lvrBody');tb.replaceChildren();
  const all=Object.values(LVREG).sort((a,b)=>(b.ts||0)-(a.ts||0));
@@ -319,11 +311,11 @@ function lvrRender(){
  $('lvrEmpty').classList.toggle('hidden',!!rows.length)}
 function lvrSearch(){
  const q=$('lvrq').value,box=$('lvrres');box.replaceChildren();if(!norm(q))return;
- const mk=(x,badge,cls,fn)=>{const d=document.createElement('div');d.className='res wt';d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>المحطة / المنطقة</small></span><span><small>نوع أمر العمل</small></span>';sp3(d,wtName(wtTidy(x.wtype))||wtOf(x.est,x));
+ const mk=(x,badge,cls,fn)=>{const d=document.createElement('div');d.className='res wt';d.innerHTML='<span><small>المقايسة</small></span><span><small>الكود الداخلي</small></span><span><small>المحطة / المنطقة</small></span><span><small>نوع أمر العمل</small></span>';sp3(d,wtName(wtTidy(x.wtype))||wtOf(x.est,x));mark801(d,x.wtype,d.children[3]);
   d.children[0].append(x.est||'—');d.children[1].append(x.branch||'—');d.children[2].append((x.station||'—')+(x.region?' · '+x.region:''));
   const b=document.createElement('span');b.className='bdg '+cls;b.textContent=badge;d.children[0].append(b);d.onclick=fn;box.append(d)};
  Object.values(LVREG).filter(r=>matchVals([r.est,r.branch,r.station],q)).slice(0,8).forEach(r=>{const s=lvrStatus(r);mk(r,s.complete?'✔ مكتمل':'⚠ ناقص','bl '+(s.complete?'ok':'bad'),()=>lvrOpen(r,'edit'))});
- const inReg=new Set(Object.values(LVREG).map(r=>eqKey(r.est))),more=[];for(const r of lvRows){const x=lvInfo(r);if(x.est&&matchVals([x.est,x.branch,x.station],q)&&!inReg.has(eqKey(x.est))&&more.push(r)>=8)break}
+ const inReg=new Set(Object.values(LVREG).map(r=>eqKey(r.est))),more=[];for(const r of lvRows){const x=lvInfo(r);if(x.est&&matchVals([x.est,x.branch,x.station],q)&&!inReg.has(eqKey(x.est))&&more.push(r)>=40)break}more.splice(0,99,...last801(more,r=>lvInfo(r).wtype).slice(0,8))
  more.forEach(r=>{const x=lvInfo(r);mk(x,'＋ إضافة للسجل','bl',()=>{x.instdate=lvDate(x.instdate);lvrNew(x);edModal('lvrEd',true);$('lvrEd').scrollIntoView({behavior:'smooth',block:'start'});$('lvrHint').textContent='✔ اتجابت البيانات من الملف — راجعها واضغط «إضافة للسجل».'})});
  if(!box.children.length){const d=document.createElement('div');d.className='res none';d.textContent='لا توجد نتائج — اكتب البيانات بإيدك في النموذج تحت.';box.append(d)}}
 $('lvrq').oninput=lvrSearch;$('lvrtq').oninput=lvrRender;
