@@ -110,11 +110,11 @@ async function wpOpen(items){const old=$('wpModal');if(old)old.remove();
   if(none.length)s1.append(el('p','bad','من غير معدات: '+none.map(o=>cdText(String(o.d.est))).join('، ')+'. ارجع لـ «تجهيز الأسبوع» وحدّد معداتها.'));
   if(bad.length)s1.append(el('p','bad','تعذر فتح نماذج: '+bad.map(o=>cdText(String(o.d.est))).join('، ')+'. جرّب تاني والنت شغال.'));box.append(s1);
   const s2=el('section','wpsec');s2.append(el('h3','','الكليشات'));const G={};items.forEach(d=>(G[d.consultant||'من غير استشاري']=G[d.consultant||'من غير استشاري']||[]).push(d));
-  Object.entries(G).forEach(([c,D])=>{const h=el('div','wpcons');h.append(el('b','',c+' ('+D.length+')'),btn('انسخ الـ '+D.length+' مع بعض','ghost sm',async()=>{if(await copyText(D.map(wpText).join('\n\n--------------------\n\n'))){D.forEach(d=>wpSent(d.key||d.est,1));toast('✔ اتنسخت كليشات '+c);paint()}else toast('تعذر النسخ','bad')}));s2.append(h);
+  Object.entries(G).forEach(([c,D])=>{const h=el('div','wpcons');h.append(el('b','',c+' ('+D.length+')'),btn('انسخ الـ '+D.length+' مع بعض','ghost sm',async()=>{if(await copyText(D.map(wpText).join('\n\n--------------------\n\n'))){D.forEach(d=>wpSent(d.key||d.est,1));toast('✔ اتنسخت كليشات '+c);paint()}else toast('تعذر النسخ','bad')}));if(D.length<2)h.lastChild.remove();s2.append(h);
    D.forEach(d=>{const k=d.key||d.est,ms=wpMiss(d),r=el('div','wpcl'+(wpSent(k)?' sent':'')),t=el('div','');const b=el('b');b.append(wkBdi('',d.est));if(wpSent(k))b.append(el('span','ok','✔ اتاخدت'));b.append(cdLine(d.est,d));t.append(b);
     const sm=el('small');sm.append(d.date?WK_DAYS[new Date(d.date+'T00:00').getDay()]+' ':'من غير تاريخ ',wkBdi('',[fmtDate(d.date),fmtTime(d.time)].filter(Boolean).join('  ')));t.append(sm);if(ms.length)t.append(el('small','bad','ناقص: '+ms.join('، ')));
     const ac=el('div','wpacts');ac.append(btn('انسخ','sm wp-copy',()=>clxCopy(d,paint)),btn('واتساب','wa sm',()=>clxWa(d,paint)),btn('عدّل','ghost sm',()=>{close();clxOpen(d)}));r.append(t,ac);s2.append(r)})});
-  box.append(s2)};paint()}
+  box.append(s2);try{fdSection(box,items)}catch(e){if(window.logErr)logErr('folders: '+e.message)}};paint()}
 (function(){const b=$('bcOpenWk');if(!b)return;const p=document.createElement('button');p.type='button';p.className='ghost sm';p.id='wkPrep';p.textContent='🖨 اطبع وابعت الأسبوع';p.onclick=()=>{const r=wkRows();if(!r.length){toast('مفيش مقايسات في الأسبوع ده','bad');return}wpOpen(r)};b.after(p)})();
 
 /* ===== تعبئة النماذج من شاشة الأسبوع، والرجوع للطباعة ===== */

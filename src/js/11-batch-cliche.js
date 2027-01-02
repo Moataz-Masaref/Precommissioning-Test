@@ -28,7 +28,7 @@ function bcOpen(){const old=$('bcModal');if(old)old.remove();
   r.innerHTML='<div class="bcest"><b></b><small></small></div><label>التاريخ<input type="date" data-k="date"></label><label>الموعد<input type="time" data-k="time"></label><label class="bcdesc">وصف الفحص<input type="text" data-k="desc" list="dtplList"></label><button type="button" class="ghost sm" title="شيلها">✕</button>';
   r.querySelector('b').append(c.est,cdLine(c.est,c));r.querySelector('small').textContent=[c.station&&'محطة '+c.station,c.region].filter(Boolean).join(' · ')+(v.had?' · ✎ ليها كليشة قبل كده':'');
   ['date','time','desc'].forEach(k=>{const i=r.querySelector('[data-k='+k+']');i.value=v[k]||'';i.addEventListener('input',()=>{v[k]=i.value;if(k==='desc')v.auto=!i.value.trim()})});
-  r.append(wpEqRow(v,()=>{if(v.auto){v.desc=wpDesc(v.q);r.querySelector('[data-k=desc]').value=v.desc}sum()}),wpInfoRow(v,m,sum));
+  r.append(wpEqRow(v,()=>{if(v.auto){v.desc=wpDesc(v.q);r.querySelector('[data-k=desc]').value=v.desc}if(v.fdPaint)v.fdPaint();sum()}),wpInfoRow(v,m,()=>{if(v.fdPaint)v.fdPaint();sum()}),fdRow(v));
   r.querySelector('button').onclick=()=>{SEL.delete(c.est);paint()};return r}
  function paintSel(){const L=Q('.bclist');L.replaceChildren();Q('.bcsel h3').textContent=SEL.size?'المقايسات المختارة ('+SEL.size+')':'';
   if(!SEL.size){const e=document.createElement('div');e.className='bcempty';e.textContent='لسه مختارتش مقايسات — علّم عليها من القايمة اللي فوق.';L.append(e)}
@@ -54,7 +54,7 @@ function bcOpen(){const old=$('bcModal');if(old)old.remove();
  if(dataRows.length)SRC='xmv';
  Q('[data-q]').addEventListener('input',paintCand);
  Q('[data-apply]').onclick=()=>{if(!SEL.size){toast('اختار مقايسات الأول','bad');return}SEL.forEach(v=>{['date','time','desc'].forEach(k=>{if(def[k]){v[k]=def[k];if(k==='desc')v.auto=false}})});paintSel();toast('✔ اتطبّق على '+SEL.size+' مقايسة')};
- Q('[data-save]').onclick=async()=>{const g=mgLoad(),miss=[],made=[];let n=0;const sb=Q('[data-save]');sb.disabled=true;sb.textContent='بيجهّز…';
+ Q('[data-save]').onclick=async()=>{const g=mgLoad(),miss=[],made=[];let n=0;const sb=Q('[data-save]');sb.disabled=true;sb.textContent='بيجهّز…';if(FD.h&&FD.auto)fdPerm(true);
   SEL.forEach(v=>{const c=v.c;if(!v.date)miss.push(c.est);
    const d={est:c.est,branch:v.info.branch,station:v.info.station,region:v.info.region,consultant:v.info.consultant,desc:String(v.desc||'').trim(),date:v.date||'',time:v.time||'',
     coords:v.info.coords,link:v.info.link,notice:v.info.notice,phone:v.info.phone||g.phone||''};v.d=d;
@@ -64,6 +64,7 @@ function bcOpen(){const old=$('bcModal');if(old)old.remove();
   const bad=[];for(const v of SEL.values()){let r;try{r=v.err?{err:true}:await wpSaveForms(v.c,v.q,v.d)}catch(e){r={err:true};if(window.logErr)logErr('week-prep: '+e.message)}if(r.err)bad.push(v.c.est)}
   if(bad.length)toast('⚠ الكليشات اتحفظت، بس نماذج '+bad.join('، ')+' ما اتحفظتش','bad');
   close();window.bcRefresh=null;toast('📅 اتحفظت '+n+' كليشة في جدول الأسبوع'+(miss.length?' — '+miss.length+' من غير تاريخ':''));
+  await fdAfter([...SEL.values()]);
   const first=[...SEL.values()].map(v=>v.date).filter(Boolean).sort()[0];if(first){WK.userSet=true;WK.start=wkStartOf(new Date(first+'T00:00'))}
   if($('wkModal').classList.contains('hidden'))wkOpen();else wkRender();wpOpen(made)};
  paint();setTimeout(()=>Q('[data-q]').focus(),60)}

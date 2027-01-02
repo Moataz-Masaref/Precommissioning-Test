@@ -2177,3 +2177,13 @@ body.wpfill[data-tab=forms] #flBack{display:none}
 @media (min-width:1000px){html:not([data-oldnav]) .curbar.pin{right:var(--sdw);padding-inline:20px}}
 @media (min-width:1000px){#wkModal .wk-col .wk-row>.wk-copy{grid-column:1/-1;grid-row:3;min-height:34px;margin-top:6px}}
 #mfields{scroll-margin-top:100px}@media (max-width:700px){#mfields{scroll-margin-top:140px}}
+/* فولدرات المقايسات */
+.fdrow{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;font-size:13.5px;color:var(--mut);margin-top:8px}
+.fdrow[hidden],.fdrow input[hidden]{display:none!important}
+.fdrow b{color:var(--txt);min-width:88px;font-size:14px}
+.fdrow input{flex:1 1 220px;min-width:0;max-width:360px;min-height:38px;padding:6px 10px;text-align:left;font-size:14px}
+.fdrow small{font-size:12.5px;color:var(--mut)}
+.fdrow.miss input{border-color:#e0a800;background:color-mix(in srgb,#f5b301 12%,var(--card))}.fdrow.miss small{color:var(--now)}
+.bcrow label.fdrow{grid-column:1/-1;flex:1 1 100%;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;text-align:start;margin-top:2px}.bcrow label.fdrow input{width:auto}
+.fdsec .fd-ok{color:var(--ok);font-weight:600}
+@media (max-width:700px){.fdrow input{max-width:none;flex-basis:100%}}

@@ -286,6 +286,14 @@ with sync_playwright() as p:
           $('wpModal').querySelector('[data-x]').click();HX.ov=null;await w(200);document.querySelector('.wk-row .wk-copy').click();await w(150);o.push(C.split('رقم الطلب').length===2&&VW.v==='week');
           document.querySelector('.wk-row').click();await w(900);setTab('forms');await w(500);o.push(!!$('flBack').offsetParent);$('flBack').click();await w(1200);o.push(VW.v==='week'&&!$('wpModal')&&ymd(WK.start)===wk);copyText=cp;return o.join()}""")
         check('الأسبوع: الرجوع من الكليشة لنفس النافذة ونفس الأسبوع، ونسخ كل كليشة لوحدها', r == ','.join(['true'] * 7), r)
+        # فولدرات المقايسات: الصيغة، والناقص بس بيتعمل، والموجود زي ما هو
+        r = pg.evaluate("""async()=>{const o=[],c=cols(),R=await navigator.storage.getDirectory(),h=await R.getDirectoryHandle('fd'+Date.now(),{create:true}),ls=async x=>{const a=[];for await(const [n] of x.entries())a.push(n);return a.sort().join()};LOG={};LVREG={};
+          const X=[['الكود الداخلي للفرع','العنوان','نوع أمر العمل','رقم المحطة','المنطقة','الاستشاري'],['A9001','271900001','804 - تركيب محطة ش أرضية MV','1','المدينة  الصناعية','المكيال'],['A9002','271900002','805 - تركيب محول ش هوائية MV','1','العفجة','المكيال'],['A9003','271900003','802 - تمديد شبكة أرضية LV','1','مشرفة','المكيال'],['A9004','271900004','804 - تركيب محطة ش أرضية MV','1','حي تجربة','المكيال'],['A9005','271900005','804 - تركيب محطة ش أرضية MV','1','السلا م','المكيال']];loadGrid(X,'t.xlsx',{silent:true});
+          const D=X.slice(1).map(r=>({est:r[1],branch:r[0],region:r[4]})),N=D.map(d=>fdName(d));o.push(N.map(n=>n.name).join()==='A9001-UG-Modon,A9002-OH-Al Afja,A9003-MP-Mishrfa,A9004-UG-؟,A9005-UG-Al Salam',N.map(n=>n.ok).join()==='true,true,false,false,true');
+          const lv=await h.getDirectoryHandle('أصول-LV-MP',{create:true}),old=await h.getDirectoryHandle('A9001-UG-اسم قديم',{create:true});await old.getFileHandle('x.txt',{create:true});FD.h=h;FD.name='t';
+          const m=await fdMake(D.map((d,i)=>({d,name:N[i].name,lv:N[i].lv})).filter(x=>fdValid(x.name)));o.push(m.made.length===3&&m.had.length===1,await ls(h)==='A9001-UG-اسم قديم,A9002-OH-Al Afja,A9005-UG-Al Salam,أصول-LV-MP',await ls(lv)==='A9003-MP-Mishrfa',await ls(old)==='x.txt');
+          const m2=await fdMake(D.slice(0,3).map((d,i)=>({d,name:N[i].name,lv:N[i].lv})));o.push(m2.made.length===0);fdLearn('حي تجربة','Al Tagroba');o.push(fdName(D[3]).name==='A9004-UG-Al Tagroba',!fdValid('A1/b')&&!fdValid('x'));FD.h=null;localStorage.removeItem('secpc:fdareas');return o.join()}""")
+        check('فولدرات المقايسات: الصيغة صح، وبيتعمل الناقص بس، والموجود مش بيتلمس', r == ','.join(['true'] * 9), r)
         c.close()
     b.close()
 srv.shutdown()
