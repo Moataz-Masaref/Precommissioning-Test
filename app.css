@@ -2187,3 +2187,8 @@ body.wpfill[data-tab=forms] #flBack{display:none}
 .bcrow label.fdrow{grid-column:1/-1;flex:1 1 100%;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;text-align:start;margin-top:2px}.bcrow label.fdrow input{width:auto}
 .fdsec .fd-ok{color:var(--ok);font-weight:600}
 @media (max-width:700px){.fdrow input{max-width:none;flex-basis:100%}}
+/* أرقام الاستشاريين */
+.phrow{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:14.5px}.phrow span{flex:0 0 118px}.phrow input{flex:1;max-width:240px;min-height:42px;text-align:left}
+.phrow input,.fdrow input{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--txt);font:inherit;padding:8px 12px}
+.phrow input:focus,.fdrow input:focus{outline:2px solid var(--ac);outline-offset:0;border-color:var(--ac)}
+.fdrow.miss input{border-color:#e0a800;background:color-mix(in srgb,#f5b301 12%,var(--card))}

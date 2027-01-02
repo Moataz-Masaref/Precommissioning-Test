@@ -128,9 +128,11 @@ function renderSheet(u){
  applyZoom();mainListBuild();needPaint();
 }
 function syncGroup(src,g,v){units().forEach(o=>{if(o.key===src.key)return;const st=values[o.key]||(values[o.key]={});Object.entries(o.f.grp||{}).forEach(([a,gg])=>{if(gg===g)st[a]=v})})}
+/* Functional Location: البادئة الثابتة ورقم المحطة 6 أرقام، زي 4100-KKS-000152 */
+function flOf(station){const m=/^(?:S\s*\/?\s*S[\s\-]*)?(\d{3,6})$/i.exec(String(station??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim());return m&&+m[1]?SS_PREFIX+m[1].padStart(6,'0'):''}
 function ensureDefaults(u){const st=values[u.key]||(values[u.key]={});const est=approved?approved[cols().estimate]:'';(u.f.wo||[]).forEach(a=>{if(st[a]===undefined&&est)st[a]=est});
  if(approved)Object.entries(u.f.footer).forEach(([k,a])=>{if(st[a]===undefined)st[a]=approved[cols()[k]]||''});
- (u.f.pre||[]).forEach(a=>{if(st[a]===undefined||!String(st[a]).startsWith(SS_PREFIX))st[a]=SS_PREFIX+(st[a]||'')});
+ (u.f.pre||[]).forEach(a=>{const v=String(st[a]??'').trim();if(!v||v===SS_PREFIX)st[a]=(approved&&flOf(approved[cols().station]))||SS_PREFIX;else if(!v.startsWith(SS_PREFIX))st[a]=SS_PREFIX+v});
  const crd=approved?(approved[cols().coord]||''):'';(u.f.co||[]).forEach(a=>{if(st[a]===undefined&&crd)st[a]=crd});
  Object.entries(u.f.grp||{}).forEach(([a,g])=>{if(st[a]!==undefined)return;for(const o of units()){if(o.key===u.key)continue;for(const [b,gg] of Object.entries(o.f.grp||{})){const v=(values[o.key]||{})[b];if(gg===g&&v){st[a]=v;return}}}})}
 function prefillAll(){units().forEach(ensureDefaults)}
@@ -260,12 +262,12 @@ async function runExport(wantX,wantP){
  prefillAll();if(!(await reviewOk(mainIssues())))return;
  const btns=['exportBoth','exportXlsx','exportPdf','exportPdfDl'].map($),sv=await svAuto('main');btns.forEach(b=>b.disabled=true);
  try{
-  const base=baseName(),done=[];
+  const base=baseName(),done=[];let fx=null;
   progStart(wantX&&wantP?'تصدير Excel + PDF':wantX?'تصدير Excel':'تجهيز PDF');
-  if(wantX){msg('جارٍ إنشاء ملف Excel مع الحفاظ على التنسيق الأصلي…');progSet(20,'بيجهّز ملف Excel ('+arr.length+' نموذج)…');saveBlob(await makeXlsx(arr),base+'.xlsx');done.push('Excel');progSet(wantP?65:95,'✔ ملف Excel اتحمّل')}
+  if(wantX){msg('جارٍ إنشاء ملف Excel مع الحفاظ على التنسيق الأصلي…');progSet(20,'بيجهّز ملف Excel ('+arr.length+' نموذج)…');fx=await fdOut(await makeXlsx(arr),base+'.xlsx',fdCur(),{q:quantities});done.push('Excel');progSet(wantP?65:95,fx?'✔ Excel اتحفظ في فولدر '+fx.folder:'✔ ملف Excel اتحمّل')}
   if(wantP){msg('افتح نافذة الطباعة واختار الوجهة Save as PDF (حفظ كـ PDF)');progSet(80,'بيجهّز صفحات الـ PDF…');await printPdf(arr);done.push('PDF')}
   progEnd(true,'✔ جاهز: '+done.join(' + '));pipeFormsMV();
-  setStep(4);msg('✔ تم '+done.join(' + ')+' ('+arr.length+' نموذج).'+(wantP&&photos.length?' + '+photos.length+' صورة':'')+(wantP?' في نافذة الطباعة اختار الوجهة «Save as PDF» عشان تحفظ الـ PDF.':'')+sv);
+  setStep(4);msg('✔ تم '+done.join(' + ')+' ('+arr.length+' نموذج).'+(wantP&&photos.length?' + '+photos.length+' صورة':'')+(fx?' الإكسيل في فولدر '+fx.folder+'.':'')+(wantP?' في نافذة الطباعة اختار الوجهة «Save as PDF» عشان تحفظ الـ PDF.':'')+sv);
  }catch(err){console.error(err);msg('تعذر التصدير: '+err.message);progEnd(false,'⚠ '+err.message)}
  finally{btns.forEach(b=>b.disabled=!units().length)}
 }
@@ -285,7 +287,7 @@ async function mvDownloadPdf(){
    await Promise.all([...host.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):0));
    const cv=await domToCanvas(s.wrap,2),PW=u.f.land?842:595,PH=u.f.land?595:842,M=20,k=Math.min((PW-2*M)/cv.width,(PH-2*M)/cv.height),fw=cv.width*k,fh=cv.height*k;
    pages.push({w:PW,h:PH,ops:[{img:{bytes:dataUrlBytes(cv.toDataURL('image/jpeg',0.88)),iw:cv.width,ih:cv.height},x:(PW-fw)/2,y:PH-M-fh,w:fw,h:fh}]});cv.width=cv.height=1}
-  saveBlob(buildPdf(pages),name);progEnd(true,'✔ اتحمّل '+name);pipeFormsMV();toast('✔ اتحمّل '+name);setStep(4);msg('✔ اتحمّل '+name+' ('+pages.length+' صفحة).'+sv)}
+  const fx=await fdOut(buildPdf(pages),name,fdCur(),{q:quantities}),ms=fx?'✔ اتحفظ '+fx.file+' في فولدر '+fx.folder:'✔ اتحمّل '+name;progEnd(true,ms);pipeFormsMV();if(!fx)toast(ms);setStep(4);msg(ms+' ('+pages.length+' صفحة).'+sv)}
  catch(e){console.error(e);progEnd(false,'⚠ تعذر عمل PDF');msg('⚠ تعذر عمل PDF مباشر: '+(e.message||e)+' — استخدم «PDF بالطباعة»')}
  finally{host.remove();btns.forEach(b=>{if(b)b.disabled=!units().length})}}
 $('exportPdfDl').onclick=mvDownloadPdf;

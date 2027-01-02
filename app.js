@@ -301,9 +301,11 @@ function renderSheet(u){
  applyZoom();mainListBuild();needPaint();
 }
 function syncGroup(src,g,v){units().forEach(o=>{if(o.key===src.key)return;const st=values[o.key]||(values[o.key]={});Object.entries(o.f.grp||{}).forEach(([a,gg])=>{if(gg===g)st[a]=v})})}
+/* Functional Location: البادئة الثابتة ورقم المحطة 6 أرقام، زي 4100-KKS-000152 */
+function flOf(station){const m=/^(?:S\s*\/?\s*S[\s\-]*)?(\d{3,6})$/i.exec(String(station??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim());return m&&+m[1]?SS_PREFIX+m[1].padStart(6,'0'):''}
 function ensureDefaults(u){const st=values[u.key]||(values[u.key]={});const est=approved?approved[cols().estimate]:'';(u.f.wo||[]).forEach(a=>{if(st[a]===undefined&&est)st[a]=est});
  if(approved)Object.entries(u.f.footer).forEach(([k,a])=>{if(st[a]===undefined)st[a]=approved[cols()[k]]||''});
- (u.f.pre||[]).forEach(a=>{if(st[a]===undefined||!String(st[a]).startsWith(SS_PREFIX))st[a]=SS_PREFIX+(st[a]||'')});
+ (u.f.pre||[]).forEach(a=>{const v=String(st[a]??'').trim();if(!v||v===SS_PREFIX)st[a]=(approved&&flOf(approved[cols().station]))||SS_PREFIX;else if(!v.startsWith(SS_PREFIX))st[a]=SS_PREFIX+v});
  const crd=approved?(approved[cols().coord]||''):'';(u.f.co||[]).forEach(a=>{if(st[a]===undefined&&crd)st[a]=crd});
  Object.entries(u.f.grp||{}).forEach(([a,g])=>{if(st[a]!==undefined)return;for(const o of units()){if(o.key===u.key)continue;for(const [b,gg] of Object.entries(o.f.grp||{})){const v=(values[o.key]||{})[b];if(gg===g&&v){st[a]=v;return}}}})}
 function prefillAll(){units().forEach(ensureDefaults)}
@@ -433,12 +435,12 @@ async function runExport(wantX,wantP){
  prefillAll();if(!(await reviewOk(mainIssues())))return;
  const btns=['exportBoth','exportXlsx','exportPdf','exportPdfDl'].map($),sv=await svAuto('main');btns.forEach(b=>b.disabled=true);
  try{
-  const base=baseName(),done=[];
+  const base=baseName(),done=[];let fx=null;
   progStart(wantX&&wantP?'تصدير Excel + PDF':wantX?'تصدير Excel':'تجهيز PDF');
-  if(wantX){msg('جارٍ إنشاء ملف Excel مع الحفاظ على التنسيق الأصلي…');progSet(20,'بيجهّز ملف Excel ('+arr.length+' نموذج)…');saveBlob(await makeXlsx(arr),base+'.xlsx');done.push('Excel');progSet(wantP?65:95,'✔ ملف Excel اتحمّل')}
+  if(wantX){msg('جارٍ إنشاء ملف Excel مع الحفاظ على التنسيق الأصلي…');progSet(20,'بيجهّز ملف Excel ('+arr.length+' نموذج)…');fx=await fdOut(await makeXlsx(arr),base+'.xlsx',fdCur(),{q:quantities});done.push('Excel');progSet(wantP?65:95,fx?'✔ Excel اتحفظ في فولدر '+fx.folder:'✔ ملف Excel اتحمّل')}
   if(wantP){msg('افتح نافذة الطباعة واختار الوجهة Save as PDF (حفظ كـ PDF)');progSet(80,'بيجهّز صفحات الـ PDF…');await printPdf(arr);done.push('PDF')}
   progEnd(true,'✔ جاهز: '+done.join(' + '));pipeFormsMV();
-  setStep(4);msg('✔ تم '+done.join(' + ')+' ('+arr.length+' نموذج).'+(wantP&&photos.length?' + '+photos.length+' صورة':'')+(wantP?' في نافذة الطباعة اختار الوجهة «Save as PDF» عشان تحفظ الـ PDF.':'')+sv);
+  setStep(4);msg('✔ تم '+done.join(' + ')+' ('+arr.length+' نموذج).'+(wantP&&photos.length?' + '+photos.length+' صورة':'')+(fx?' الإكسيل في فولدر '+fx.folder+'.':'')+(wantP?' في نافذة الطباعة اختار الوجهة «Save as PDF» عشان تحفظ الـ PDF.':'')+sv);
  }catch(err){console.error(err);msg('تعذر التصدير: '+err.message);progEnd(false,'⚠ '+err.message)}
  finally{btns.forEach(b=>b.disabled=!units().length)}
 }
@@ -458,7 +460,7 @@ async function mvDownloadPdf(){
    await Promise.all([...host.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):0));
    const cv=await domToCanvas(s.wrap,2),PW=u.f.land?842:595,PH=u.f.land?595:842,M=20,k=Math.min((PW-2*M)/cv.width,(PH-2*M)/cv.height),fw=cv.width*k,fh=cv.height*k;
    pages.push({w:PW,h:PH,ops:[{img:{bytes:dataUrlBytes(cv.toDataURL('image/jpeg',0.88)),iw:cv.width,ih:cv.height},x:(PW-fw)/2,y:PH-M-fh,w:fw,h:fh}]});cv.width=cv.height=1}
-  saveBlob(buildPdf(pages),name);progEnd(true,'✔ اتحمّل '+name);pipeFormsMV();toast('✔ اتحمّل '+name);setStep(4);msg('✔ اتحمّل '+name+' ('+pages.length+' صفحة).'+sv)}
+  const fx=await fdOut(buildPdf(pages),name,fdCur(),{q:quantities}),ms=fx?'✔ اتحفظ '+fx.file+' في فولدر '+fx.folder:'✔ اتحمّل '+name;progEnd(true,ms);pipeFormsMV();if(!fx)toast(ms);setStep(4);msg(ms+' ('+pages.length+' صفحة).'+sv)}
  catch(e){console.error(e);progEnd(false,'⚠ تعذر عمل PDF');msg('⚠ تعذر عمل PDF مباشر: '+(e.message||e)+' — استخدم «PDF بالطباعة»')}
  finally{host.remove();btns.forEach(b=>{if(b)b.disabled=!units().length})}}
 $('exportPdfDl').onclick=mvDownloadPdf;
@@ -484,8 +486,8 @@ document.querySelectorAll('#toptabs button').forEach(b=>b.onclick=()=>setTab(b.d
 function showTabs(){initMsg();setTab(tab==='forms'?'forms':'msg')}
 const MG='secmsg:global';
 function mgLoad(){try{return JSON.parse(localStorage.getItem(MG)||'{}')}catch(e){return{}}}
-function mgSave(){try{const g=mgLoad();['contractor','office','phone'].forEach(k=>{if(EDITED[k])g[k]=M[k]});localStorage.setItem(MG,JSON.stringify(g));
- const r={};Object.keys(EDITED).forEach(k=>{if(!['contractor','office','phone'].includes(k))r[k]=M[k]});localStorage.setItem('secmsg:'+draftKey(),JSON.stringify(r))}catch(e){}}
+function mgSave(){try{const g=mgLoad();['contractor','office'].forEach(k=>{if(EDITED[k])g[k]=M[k]});localStorage.setItem(MG,JSON.stringify(g));
+ const r={};Object.keys(EDITED).forEach(k=>{if(!['contractor','office'].includes(k))r[k]=M[k]});localStorage.setItem('secmsg:'+draftKey(),JSON.stringify(r))}catch(e){}}
 function cleanConsultant(s){s=String(s||'');if(/مكيال/.test(s))return 'المكيال السعودي';if(/سعود/.test(s))return 'سعود كونسلت';if(/الصخر/.test(s))return 'الصخرة';return cleanConsultant0(s)}
 function cleanConsultant0(s){return String(s||'').replace(/شركة\s*تطوير\s*المشاريع/g,' ').replace(/PDC/gi,' ').replace(/\b\d{4,}\b/g,' ').replace(/\s+/g,' ').trim()}
 /* إحداثيات مكتوبة «0» أو فاضية في ملف المقايسات = مش موجودة */
@@ -511,10 +513,11 @@ function coLink(v){const r=coParse(v);return r.ok?'https://www.google.com/maps?q
 function initMsg(){
  const c=cols(),a=approved,g=mgLoad();let saved={};try{saved=JSON.parse(localStorage.getItem('secmsg:'+draftKey())||'{}')}catch(e){}
  EDITED={};
- M={contractor:g.contractor||'الأساس العريض',office:g.office||'الخرج',phone:g.phone||'',time:'',date:'',desc:'',
+ M={contractor:g.contractor||'الأساس العريض',office:g.office||'الخرج',phone:'',time:'',date:'',desc:'',
   consultant:cleanConsultant(a[c.consultant]),reqNo:a[c.estimate]||'',district:a[c.region]||'',link:buildLink(a[c.loc],a[c.coord]),coords:coClean(a[c.coord]),notice:a[c.notice]||''};
- ['contractor','office','phone'].forEach(k=>{if(g[k])EDITED[k]=true});
+ ['contractor','office'].forEach(k=>{if(g[k])EDITED[k]=true});
  Object.keys(saved).forEach(k=>{M[k]=saved[k];EDITED[k]=true});
+ {const p=phFor(M.consultant,M.phone);if(p!==M.phone){M.phone=p;delete EDITED.phone}}
  coPair(M);
  if(saved.coords&&!saved.link)M.link=coLink(saved.coords);
  renderMsg(true)}
@@ -604,7 +607,7 @@ function lvrBackfill(){let n=0;const F=['branch','wtype','station','region','con
 
 /* ===== ملء بيانات المقايسة من الملفات: طريقة واحدة للسجلين ولكل أماكن الإضافة ===== */
 function lvClean(x){const c=cleanConsultant(x.consultant);if(SEL.consultant.includes(c))x.consultant=c;x.instdate=lvDate(x.instdate);if(/^0+$/.test(x.coords||''))x.coords='';return x}
-function estMain(kind,r){const x=xlInfo(r);if(kind==='lv'){const c=cols();x.wtype=wtTidy(r[c.wtype]);x.coords=c.coord?coClean(r[c.coord]):'';if(!x.consultant)x.consultant=cleanConsultant(r[c.consultant]);if(/^0+$/.test(x.coords))x.coords=''}return x}
+function estMain(kind,r){const x=xlInfo(r);if(kind==='lv'){const c=cols();x.wtype=wtTidy(r[c.wtype]);x.ssloc=flOf(x.station);x.coords=c.coord?coClean(r[c.coord]):'';if(!x.consultant)x.consultant=cleanConsultant(r[c.consultant]);if(/^0+$/.test(x.coords))x.coords=''}return x}
 /* كل الصفوف اللي فيها القيمة دي: ملف LV الأول، والناقص منه بيتكمل من ملف المقايسات */
 function estInfos(kind,field,val){const k=eqKey(val);if(!k)return [];const out=[],has=x=>out.find(o=>eqKey(o.est)===eqKey(x.est)&&(!o.branch||!x.branch||norm(o.branch)===norm(x.branch)));
  const add=x=>{if(!x.est)return;const o=has(x);if(!o)return out.push(x);Object.keys(x).forEach(q=>{if(!String(o[q]||'').trim())o[q]=x[q]})};
@@ -930,7 +933,7 @@ function lvDate(v){v=String(v||'').trim();if(!v)return '';const p=n=>String(n).p
  if(m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/.exec(v)){let y=m[3];if(y.length==2)y='20'+y;return p(m[1])+'-'+p(m[2])+'-'+y}
  if(/^\d{5}(\.\d+)?$/.test(v)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+v)*864e5);return p(d.getUTCDate())+'-'+p(d.getUTCMonth()+1)+'-'+d.getUTCFullYear()}
  return v}
-function lvDefaults(x){return {D5:x.est,I5:x.est,D6:x.ssloc,I6:x.feeder,D7:x.coords,I7:x.serial,D27:lvDate(x.instdate),H29:x.branch,H30:x.consultant,H31:x.station}}
+function lvDefaults(x){return {D5:x.est,I5:x.est,D6:x.ssloc||flOf(x.station),I6:x.feeder,D7:x.coords,I7:x.serial,D27:lvDate(x.instdate),H29:x.branch,H30:x.consultant,H31:x.station}}
 function lvNote(t,cls){const m=$('lvNote');m.textContent=cdText(t);m.className='note '+(cls||'')}
 function lvLoadGrid(grid,name){
  const idx=grid.findIndex(r=>r.some(v=>['العنوان','رقمالمقايسة'].includes(norm(v))));
@@ -1147,7 +1150,7 @@ async function lvMakeXlsx(arr){
  await fixVmlIds(zip);return zip.generateAsync({type:'blob',compression:'DEFLATE'});
 }
 $('lvXlsx').onclick=async()=>{if(lvForms[0]&&!(await reviewOk(lvIssues(lvForms[0]))))return;const sv=await svAuto('lv');const b=$('lvXlsx');b.disabled=true;$('lvMsg').textContent='جارٍ إنشاء ملف Excel…';progStart('تصدير Excel');progSet(30,'بيجهّز ملف Excel…');
- try{const blob=await lvMakeXlsx(lvForms);const f1=lvForms[0];progSet(85,'بيحفظ الملف…');saveBlob(blob,lvFname(f1)+'.xlsx');$('lvMsg').textContent='✔ تم إنشاء ملف Excel ('+lvForms.length+' نموذج).'+sv;progEnd(true,'✔ اتحمّل '+lvFname(f1)+'.xlsx');pipeFormsLV()}
+ try{const blob=await lvMakeXlsx(lvForms);const f1=lvForms[0];progSet(85,'بيحفظ الملف…');const fx=await fdOut(blob,lvFname(f1)+'.xlsx',lvCur(f1),fdLvT(f1)),ms=fx?'✔ اتحفظ '+fx.file+' في فولدر '+fx.folder:'✔ اتحمّل '+lvFname(f1)+'.xlsx';$('lvMsg').textContent=ms+' ('+lvForms.length+' نموذج).'+sv;progEnd(true,ms);pipeFormsLV()}
  catch(e){console.error(e);$('lvMsg').textContent='تعذر التصدير: '+e.message;progEnd(false,'⚠ '+e.message)}finally{b.disabled=!lvForms.length}};
 /* ---------- سجل اختبارات LV (متزامن مع شيت «سجل LV») ---------- */
 const LVR_KEY='secpc:lvreg';let LVREG={},LVE={mode:'add',rec:null,orig:null},lvrFlt='all';
@@ -1676,7 +1679,7 @@ function bcOpen(){const old=$('bcModal');if(old)old.remove();
  Q('[data-save]').onclick=async()=>{const g=mgLoad(),miss=[],made=[];let n=0;const sb=Q('[data-save]');sb.disabled=true;sb.textContent='بيجهّز…';if(FD.h&&FD.auto)fdPerm(true);
   SEL.forEach(v=>{const c=v.c;if(!v.date)miss.push(c.est);
    const d={est:c.est,branch:v.info.branch,station:v.info.station,region:v.info.region,consultant:v.info.consultant,desc:String(v.desc||'').trim(),date:v.date||'',time:v.time||'',
-    coords:v.info.coords,link:v.info.link,notice:v.info.notice,phone:v.info.phone||g.phone||''};v.d=d;
+    coords:v.info.coords,link:v.info.link,notice:v.info.notice,phone:v.info.phone||''};v.d=d;
    if(!d.link&&d.coords)d.link=buildLink('',d.coords);
    const E=clxEntries(d.est),same=E.find(x=>x.date&&x.date===d.date),key=same?same.key:v.ekey&&E.some(x=>x.key===v.ekey)?v.ekey:E.length?clxNewKey(d.est)+n:'clx|'+d.est;
    svPut({key,kind:'clx',est:d.est,branch:d.branch,station:d.station,label:JSON.stringify(d)},d);made.push(Object.assign({key},d));clxSyncEst(d,key);n++});
@@ -1856,7 +1859,7 @@ function clxOpen(d){['gsModal','ppModal','tdModal','wkModal'].forEach(i=>{const 
  if(!row){row={};const vals={estimate:d.est,branch:d.branch,station:d.station,region:d.region,consultant:d.consultant};   /* الملف مش مرفوع أو المقايسة مش فيه */
   MAN_F.forEach(([k,,canon])=>{if(vals[k]==null||vals[k]==='')return;let name=cols()[k];if(!name){name=canon;if(!headers.includes(name))headers.push(name)}row[name]=vals[k]});row.__manual=true}
  $('wkModal').classList.add('hidden');chosen=row;$('approve').disabled=false;$('approve').click();
- ['date','time','desc','coords','link','notice','phone','consultant'].forEach(k=>{if(d[k]){M[k]=d[k];EDITED[k]=true}});if(d.region){M.district=d.region;EDITED.district=true}if(d.coords&&!d.link&&!EDITED.link)M.link=buildLink('',d.coords);try{mgSave()}catch(e){}
+ ['date','time','desc','coords','link','notice','phone','consultant'].forEach(k=>{if(d[k]){M[k]=d[k];EDITED[k]=true}});if(d.region){M.district=d.region;EDITED.district=true}if(d.coords&&!d.link&&!EDITED.link)M.link=buildLink('',d.coords);M.phone=phFor(M.consultant,d.phone);if(M.phone!==(d.phone||''))delete EDITED.phone;try{mgSave()}catch(e){}
  CLX.key=d.key;renderMsg(true);setTab('msg');setTimeout(()=>{const m=$('mfields');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})},150)}
 /* جدول الأسبوع PDF (A4 بالعرض، نفس ترتيب وألوان الإكسيل) */
 async function wkPdf(){const rows=wkRows();if(!rows.length)return;const [a,b]=wkRange();progStart('جدول الأسبوع PDF');
@@ -2040,14 +2043,16 @@ async function lvDownloadPdf(){
     const cx=QW-QM-(col+1)*cw-col*G,cy=QH-QM-(row+1)*ch-row*G,r=Math.min((cw-8)/iw,(ch-8)/ih),w=iw*r,h=ih*r;
     ops.push({rect:true,x:cx,y:cy,w:cw,h:ch});ops.push({img:{bytes:dataUrlBytes(u),iw,ih},x:cx+(cw-w)/2,y:cy+(ch-h)/2,w,h})}
    pages.push({w:QW,h:QH,ops});progSet(50+40*Math.min(1,(i+4)/photos.length),'بيضيف الصور ('+Math.min(i+4,photos.length)+' من '+photos.length+')…')}
-  saveBlob(buildPdf(pages),lvFname(f)+'.pdf');progEnd(true,'✔ اتحمّل '+lvFname(f)+'.pdf');pipeFormsLV();toast('✔ اتحمّل '+lvFname(f)+'.pdf');$('lvMsg').textContent='✔ اتحمّل '+lvFname(f)+'.pdf ('+pages.length+' صفحة).'+sv}
+  const fx=await fdOut(buildPdf(pages),lvFname(f)+'.pdf',lvCur(f),fdLvT(f)),ms=fx?'✔ اتحفظ '+fx.file+' في فولدر '+fx.folder:'✔ اتحمّل '+lvFname(f)+'.pdf';progEnd(true,ms);pipeFormsLV();if(!fx)toast(ms);$('lvMsg').textContent=ms+' ('+pages.length+' صفحة).'+sv}
  catch(e){console.error(e);progEnd(false,'⚠ تعذر عمل PDF');$('lvMsg').textContent='⚠ تعذر عمل PDF: '+(e.message||e)+' — استخدم زرار الطباعة'}
  finally{host.remove();b.disabled=false}}
 $('lvPdf').onclick=lvDownloadPdf;
 
 /* ---------- اقتراحات الكتابة + التحقق من الإحداثيات + مراجعة قبل التصدير ---------- */
 var AC_KEY='secpc:ac';var ACD={};try{ACD=JSON.parse(localStorage.getItem(AC_KEY)||'{}')||{}}catch(e){}
-var AC_SKIP=/work order|coordinat|\(X\s*,\s*Y\)|serial/i,CO_RE=/coordinat(?!e?\s*\((?:from|to)\))|\(X\s*,\s*Y\)/i /* coordinate (from)/(to) في نموذج الكابل = رقم المحطة، مش إحداثية */,IMP_RE=/serial|coordinat|\(X\s*,\s*Y\)|date|manufacturer|work order/i;
+/* أرقام المحطات في الـ Functional Location مش بتتحفظ في الاقتراحات، واللي اتحفظ قبل كده بيتشال */
+(function(){let n=0;Object.keys(ACD).forEach(k=>{const p=k.split('|'),l=p[0]==='m'?(FIELD_LABELS[p[1]]||{})[p[2]]:p[0]==='l'?(LVD.labels||{})[p[1]]:'';if(/functional/i.test(l||'')){delete ACD[k];n++}});if(n)try{localStorage.setItem(AC_KEY,JSON.stringify(ACD))}catch(e){}})();
+var AC_SKIP=/functional|work order|coordinat|\(X\s*,\s*Y\)|serial/i,CO_RE=/coordinat(?!e?\s*\((?:from|to)\))|\(X\s*,\s*Y\)/i /* coordinate (from)/(to) في نموذج الكابل = رقم المحطة، مش إحداثية */,IMP_RE=/serial|coordinat|\(X\s*,\s*Y\)|date|manufacturer|work order/i;
 function acHook(inp,key,label){label=label||'';if(!CO_RE){setTimeout(()=>acHook(inp,key,label),0);return}if(CO_RE.test(label))coHook(inp);if(AC_SKIP.test(label))return;
  inp.addEventListener('focus',()=>{const dl=$('acdl');dl.replaceChildren();(ACD[key]||[]).forEach(v=>{const o=document.createElement('option');o.value=v;dl.append(o)});inp.setAttribute('list','acdl')});
  inp.addEventListener('change',()=>{const v=inp.value.trim();if(!v||v.length>60||v===SS_PREFIX)return;const a=(ACD[key]||[]).filter(x=>x!==v);a.unshift(v);ACD[key]=a.slice(0,15);try{localStorage.setItem(AC_KEY,JSON.stringify(ACD))}catch(e){}})}
@@ -2482,19 +2487,20 @@ async function wpExisting(c){const k=eqKey(c.est),it=svAll().filter(x=>x.kind===
  return {key:it?it.key:null,h:b.h,row:b.row,q:cp(s&&s.q),v:cp(s&&s.v),err:err&&!live&&!dr,saved:!!saved}}
 /* بيانات الكليشة اللي بتتعدّل بإيدك (الملف ساعات بيبقى ناقص) */
 var WP_F=[['consultant','الاستشاري',1],['region','الحي',1],['station','رقم المحطة',1],['branch','الكود الداخلي للفرع',1],['coords','الأحداثيات',1],['phone','رقم التواصل',1],['link','الموقع (رابط)',0],['notice','رقم الأشعار / الفصل',0]];
-function wpInfo(c,e){e=e||{};const o={est:c.est};WP_F.forEach(([k])=>o[k]=e[k]||c[k]||'');o.phone=o.phone||mgLoad().phone||'';if(!o.link)o.link=coLink(o.coords);return o}
+function wpInfo(c,e){e=e||{};const o={est:c.est};WP_F.forEach(([k])=>o[k]=e[k]||c[k]||'');o.phone=phFor(o.consultant,o.phone);if(!o.link)o.link=coLink(o.coords);return o}
 /* اللي اتعدّل في الكليشة ينزل في النماذج كمان، إلا لو الخانة مكتوب فيها حاجة تانية بإيدك */
 function wpApply(x,d){const c=colsFor(x.h);let ch=false;[['branch','branch'],['station','station'],['consultant','consultant'],['region','region'],['coord','coords']].forEach(([k,f])=>{const nv=String(d[f]||'').trim();if(!nv)return;
   let col=c[k];if(!col){col=MAN_F.find(z=>z[0]===k)[2];x.h.push(col)}const old=String(x.row[col]||'').trim();if(k==='consultant'&&cleanConsultant(old)===nv)return;
-  if(old!==nv){x.row[col]=nv;ch=true}
+  if(old!==nv){x.row[col]=nv;ch=true;if(k==='station'&&flOf(old))Object.entries(x.v).forEach(([u,st])=>{const fm=FORMS[+u.split(':')[0]];((fm&&fm.pre)||[]).forEach(a=>{if(st[a]===flOf(old))st[a]=flOf(nv)||SS_PREFIX})})}
   Object.entries(x.v).forEach(([u,st])=>{const fm=FORMS[+u.split(':')[0]];if(!fm)return;(k==='coord'?fm.co||[]:[(fm.footer||{})[k]].filter(Boolean)).forEach(a=>{if(st[a]===undefined)return;const v=String(st[a]).trim();if(v!==nv&&(v===''||v===old)){st[a]=nv;ch=true}})})});return ch}
 function wpInfoRow(v,m,onCh){const d=document.createElement('div');d.className='wpinfo';const I=v.info,need=document.createElement('div'),more=document.createElement('details'),sm=document.createElement('summary'),g=document.createElement('div');need.className=g.className='wpgrid';sm.textContent='عدّل بيانات الكليشة';more.append(sm,g);
  WP_F.forEach(([k,l,req])=>{const w=document.createElement('label'),i=document.createElement('input');w.append(l,i);i.type='text';i.autocomplete='off';i.dataset.f=k;i.value=I[k]||'';if(k==='consultant')i.setAttribute('list','wpCons');if(k==='phone')i.inputMode='tel';if(k==='coords'){i.placeholder='24.71234, 46.67512';try{coHook(i)}catch(e){}}
   const pt=()=>w.classList.toggle('miss',!!req&&!i.value.trim());pt();
-  i.addEventListener('input',()=>{I[k]=i.value.trim();if(k==='coords'){I.link=coLink(I.coords);const z=d.querySelector('[data-f=link]');if(z)z.value=I.link}pt();onCh()});
-  if(k==='phone')i.addEventListener('change',()=>{const G=mgLoad();if(I.phone&&!G.phone){G.phone=I.phone;try{localStorage.setItem(MG,JSON.stringify(G))}catch(e){}m.querySelectorAll('.wpinfo [data-f=phone]').forEach(z=>{if(!z.value.trim()){z.value=I.phone;z.dispatchEvent(new Event('input',{bubbles:true}))}})}});
+  i.addEventListener('input',()=>{I[k]=i.value.trim();if(k==='coords'){I.link=coLink(I.coords);const z=d.querySelector('[data-f=link]');if(z)z.value=I.link}if(k==='consultant'){const p=phFor(I.consultant,I.phone);if(p!==I.phone){I.phone=p;const z=d.querySelector('[data-f=phone]');if(z){z.value=p;z.parentElement.classList.toggle('miss',!p)}}}pt();onCh()});
+  /* الرقم بيتحفظ لاستشاري المقايسة، وباقي المقايسات المختارة لنفس الاستشاري بتاخده */
+  if(k==='phone')i.addEventListener('change',()=>{if(!I.phone)return;phLearn(I.consultant,I.phone);m.querySelectorAll('.wpinfo').forEach(z=>{if(z!==d&&z._ph)z._ph()})});
   (req&&!I[k]?need:g).append(w)});
- if(need.children.length)d.append(need);d.append(more);return d}
+ if(need.children.length)d.append(need);d.append(more);d._ph=()=>{const p=phFor(I.consultant,I.phone),z=d.querySelector('[data-f=phone]');if(z&&p!==I.phone){I.phone=p;z.value=p;z.parentElement.classList.toggle('miss',!p);onCh()}};return d}
 /* نفس التعديلات تبان لو فتحت المقايسة من البحث */
 function wpKeepMsg(x,d){try{const k='secmsg:'+wpCtx({h:x.h,row:x.row,q:{},v:{}},draftKey),o=JSON.parse(localStorage.getItem(k)||'{}')||{};[['date','date'],['time','time'],['desc','desc'],['consultant','consultant'],['region','district'],['coords','coords'],['link','link'],['notice','notice']].forEach(([a,b])=>{if(d[a])o[b]=d[a]});localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
 (function(){const l=document.createElement('datalist');l.id='wpCons';SEL.consultant.forEach(c=>{const o=document.createElement('option');o.value=c;l.append(o)});document.body.append(l)})();
@@ -2513,8 +2519,8 @@ function wpEqRow(v,onCh){const d=document.createElement('div');d.className='wpeq
    if(n){const m=document.createElement('button');m.type='button';m.className='sub';m.textContent='−';m.setAttribute('aria-label','نقّص '+e.l);m.onclick=()=>{v.q[e.i]=n-1;paint();onCh()};w.append(m)}d.append(w)})};
  paint();return d}
 /* نص كليشة أي مقايسة من الجدول */
-function wpText(d){const k=M,g=mgLoad();try{M={contractor:g.contractor||'الأساس العريض',office:g.office||'الخرج',phone:d.phone||g.phone||'',consultant:d.consultant||'',reqNo:d.est,district:d.region||'',link:d.link||(d.coords?buildLink('',d.coords):''),coords:d.coords||'',notice:d.notice||'',desc:d.desc||'',date:d.date||'',time:d.time||''};return msgText()}finally{M=k}}
-function wpMiss(d){const g=mgLoad();return [['date','التاريخ'],['time','الموعد'],['desc','الوصف'],['consultant','الاستشاري'],['region','الحي'],['coords','الأحداثيات']].filter(([k])=>!String(d[k]||'').trim()).map(x=>x[1]).concat(d.phone||g.phone?[]:['رقم التواصل'])}
+function wpText(d){const k=M,g=mgLoad();try{M={contractor:g.contractor||'الأساس العريض',office:g.office||'الخرج',phone:phFor(d.consultant,d.phone),consultant:d.consultant||'',reqNo:d.est,district:d.region||'',link:d.link||(d.coords?buildLink('',d.coords):''),coords:d.coords||'',notice:d.notice||'',desc:d.desc||'',date:d.date||'',time:d.time||''};return msgText()}finally{M=k}}
+function wpMiss(d){return [['date','التاريخ'],['time','الموعد'],['desc','الوصف'],['consultant','الاستشاري'],['region','الحي'],['coords','الأحداثيات']].filter(([k])=>!String(d[k]||'').trim()).map(x=>x[1]).concat(phFor(d.consultant,d.phone)?[]:['رقم التواصل'])}
 /* كل كليشة لوحدها: نسخ أو واتساب، من أي شاشة */
 async function clxCopy(d,done){if(await copyText(wpText(d))){wpSent(d.key||d.est,1);const m=wpMiss(d);toast('اتنسخت كليشة '+cdText(String(d.est))+(m.length&&!done?'. ناقص: '+m.join('، '):''));if(done)done();return true}toast('تعذر النسخ','bad');return false}
 function clxWa(d,done){open('https://wa.me/?text='+encodeURIComponent(wpText(d)),'_blank','noopener');wpSent(d.key||d.est,1);if(done)done()}
@@ -2540,10 +2546,10 @@ async function wpPdf(L,name){progStart('نماذج الأسبوع PDF');const ho
  catch(e){console.error(e);progEnd(false,'⚠ تعذر عمل PDF: '+(e.message||e))}finally{host.remove()}}
 /* إكسيل بالقالب الرسمي لكل مقايسة (ملف لكل واحدة، ولو أكتر من مقايسة في zip واحد) وبعده الطباعة على طول */
 var WPX=false;
-async function wpXlsx(L,print){if(WPX)return;WPX=true;progStart('Excel'+(print?' + طباعة':''));try{await libs;if(typeof JSZip==='undefined')throw Error('مكتبة Excel مش متاحة، افتح النت مرة وجرّب تاني');
-  const files=[];for(let i=0;i<L.length;i++){const o=L[i];progSet(5+85*i/L.length,cdText('بيجهّز Excel للمقايسة '+o.d.est)+' ('+(i+1)+' من '+L.length+')…');
-   const [arr,name]=wpCtx({h:o.h,row:o.row,q:o.q,v:o.v},()=>{prefillAll();return [units(),baseName()+'.xlsx']});files.push([name,await makeXlsx(arr,o)])}
-  if(files.length===1)saveBlob(files[0][1],files[0][0]);else{const z=new JSZip();files.forEach(([n,b])=>z.file(n,b));saveBlob(await z.generateAsync({type:'blob'}),'نماذج-الأسبوع-Excel-'+(fmtDateRaw(L[0].d.date)||'')+'.zip')}
+async function wpXlsx(L,print){if(WPX)return;WPX=true;if(FD.h&&FD.exp)await fdPerm(true);progStart('Excel'+(print?' + طباعة':''));try{await libs;if(typeof JSZip==='undefined')throw Error('مكتبة Excel مش متاحة، افتح النت مرة وجرّب تاني');
+  const files=[],saved=[];for(let i=0;i<L.length;i++){const o=L[i];progSet(5+85*i/L.length,cdText('بيجهّز Excel للمقايسة '+o.d.est)+' ('+(i+1)+' من '+L.length+')…');
+   const [arr,name]=wpCtx({h:o.h,row:o.row,q:o.q,v:o.v},()=>{prefillAll();return [units(),baseName()+'.xlsx']});const bl=await makeXlsx(arr,o),fx=await fdSave(bl,name,o.d,{q:o.q,quiet:true});if(fx)saved.push(fx);else files.push([name,bl])}
+  if(saved.length)toast(saved.length===1?'اتحفظ '+saved[0].file+' في فولدر '+saved[0].folder:'اتحفظ '+nAr(saved.length,'ملف واحد','ملفين','ملفات','ملف')+' Excel، كل واحد في فولدر المقايسة بتاعته');if(!files.length){}else if(files.length===1)saveBlob(files[0][1],files[0][0]);else{const z=new JSZip();files.forEach(([n,b])=>z.file(n,b));saveBlob(await z.generateAsync({type:'blob'}),'نماذج-الأسبوع-Excel-'+(fmtDateRaw(L[0].d.date)||'')+'.zip')}
   pipeFormsDone(L.map(o=>o.d.est));progEnd(true,'✔ ملف Excel اتحمّل');if(print)await wpPrint(L)}
  catch(e){console.error(e);progEnd(false,'⚠ '+(e.message||e));toast('تعذر التصدير: '+(e.message||e),'bad')}finally{WPX=false}}
 /* شاشة «الأسبوع جاهز»: السجل ← الطباعة ← إرسال الكليشات */
@@ -3085,7 +3091,7 @@ clxOpen=(f=>function(d){HX.jump=true;try{clxFlush()}catch(x){}return f(d)})(clxO
    الصيغة: الكود الداخلي-النوع-المنطقة بالإنجليزي، زي A5451-UG-Modon
    المتوسط في الفولدر الرئيسي (UG أو OH)، والمنخفض في فولدر «أصول-LV-MP» باسم المعدة (MP، Cable، Panel…)
    الأداة بتعمل فولدرات جديدة بس: مش بتمسح ولا بتغيّر اسم أي فولدر موجود */
-var FD={h:null,name:'',auto:lsFlag('secpc:fdauto',true),ix:null,ok:typeof showDirectoryPicker==='function'&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)};
+var FD={h:null,name:'',auto:lsFlag('secpc:fdauto',true),exp:lsFlag('secpc:fdexp',true),ix:null,ok:typeof showDirectoryPicker==='function'&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)};
 function lsFlag(k,d){try{const v=localStorage.getItem(k);return v==null?d:v==='1'}catch(e){return d}}
 var FD_AREA={'العفجه':'Al Afja','المدينهالصناعيه':'Modon','مدنالصناعيه':'Modon','مدن':'Modon','الرفايع':'Al Rafaea','الرفاع':'Al Rafaea','مشرف':'Mishrf','المشرف':'Mishrf','مشرفه':'Mishrfa','مشيرفه':'Mishrfa','الهياثم':'Al Hayathem','السلام':'Al Salam','طريقالرياضالقديم':'Riyadh Road','طريقالرياض':'Riyadh Road','الحنيه':'Al Haneya','العزيزيه':'Al Azizya','السهباء':'Al Sahbaa','جبهه':'Al Sahbaa','اليمامه':'Al Yamama','اسكانالمصانع':'Eskan Masane3','الريحان':'Al Rihan','الرحمانيه':'Al Rahmania','المنتزه':'Al Montazah','طريقحرض':'Harad Road','الخزامي':'Al Khozama','البدع':'Al Bedaa','الضبيعه':'Al Dobiaa','الشديده':'Al Shadida','الملقا':'Al Malqa','العاليه':'Al Alia','التوضيحيه':'Al Tawdihya','التوضحيه':'Al Tawdihya','النهضه':'Al Nahda','الثليماء':'Al Tholyma','الخالديه':'Al Khaldiya','هيت':'Heet','غرناطه':'Ghernata','المروه':'Al Marwa','الفيصليه':'Al Faisalia','السليمانيه':'Al Sulymanya','جوهرهالخرج':'Al Jawhara','الجوهره':'Al Jawhara','الفرسان':'Al Forsan','المحمديه':'Al Mohamdia','الجامعه':'Al Gamaa','الناصفه':'Al Nasfa','مخططالاسكان':'Al Eskan','الاسكان':'Al Eskan','الوسيطاء':'Al Wasita','الهدا':'Al Hada','السلميه':'Al Salmia','الصفا':'Al Safaa','الصحنه':'Al Sahna','العماجيه':'Al Amagya','الزاهر':'Al Zahir','اليمني':'Al Yamny','السعاده':'Al Saada','الدانه':'Al Dana'};
 function fdKey(s){return String(s||'').replace(/\(.*?\)/g,'').replace(/[\s\u00a0ـ]+/g,' ').trim().replace(/^حي /,'').replace(/ /g,'').replace(/^اا/,'ا').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
@@ -3135,6 +3141,22 @@ function fdTeach(d,name){const m=/^[A-Z]+\d+-([^-]+)-(.+)$/i.exec(name);if(m&&/^
 /* بعد الحفظ */
 async function fdAfter(V){FD.ix=null;if(!FD.h||!FD.auto)return;const L=V.filter(v=>v.fd&&fdValid(v.fd.name)).map(v=>({d:v.d||v.c,name:v.fd.name,lv:v.fd.lv}));if(!L.length)return;if(!await fdPerm(true))return;try{L.forEach(o=>fdTeach(o.d,o.name));const r=await fdMake(L);if(r.made.length)toast('اتعمل '+fdN(r.made.length)+' في «'+FD.name+'»');return r}catch(e){toast(fdErr(e),'bad')}}
 
+/* ---- أي تصدير لمقايسة بيتحفظ في فولدرها. لو مفيش فولدر متحدد أو حصلت مشكلة، بيتحمّل عادي ---- */
+function fdCur(){const c=cols(),a=approved||{};return {est:String(a[c.estimate]||'').trim(),branch:String(a[c.branch]||'').trim(),region:String(a[c.region]||'').trim()}}
+function fdLvT(f){const c=lvCur(f),e=String(f.eqType||'').toUpperCase(),over=/هوائ/.test(wtOf(c.est,{branch:c.branch}));return {lv:true,t:/800/.test(e)?'MP800':/CABLE/.test(e)?'Cable':/PANEL/.test(e)?(over?'OH PANEL':'Panel'):/MP/.test(e)?'MP':''}}
+/* مش بيكتب فوق ملف موجود: القديم بيفضل، والجديد بياخد (2) */
+async function fdFree(dir,name){const m=/^(.*?)(\.[^.]+)?$/.exec(name),has=async n=>{try{await dir.getFileHandle(n);return true}catch(e){if(e&&e.name==='NotFoundError')return false;throw e}};let n=name,i=2;while(await has(n))n=m[1]+' ('+(i++)+')'+(m[2]||'');return n}
+async function fdSave(blob,name,d,o){o=o||{};if(!FD.h||!FD.exp||!d||!eqKey(d.est))return null;try{if(!await fdPerm(true)){toast('محتاج إذنك على فولدر «'+FD.name+'». الملف هيتحمّل عادي','bad');return null}
+ const S=await fdScan(),g=fdName(d,o.q),lv=o.lv!=null?o.lv:g.lv;let nm=g.name,ok=g.ok;if(o.t){nm=fdSafe([g.code||'؟',o.t,fdArea(d.region)||'؟'].join('-'));ok=fdValid(nm)}
+ const x=g.code?fdHas(S,g.code,lv)||(S.M.get(g.code)||[])[0]:null;let dir,folder;if(x){dir=await (x.at?await FD.h.getDirectoryHandle(x.at):FD.h).getDirectoryHandle(x.name);folder=x.name}
+ else if(ok){const at=lv&&S.lvh?S.lvh:FD.h;dir=await at.getDirectoryHandle(nm,{create:true});folder=nm;fdLog([d.est])}
+ else{toast('المقايسة '+d.est+' ملهاش فولدر لسه ('+(g.why||'الاسم مش كامل')+')، فالملف هيتحمّل عادي','bad');return null}
+ const file=await fdFree(dir,fdSafe(name)),h=await dir.getFileHandle(file,{create:true}),w=await h.createWritable();await w.write(blob);await w.close();if(!o.quiet)toast('اتحفظ '+file+' في فولدر '+folder);return {folder,file}}
+ catch(e){if(window.logErr)logErr('folder save: '+(e&&e.message));toast(fdErr(e).replace('تعذر عمل الفولدرات','تعذر الحفظ في الفولدر')+'. الملف هيتحمّل عادي','bad');return null}}
+async function fdOut(blob,name,d,o){const r=await fdSave(blob,name,d,o);if(!r)saveBlob(blob,name);return r}
+/* الإذن بيتطلب مع الضغطة نفسها */
+addEventListener('click',e=>{if(FD.h&&FD.exp&&e.target.closest('#exportBoth,#exportXlsx,#exportPdfDl,#lvXlsx,#lvPdf,#lvExport'))fdPerm(true)},true);
+
 /* ---- جوه «الأسبوع جاهز» ---- */
 function fdSection(box,items){if(!FD.ok||!DK.matches&&!FD.h)return;const sec=el('section.wpsec.fdsec',el('h3','فولدرات المقايسات')),body=el('div');sec.append(body);box.insertBefore(sec,box.lastElementChild);
  const draw=async ask=>{body.replaceChildren();
@@ -3152,7 +3174,32 @@ async function fdCatch(){if(!FD.h||!FD.auto||!await fdPerm(false))return;const t
  try{const r=await fdMake(L);if(r.made.length)toast('اتعمل '+fdN(r.made.length)+' لمقايسات الأسبوع في «'+FD.name+'»')}catch(e){if(window.logErr)logErr('folders: '+e.message)}}
 
 /* ---- الإعدادات ---- */
-(function(){const g=document.querySelector('#setModal .setgrp[data-g=work]');if(!g)return;const s=el('div.setsec');s.id='fdSet';s.innerHTML='<h3>فولدرات المقايسات (كمبيوتر)</h3><div class="bkst" id="fdSt"></div><div class="btns"><button class="ghost sm" id="fdPickB" type="button">اختار الفولدر</button><button class="ghost sm" id="fdOff" type="button">افصله</button></div><label class="swt"><input type="checkbox" id="fdAuto"><span class="sw-t"></span><span>اعمل فولدر لكل مقايسة أول ما أجهّز الأسبوع</span></label><p class="mnote" style="margin-top:8px">الصيغة: الكود-النوع-المنطقة، زي A5451-UG-Modon. الأداة بتعمل فولدرات جديدة بس، ومش بتمسح ولا بتغيّر الموجود.</p>';g.append(s);s.querySelector('h3').prepend(elIc('folder',18),' ');
- $('fdPickB').onclick=()=>fdPick().then(ok=>{if(ok)toast('اتحدد فولدر «'+FD.name+'»')});$('fdOff').onclick=()=>{FD.h=null;FD.name='';idbDel('fdroot').catch(()=>{});fdSetPaint()};$('fdAuto').onchange=e=>{FD.auto=e.target.checked;try{localStorage.setItem('secpc:fdauto',FD.auto?'1':'0')}catch(x){}}})();
-function fdSetPaint(){if(!$('fdSt'))return;$('fdSt').textContent=!FD.ok?'الخاصية دي بتشتغل من الكمبيوتر على Chrome أو Edge.':FD.h?'الفولدر: '+FD.name:'لسه مفيش فولدر متحدد.';$('fdPickB').hidden=!FD.ok;$('fdPickB').textContent=FD.h?'غيّر الفولدر':'اختار الفولدر';$('fdOff').hidden=!FD.h;$('fdAuto').checked=FD.auto;$('fdAuto').closest('label').hidden=!FD.ok}
+(function(){const g=document.querySelector('#setModal .setgrp[data-g=work]');if(!g)return;const s=el('div.setsec');s.id='fdSet';s.innerHTML='<h3>فولدرات المقايسات (كمبيوتر)</h3><div class="bkst" id="fdSt"></div><div class="btns"><button class="ghost sm" id="fdPickB" type="button">اختار الفولدر</button><button class="ghost sm" id="fdOff" type="button">افصله</button></div><label class="swt"><input type="checkbox" id="fdAuto"><span class="sw-t"></span><span>اعمل فولدر لكل مقايسة أول ما أجهّز الأسبوع</span></label><label class="swt"><input type="checkbox" id="fdExp"><span class="sw-t"></span><span>احفظ أي تصدير في فولدر المقايسة بتاعته</span></label><p class="mnote" style="margin-top:8px">الصيغة: الكود-النوع-المنطقة، زي A5451-UG-Modon. الأداة بتعمل فولدرات جديدة بس، ومش بتمسح ولا بتغيّر الموجود.</p>';g.append(s);s.querySelector('h3').prepend(elIc('folder',18),' ');
+ $('fdPickB').onclick=()=>fdPick().then(ok=>{if(ok)toast('اتحدد فولدر «'+FD.name+'»')});$('fdOff').onclick=()=>{FD.h=null;FD.name='';idbDel('fdroot').catch(()=>{});fdSetPaint()};$('fdAuto').onchange=e=>{FD.auto=e.target.checked;try{localStorage.setItem('secpc:fdauto',FD.auto?'1':'0')}catch(x){}};$('fdExp').onchange=e=>{FD.exp=e.target.checked;try{localStorage.setItem('secpc:fdexp',FD.exp?'1':'0')}catch(x){}}})();
+function fdSetPaint(){if(!$('fdSt'))return;$('fdSt').textContent=!FD.ok?'الخاصية دي بتشتغل من الكمبيوتر على Chrome أو Edge.':FD.h?'الفولدر: '+FD.name:'لسه مفيش فولدر متحدد.';$('fdPickB').hidden=!FD.ok;$('fdPickB').textContent=FD.h?'غيّر الفولدر':'اختار الفولدر';$('fdOff').hidden=!FD.h;$('fdAuto').checked=FD.auto;$('fdExp').checked=FD.exp;['fdAuto','fdExp'].forEach(i=>$(i).closest('label').hidden=!FD.ok)}
 fdSetPaint();fdLoad().then(()=>{fdSetPaint();setTimeout(fdCatch,6000);setTimeout(fdCatch,45000)});
+/* ===================== رقم تواصل لكل استشاري =====================
+   الكليشة بتاخد رقم الاستشاري بتاعها لوحده، واللي ملوش رقم خانته بتفضل فاضية */
+var PH_SV='cfg|phones';
+function phMap(){let a=null;const e=SVL[PH_SV]||(WK.remote||[]).find(z=>z.key===PH_SV),r=(WK.remote||[]).find(z=>z.key===PH_SV),x=r&&e&&(r.ts||0)>(e.ts||0)?r:e;if(x)try{a=JSON.parse(x.label||'null')}catch(z){}if(!a)try{a=JSON.parse(localStorage.getItem('secpc:phones')||'null')}catch(z){}return a&&typeof a==='object'?a:{}}
+function phDig(s){return String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d+]/g,'')}
+function phOf(cons){return phMap()[cleanConsultant(cons||'')]||''}
+/* رقم معروف = رقم استشاري متسجل، أو الرقم الواحد القديم اللي كان بيتحط للكل */
+function phKnown(p){const k=phDig(p),V=Object.values(phMap()).filter(Boolean).map(phDig);return !!k&&V.length>0&&(V.includes(k)||k===phDig(mgLoad().phone))}
+/* رقم كتبته بإيدك للمقايسة دي بيفضل، غير كده رقم الاستشاري */
+function phFor(cons,cur){cur=String(cur||'').trim();return !cur||phKnown(cur)?phOf(cons):cur}
+function phSet(cons,p){const c=cleanConsultant(cons||'');if(!SEL.consultant.includes(c))return false;const a=Object.assign({},phMap()),before=a[c]||'',v=String(p||'').trim();if(before===v)return false;if(v)a[c]=v;else delete a[c];try{localStorage.setItem('secpc:phones',JSON.stringify(a))}catch(e){}svPut({key:PH_SV,kind:'cfg',est:'',branch:'',station:'',label:JSON.stringify(a)},a);phSync(c,before);phPaint();return true}
+/* كليشات النهارده واللي بعده: اللي فاضية أو فيها رقم استشاري تاني بتتظبط. القديمة واللي رقمها متكتب بالإيد مش بتتلمس */
+function phSync(cons,before){const t=ymd(new Date());let n=0;wkItems().filter(d=>d.date>=t&&cleanConsultant(d.consultant||'')===cons).forEach(d=>{const cur=String(d.phone||'').trim(),p=cur&&phDig(cur)===phDig(before)?phOf(cons):phFor(cons,cur);if(p===cur)return;const y=Object.assign({},d,{phone:p});delete y.key;delete y.ts;svPut({key:d.key,kind:'clx',est:d.est,branch:d.branch||'',station:d.station||'',label:JSON.stringify(y)},y);n++});
+ if(approved&&cleanConsultant(M.consultant||'')===cons){const cur=String(M.phone||'').trim();M.phone=cur&&phDig(cur)===phDig(before)?phOf(cons):phFor(cons,cur);const i=document.querySelector('#mfields .mf[data-k=phone] input');if(i)i.value=M.phone;paintMsg()}
+ if(n&&VW.v==='week')wkRender();return n}
+/* أول رقم تكتبه لاستشاري ملوش رقم بيتحفظ ليه */
+function phLearn(cons,p){const c=cleanConsultant(cons||'');if(!SEL.consultant.includes(c)||phOf(c)||phDig(p).length<9||phKnown(p))return false;phSet(c,p);toast('اتحفظ الرقم لاستشاري '+c,undefined,{label:'تراجع',fn:()=>phSet(c,'')});return true}
+$('mfields').addEventListener('change',e=>{const w=e.target.closest('.mf');if(w&&w.dataset.k==='phone')phLearn(M.consultant,M.phone)});
+$('mfields').addEventListener('input',e=>{const w=e.target.closest&&e.target.closest('.mf');if(!w||w.dataset.k!=='consultant')return;const p=phFor(M.consultant,M.phone);if(p===(M.phone||''))return;M.phone=p;delete EDITED.phone;const i=document.querySelector('#mfields .mf[data-k=phone] input');if(i)i.value=p;mgSave();paintMsg()});
+/* الإعدادات */
+(function(){const g=document.querySelector('#setModal .setgrp[data-g=work]');if(!g)return;const s=el('div.setsec');s.id='phSetS';s.append(el('h3',elIc('msg',18),' أرقام تواصل الاستشاريين'));
+ SEL.consultant.forEach(c=>{const i=el('input');i.type='text';i.inputMode='tel';i.dir='ltr';i.autocomplete='off';i.dataset.c=c;i.placeholder='05xxxxxxxx';i.onchange=()=>{const v=i.value.trim();if(phSet(c,v))toast(v?'اتحفظ رقم '+c:'اتشال رقم '+c)};s.append(el('label.phrow',el('span',c),i))});
+ s.append(el('p.mnote','الكليشة بتاخد رقم الاستشاري بتاعها لوحدها. اللي تسيبه من غير رقم خانته بتفضل فاضية.'));const b=g.querySelector('summary');b.after(s)})();
+function phPaint(){const m=phMap();document.querySelectorAll('#phSetS input').forEach(i=>{if(i!==document.activeElement)i.value=m[i.dataset.c]||''})}
+phPaint();$('setBtn').addEventListener('click',phPaint);

@@ -294,6 +294,28 @@ with sync_playwright() as p:
           const m=await fdMake(D.map((d,i)=>({d,name:N[i].name,lv:N[i].lv})).filter(x=>fdValid(x.name)));o.push(m.made.length===3&&m.had.length===1,await ls(h)==='A9001-UG-اسم قديم,A9002-OH-Al Afja,A9005-UG-Al Salam,أصول-LV-MP',await ls(lv)==='A9003-MP-Mishrfa',await ls(old)==='x.txt');
           const m2=await fdMake(D.slice(0,3).map((d,i)=>({d,name:N[i].name,lv:N[i].lv})));o.push(m2.made.length===0);fdLearn('حي تجربة','Al Tagroba');o.push(fdName(D[3]).name==='A9004-UG-Al Tagroba',!fdValid('A1/b')&&!fdValid('x'));FD.h=null;localStorage.removeItem('secpc:fdareas');return o.join()}""")
         check('فولدرات المقايسات: الصيغة صح، وبيتعمل الناقص بس، والموجود مش بيتلمس', r == ','.join(['true'] * 9), r)
+        # رقم لكل استشاري، والـ Functional Location من غير بادئة ثابتة
+        r = pg.evaluate("""async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=[],X=[['الكود الداخلي للفرع','العنوان','نوع أمر العمل','رقم المحطة','المنطقة','الاستشاري'],['A1','281900001','804 - MV','1','الهدا','شركة تطوير المشاريع PDC +المكيال'],['A2','281900002','804 - MV','1','الهدا','سعود كونسلت'],['A3','281900003','804 - MV','1','الهدا','الصخرة']];
+          SVL={};WK.remote=[];localStorage.removeItem('secpc:phones');localStorage.setItem(MG,JSON.stringify({phone:'0500000009'}));loadGrid(X,'t.xlsx',{silent:true});
+          const op=i=>{chosen=dataRows[i];$('approve').disabled=false;$('approve').click();setTab('msg');return M.phone};o.push(op(0)==='');
+          const t=ymd(new Date()),sv=(e,c,p,d)=>{const x={est:e,branch:'',consultant:c,date:d||t,phone:p};svPut({key:'clx|'+e,kind:'clx',est:e,branch:'',station:'',label:JSON.stringify(x)},x)},ph=e=>(wkItems().find(d=>d.est===e)||{}).phone;
+          sv('281900001','المكيال السعودي','');sv('281900002','سعود كونسلت','0500000001');sv('281900003','الصخرة','0577777777');sv('281900009','المكيال السعودي','','2026-01-05');await w(30);
+          phSet('المكيال السعودي','0500000001');await w(30);phSet('سعود كونسلت','0500000002');await w(30);
+          o.push(ph('281900001')==='0500000001',ph('281900002')==='0500000002',ph('281900003')==='0577777777',!ph('281900009'));
+          localStorage.removeItem('secmsg:'+draftKey());o.push(op(0)==='0500000001',op(1)==='0500000002',op(2)==='');
+          const c=document.querySelector('#mfields .mf[data-k=consultant] input');c.value='المكيال';c.dispatchEvent(new Event('input',{bubbles:true}));o.push(M.phone==='0500000001'&&document.querySelector('#mfields .mf[data-k=phone] input').value==='0500000001');
+          c.value='الصخرة';c.dispatchEvent(new Event('input',{bubbles:true}));o.push(M.phone==='');const p=document.querySelector('#mfields .mf[data-k=phone] input');p.value='0500000003';p.dispatchEvent(new Event('input',{bubbles:true}));p.dispatchEvent(new Event('change',{bubbles:true}));o.push(phOf('الصخرة')==='0500000003',wpText({est:'1',consultant:'سعود كونسلت'}).includes('0500000002'));
+          const q=FORMS.findIndex(f=>f.name==='RMU'),u={key:q+':0',f:FORMS[q],i:q,j:0};op(0);values={};ensureDefaults(u);const P=SS_PREFIX,C=s=>{dataRows[0][cols().station]=s;values[u.key]={};ensureDefaults(u);return values[u.key].C4};o.push(C('152')===P+'000152',C('015980')===P+'015980',C('S/S-12643')===P+'012643',C('N/A')===P&&C('0')===P);
+          values[u.key]={C4:P};dataRows[0][cols().station]='152';ensureDefaults(u);o.push(values[u.key].C4===P+'000152');values[u.key]={C4:P+'777'};ensureDefaults(u);o.push(values[u.key].C4===P+'777',lvDefaults({station:'1496'}).D6===P+'001496',estSeed('lv',{est:'281900001'}).ssloc===P+'000152');
+          quantities={};quantities[q]=1;values={};setTab('forms');renderChoices();await w(200);const f=document.querySelector('#paper input[data-a=C4]');f.value=P+'000999';f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}));o.push(!JSON.stringify(ACD).includes('000999')&&!f.getAttribute('list'));localStorage.removeItem('secpc:phones');localStorage.removeItem(MG);return o.join()}""")
+        q_ = pg.evaluate("""async()=>{const o=[],R=await navigator.storage.getDirectory(),h=await R.getDirectoryHandle('fx'+Date.now(),{create:true}),ls=async x=>{const a=[];for await(const [n] of x.entries())a.push(n);return a.sort().join()};
+          const old=await h.getDirectoryHandle('A9001-UG-Modon',{create:true}),k=await old.getFileHandle('a.xlsx',{create:true}),w=await k.createWritable();await w.write('old');await w.close();const lv=await h.getDirectoryHandle('أصول-LV-MP',{create:true});
+          const B=new Blob(['new']),sb=saveBlob;let dn=[];saveBlob=(b,n)=>dn.push(n);FD.h=h;FD.name='t';FD.exp=true;
+          const r=await fdOut(B,'a.xlsx',{est:'1',branch:'A9001',region:'مشرف'});o.push(r.folder==='A9001-UG-Modon'&&r.file==='a (2).xlsx',await ls(old)==='a (2).xlsx,a.xlsx',await (await k.getFile()).text()==='old',dn.length===0);
+          const l=await fdOut(B,'b.pdf',{est:'2',branch:'A9002',region:'العفجة'},{lv:true,t:'Cable'});o.push(l.folder==='A9002-Cable-Al Afja'&&await ls(lv)==='A9002-Cable-Al Afja');
+          await fdOut(B,'c.pdf',{est:'3',branch:'',region:''});o.push(dn.join()==='c.pdf');FD.exp=false;await fdOut(B,'d.pdf',{est:'1',branch:'A9001',region:''});o.push(dn.join()==='c.pdf,d.pdf');FD.exp=true;FD.h=null;saveBlob=sb;return o.join()}""")
+        check('التصدير بيتحفظ في فولدر المقايسة ومش بيكتب فوق ملف موجود', q_ == ','.join(['true'] * 7), q_)
+        check('رقم التواصل حسب الاستشاري، وFunctional Location برقم المحطة ومن غير اقتراحات محفوظة', r == ','.join(['true'] * 21), r)
         c.close()
     b.close()
 srv.shutdown()

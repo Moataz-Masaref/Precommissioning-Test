@@ -20,7 +20,7 @@ function lvDate(v){v=String(v||'').trim();if(!v)return '';const p=n=>String(n).p
  if(m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/.exec(v)){let y=m[3];if(y.length==2)y='20'+y;return p(m[1])+'-'+p(m[2])+'-'+y}
  if(/^\d{5}(\.\d+)?$/.test(v)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+v)*864e5);return p(d.getUTCDate())+'-'+p(d.getUTCMonth()+1)+'-'+d.getUTCFullYear()}
  return v}
-function lvDefaults(x){return {D5:x.est,I5:x.est,D6:x.ssloc,I6:x.feeder,D7:x.coords,I7:x.serial,D27:lvDate(x.instdate),H29:x.branch,H30:x.consultant,H31:x.station}}
+function lvDefaults(x){return {D5:x.est,I5:x.est,D6:x.ssloc||flOf(x.station),I6:x.feeder,D7:x.coords,I7:x.serial,D27:lvDate(x.instdate),H29:x.branch,H30:x.consultant,H31:x.station}}
 function lvNote(t,cls){const m=$('lvNote');m.textContent=cdText(t);m.className='note '+(cls||'')}
 function lvLoadGrid(grid,name){
  const idx=grid.findIndex(r=>r.some(v=>['العنوان','رقمالمقايسة'].includes(norm(v))));
@@ -237,7 +237,7 @@ async function lvMakeXlsx(arr){
  await fixVmlIds(zip);return zip.generateAsync({type:'blob',compression:'DEFLATE'});
 }
 $('lvXlsx').onclick=async()=>{if(lvForms[0]&&!(await reviewOk(lvIssues(lvForms[0]))))return;const sv=await svAuto('lv');const b=$('lvXlsx');b.disabled=true;$('lvMsg').textContent='جارٍ إنشاء ملف Excel…';progStart('تصدير Excel');progSet(30,'بيجهّز ملف Excel…');
- try{const blob=await lvMakeXlsx(lvForms);const f1=lvForms[0];progSet(85,'بيحفظ الملف…');saveBlob(blob,lvFname(f1)+'.xlsx');$('lvMsg').textContent='✔ تم إنشاء ملف Excel ('+lvForms.length+' نموذج).'+sv;progEnd(true,'✔ اتحمّل '+lvFname(f1)+'.xlsx');pipeFormsLV()}
+ try{const blob=await lvMakeXlsx(lvForms);const f1=lvForms[0];progSet(85,'بيحفظ الملف…');const fx=await fdOut(blob,lvFname(f1)+'.xlsx',lvCur(f1),fdLvT(f1)),ms=fx?'✔ اتحفظ '+fx.file+' في فولدر '+fx.folder:'✔ اتحمّل '+lvFname(f1)+'.xlsx';$('lvMsg').textContent=ms+' ('+lvForms.length+' نموذج).'+sv;progEnd(true,ms);pipeFormsLV()}
  catch(e){console.error(e);$('lvMsg').textContent='تعذر التصدير: '+e.message;progEnd(false,'⚠ '+e.message)}finally{b.disabled=!lvForms.length}};
 /* ---------- سجل اختبارات LV (متزامن مع شيت «سجل LV») ---------- */
 const LVR_KEY='secpc:lvreg';let LVREG={},LVE={mode:'add',rec:null,orig:null},lvrFlt='all';

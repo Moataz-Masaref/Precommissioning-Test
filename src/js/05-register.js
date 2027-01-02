@@ -46,7 +46,7 @@ function lvrBackfill(){let n=0;const F=['branch','wtype','station','region','con
 
 /* ===== ملء بيانات المقايسة من الملفات: طريقة واحدة للسجلين ولكل أماكن الإضافة ===== */
 function lvClean(x){const c=cleanConsultant(x.consultant);if(SEL.consultant.includes(c))x.consultant=c;x.instdate=lvDate(x.instdate);if(/^0+$/.test(x.coords||''))x.coords='';return x}
-function estMain(kind,r){const x=xlInfo(r);if(kind==='lv'){const c=cols();x.wtype=wtTidy(r[c.wtype]);x.coords=c.coord?coClean(r[c.coord]):'';if(!x.consultant)x.consultant=cleanConsultant(r[c.consultant]);if(/^0+$/.test(x.coords))x.coords=''}return x}
+function estMain(kind,r){const x=xlInfo(r);if(kind==='lv'){const c=cols();x.wtype=wtTidy(r[c.wtype]);x.ssloc=flOf(x.station);x.coords=c.coord?coClean(r[c.coord]):'';if(!x.consultant)x.consultant=cleanConsultant(r[c.consultant]);if(/^0+$/.test(x.coords))x.coords=''}return x}
 /* كل الصفوف اللي فيها القيمة دي: ملف LV الأول، والناقص منه بيتكمل من ملف المقايسات */
 function estInfos(kind,field,val){const k=eqKey(val);if(!k)return [];const out=[],has=x=>out.find(o=>eqKey(o.est)===eqKey(x.est)&&(!o.branch||!x.branch||norm(o.branch)===norm(x.branch)));
  const add=x=>{if(!x.est)return;const o=has(x);if(!o)return out.push(x);Object.keys(x).forEach(q=>{if(!String(o[q]||'').trim())o[q]=x[q]})};

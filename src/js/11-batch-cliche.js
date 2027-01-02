@@ -57,7 +57,7 @@ function bcOpen(){const old=$('bcModal');if(old)old.remove();
  Q('[data-save]').onclick=async()=>{const g=mgLoad(),miss=[],made=[];let n=0;const sb=Q('[data-save]');sb.disabled=true;sb.textContent='بيجهّز…';if(FD.h&&FD.auto)fdPerm(true);
   SEL.forEach(v=>{const c=v.c;if(!v.date)miss.push(c.est);
    const d={est:c.est,branch:v.info.branch,station:v.info.station,region:v.info.region,consultant:v.info.consultant,desc:String(v.desc||'').trim(),date:v.date||'',time:v.time||'',
-    coords:v.info.coords,link:v.info.link,notice:v.info.notice,phone:v.info.phone||g.phone||''};v.d=d;
+    coords:v.info.coords,link:v.info.link,notice:v.info.notice,phone:v.info.phone||''};v.d=d;
    if(!d.link&&d.coords)d.link=buildLink('',d.coords);
    const E=clxEntries(d.est),same=E.find(x=>x.date&&x.date===d.date),key=same?same.key:v.ekey&&E.some(x=>x.key===v.ekey)?v.ekey:E.length?clxNewKey(d.est)+n:'clx|'+d.est;
    svPut({key,kind:'clx',est:d.est,branch:d.branch,station:d.station,label:JSON.stringify(d)},d);made.push(Object.assign({key},d));clxSyncEst(d,key);n++});

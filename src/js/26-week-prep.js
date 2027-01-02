@@ -25,19 +25,20 @@ async function wpExisting(c){const k=eqKey(c.est),it=svAll().filter(x=>x.kind===
  return {key:it?it.key:null,h:b.h,row:b.row,q:cp(s&&s.q),v:cp(s&&s.v),err:err&&!live&&!dr,saved:!!saved}}
 /* بيانات الكليشة اللي بتتعدّل بإيدك (الملف ساعات بيبقى ناقص) */
 var WP_F=[['consultant','الاستشاري',1],['region','الحي',1],['station','رقم المحطة',1],['branch','الكود الداخلي للفرع',1],['coords','الأحداثيات',1],['phone','رقم التواصل',1],['link','الموقع (رابط)',0],['notice','رقم الأشعار / الفصل',0]];
-function wpInfo(c,e){e=e||{};const o={est:c.est};WP_F.forEach(([k])=>o[k]=e[k]||c[k]||'');o.phone=o.phone||mgLoad().phone||'';if(!o.link)o.link=coLink(o.coords);return o}
+function wpInfo(c,e){e=e||{};const o={est:c.est};WP_F.forEach(([k])=>o[k]=e[k]||c[k]||'');o.phone=phFor(o.consultant,o.phone);if(!o.link)o.link=coLink(o.coords);return o}
 /* اللي اتعدّل في الكليشة ينزل في النماذج كمان، إلا لو الخانة مكتوب فيها حاجة تانية بإيدك */
 function wpApply(x,d){const c=colsFor(x.h);let ch=false;[['branch','branch'],['station','station'],['consultant','consultant'],['region','region'],['coord','coords']].forEach(([k,f])=>{const nv=String(d[f]||'').trim();if(!nv)return;
   let col=c[k];if(!col){col=MAN_F.find(z=>z[0]===k)[2];x.h.push(col)}const old=String(x.row[col]||'').trim();if(k==='consultant'&&cleanConsultant(old)===nv)return;
-  if(old!==nv){x.row[col]=nv;ch=true}
+  if(old!==nv){x.row[col]=nv;ch=true;if(k==='station'&&flOf(old))Object.entries(x.v).forEach(([u,st])=>{const fm=FORMS[+u.split(':')[0]];((fm&&fm.pre)||[]).forEach(a=>{if(st[a]===flOf(old))st[a]=flOf(nv)||SS_PREFIX})})}
   Object.entries(x.v).forEach(([u,st])=>{const fm=FORMS[+u.split(':')[0]];if(!fm)return;(k==='coord'?fm.co||[]:[(fm.footer||{})[k]].filter(Boolean)).forEach(a=>{if(st[a]===undefined)return;const v=String(st[a]).trim();if(v!==nv&&(v===''||v===old)){st[a]=nv;ch=true}})})});return ch}
 function wpInfoRow(v,m,onCh){const d=document.createElement('div');d.className='wpinfo';const I=v.info,need=document.createElement('div'),more=document.createElement('details'),sm=document.createElement('summary'),g=document.createElement('div');need.className=g.className='wpgrid';sm.textContent='عدّل بيانات الكليشة';more.append(sm,g);
  WP_F.forEach(([k,l,req])=>{const w=document.createElement('label'),i=document.createElement('input');w.append(l,i);i.type='text';i.autocomplete='off';i.dataset.f=k;i.value=I[k]||'';if(k==='consultant')i.setAttribute('list','wpCons');if(k==='phone')i.inputMode='tel';if(k==='coords'){i.placeholder='24.71234, 46.67512';try{coHook(i)}catch(e){}}
   const pt=()=>w.classList.toggle('miss',!!req&&!i.value.trim());pt();
-  i.addEventListener('input',()=>{I[k]=i.value.trim();if(k==='coords'){I.link=coLink(I.coords);const z=d.querySelector('[data-f=link]');if(z)z.value=I.link}pt();onCh()});
-  if(k==='phone')i.addEventListener('change',()=>{const G=mgLoad();if(I.phone&&!G.phone){G.phone=I.phone;try{localStorage.setItem(MG,JSON.stringify(G))}catch(e){}m.querySelectorAll('.wpinfo [data-f=phone]').forEach(z=>{if(!z.value.trim()){z.value=I.phone;z.dispatchEvent(new Event('input',{bubbles:true}))}})}});
+  i.addEventListener('input',()=>{I[k]=i.value.trim();if(k==='coords'){I.link=coLink(I.coords);const z=d.querySelector('[data-f=link]');if(z)z.value=I.link}if(k==='consultant'){const p=phFor(I.consultant,I.phone);if(p!==I.phone){I.phone=p;const z=d.querySelector('[data-f=phone]');if(z){z.value=p;z.parentElement.classList.toggle('miss',!p)}}}pt();onCh()});
+  /* الرقم بيتحفظ لاستشاري المقايسة، وباقي المقايسات المختارة لنفس الاستشاري بتاخده */
+  if(k==='phone')i.addEventListener('change',()=>{if(!I.phone)return;phLearn(I.consultant,I.phone);m.querySelectorAll('.wpinfo').forEach(z=>{if(z!==d&&z._ph)z._ph()})});
   (req&&!I[k]?need:g).append(w)});
- if(need.children.length)d.append(need);d.append(more);return d}
+ if(need.children.length)d.append(need);d.append(more);d._ph=()=>{const p=phFor(I.consultant,I.phone),z=d.querySelector('[data-f=phone]');if(z&&p!==I.phone){I.phone=p;z.value=p;z.parentElement.classList.toggle('miss',!p);onCh()}};return d}
 /* نفس التعديلات تبان لو فتحت المقايسة من البحث */
 function wpKeepMsg(x,d){try{const k='secmsg:'+wpCtx({h:x.h,row:x.row,q:{},v:{}},draftKey),o=JSON.parse(localStorage.getItem(k)||'{}')||{};[['date','date'],['time','time'],['desc','desc'],['consultant','consultant'],['region','district'],['coords','coords'],['link','link'],['notice','notice']].forEach(([a,b])=>{if(d[a])o[b]=d[a]});localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
 (function(){const l=document.createElement('datalist');l.id='wpCons';SEL.consultant.forEach(c=>{const o=document.createElement('option');o.value=c;l.append(o)});document.body.append(l)})();
@@ -56,8 +57,8 @@ function wpEqRow(v,onCh){const d=document.createElement('div');d.className='wpeq
    if(n){const m=document.createElement('button');m.type='button';m.className='sub';m.textContent='−';m.setAttribute('aria-label','نقّص '+e.l);m.onclick=()=>{v.q[e.i]=n-1;paint();onCh()};w.append(m)}d.append(w)})};
  paint();return d}
 /* نص كليشة أي مقايسة من الجدول */
-function wpText(d){const k=M,g=mgLoad();try{M={contractor:g.contractor||'الأساس العريض',office:g.office||'الخرج',phone:d.phone||g.phone||'',consultant:d.consultant||'',reqNo:d.est,district:d.region||'',link:d.link||(d.coords?buildLink('',d.coords):''),coords:d.coords||'',notice:d.notice||'',desc:d.desc||'',date:d.date||'',time:d.time||''};return msgText()}finally{M=k}}
-function wpMiss(d){const g=mgLoad();return [['date','التاريخ'],['time','الموعد'],['desc','الوصف'],['consultant','الاستشاري'],['region','الحي'],['coords','الأحداثيات']].filter(([k])=>!String(d[k]||'').trim()).map(x=>x[1]).concat(d.phone||g.phone?[]:['رقم التواصل'])}
+function wpText(d){const k=M,g=mgLoad();try{M={contractor:g.contractor||'الأساس العريض',office:g.office||'الخرج',phone:phFor(d.consultant,d.phone),consultant:d.consultant||'',reqNo:d.est,district:d.region||'',link:d.link||(d.coords?buildLink('',d.coords):''),coords:d.coords||'',notice:d.notice||'',desc:d.desc||'',date:d.date||'',time:d.time||''};return msgText()}finally{M=k}}
+function wpMiss(d){return [['date','التاريخ'],['time','الموعد'],['desc','الوصف'],['consultant','الاستشاري'],['region','الحي'],['coords','الأحداثيات']].filter(([k])=>!String(d[k]||'').trim()).map(x=>x[1]).concat(phFor(d.consultant,d.phone)?[]:['رقم التواصل'])}
 /* كل كليشة لوحدها: نسخ أو واتساب، من أي شاشة */
 async function clxCopy(d,done){if(await copyText(wpText(d))){wpSent(d.key||d.est,1);const m=wpMiss(d);toast('اتنسخت كليشة '+cdText(String(d.est))+(m.length&&!done?'. ناقص: '+m.join('، '):''));if(done)done();return true}toast('تعذر النسخ','bad');return false}
 function clxWa(d,done){open('https://wa.me/?text='+encodeURIComponent(wpText(d)),'_blank','noopener');wpSent(d.key||d.est,1);if(done)done()}
@@ -83,10 +84,10 @@ async function wpPdf(L,name){progStart('نماذج الأسبوع PDF');const ho
  catch(e){console.error(e);progEnd(false,'⚠ تعذر عمل PDF: '+(e.message||e))}finally{host.remove()}}
 /* إكسيل بالقالب الرسمي لكل مقايسة (ملف لكل واحدة، ولو أكتر من مقايسة في zip واحد) وبعده الطباعة على طول */
 var WPX=false;
-async function wpXlsx(L,print){if(WPX)return;WPX=true;progStart('Excel'+(print?' + طباعة':''));try{await libs;if(typeof JSZip==='undefined')throw Error('مكتبة Excel مش متاحة، افتح النت مرة وجرّب تاني');
-  const files=[];for(let i=0;i<L.length;i++){const o=L[i];progSet(5+85*i/L.length,cdText('بيجهّز Excel للمقايسة '+o.d.est)+' ('+(i+1)+' من '+L.length+')…');
-   const [arr,name]=wpCtx({h:o.h,row:o.row,q:o.q,v:o.v},()=>{prefillAll();return [units(),baseName()+'.xlsx']});files.push([name,await makeXlsx(arr,o)])}
-  if(files.length===1)saveBlob(files[0][1],files[0][0]);else{const z=new JSZip();files.forEach(([n,b])=>z.file(n,b));saveBlob(await z.generateAsync({type:'blob'}),'نماذج-الأسبوع-Excel-'+(fmtDateRaw(L[0].d.date)||'')+'.zip')}
+async function wpXlsx(L,print){if(WPX)return;WPX=true;if(FD.h&&FD.exp)await fdPerm(true);progStart('Excel'+(print?' + طباعة':''));try{await libs;if(typeof JSZip==='undefined')throw Error('مكتبة Excel مش متاحة، افتح النت مرة وجرّب تاني');
+  const files=[],saved=[];for(let i=0;i<L.length;i++){const o=L[i];progSet(5+85*i/L.length,cdText('بيجهّز Excel للمقايسة '+o.d.est)+' ('+(i+1)+' من '+L.length+')…');
+   const [arr,name]=wpCtx({h:o.h,row:o.row,q:o.q,v:o.v},()=>{prefillAll();return [units(),baseName()+'.xlsx']});const bl=await makeXlsx(arr,o),fx=await fdSave(bl,name,o.d,{q:o.q,quiet:true});if(fx)saved.push(fx);else files.push([name,bl])}
+  if(saved.length)toast(saved.length===1?'اتحفظ '+saved[0].file+' في فولدر '+saved[0].folder:'اتحفظ '+nAr(saved.length,'ملف واحد','ملفين','ملفات','ملف')+' Excel، كل واحد في فولدر المقايسة بتاعته');if(!files.length){}else if(files.length===1)saveBlob(files[0][1],files[0][0]);else{const z=new JSZip();files.forEach(([n,b])=>z.file(n,b));saveBlob(await z.generateAsync({type:'blob'}),'نماذج-الأسبوع-Excel-'+(fmtDateRaw(L[0].d.date)||'')+'.zip')}
   pipeFormsDone(L.map(o=>o.d.est));progEnd(true,'✔ ملف Excel اتحمّل');if(print)await wpPrint(L)}
  catch(e){console.error(e);progEnd(false,'⚠ '+(e.message||e));toast('تعذر التصدير: '+(e.message||e),'bad')}finally{WPX=false}}
 /* شاشة «الأسبوع جاهز»: السجل ← الطباعة ← إرسال الكليشات */

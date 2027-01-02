@@ -128,14 +128,16 @@ async function lvDownloadPdf(){
     const cx=QW-QM-(col+1)*cw-col*G,cy=QH-QM-(row+1)*ch-row*G,r=Math.min((cw-8)/iw,(ch-8)/ih),w=iw*r,h=ih*r;
     ops.push({rect:true,x:cx,y:cy,w:cw,h:ch});ops.push({img:{bytes:dataUrlBytes(u),iw,ih},x:cx+(cw-w)/2,y:cy+(ch-h)/2,w,h})}
    pages.push({w:QW,h:QH,ops});progSet(50+40*Math.min(1,(i+4)/photos.length),'بيضيف الصور ('+Math.min(i+4,photos.length)+' من '+photos.length+')…')}
-  saveBlob(buildPdf(pages),lvFname(f)+'.pdf');progEnd(true,'✔ اتحمّل '+lvFname(f)+'.pdf');pipeFormsLV();toast('✔ اتحمّل '+lvFname(f)+'.pdf');$('lvMsg').textContent='✔ اتحمّل '+lvFname(f)+'.pdf ('+pages.length+' صفحة).'+sv}
+  const fx=await fdOut(buildPdf(pages),lvFname(f)+'.pdf',lvCur(f),fdLvT(f)),ms=fx?'✔ اتحفظ '+fx.file+' في فولدر '+fx.folder:'✔ اتحمّل '+lvFname(f)+'.pdf';progEnd(true,ms);pipeFormsLV();if(!fx)toast(ms);$('lvMsg').textContent=ms+' ('+pages.length+' صفحة).'+sv}
  catch(e){console.error(e);progEnd(false,'⚠ تعذر عمل PDF');$('lvMsg').textContent='⚠ تعذر عمل PDF: '+(e.message||e)+' — استخدم زرار الطباعة'}
  finally{host.remove();b.disabled=false}}
 $('lvPdf').onclick=lvDownloadPdf;
 
 /* ---------- اقتراحات الكتابة + التحقق من الإحداثيات + مراجعة قبل التصدير ---------- */
 var AC_KEY='secpc:ac';var ACD={};try{ACD=JSON.parse(localStorage.getItem(AC_KEY)||'{}')||{}}catch(e){}
-var AC_SKIP=/work order|coordinat|\(X\s*,\s*Y\)|serial/i,CO_RE=/coordinat(?!e?\s*\((?:from|to)\))|\(X\s*,\s*Y\)/i /* coordinate (from)/(to) في نموذج الكابل = رقم المحطة، مش إحداثية */,IMP_RE=/serial|coordinat|\(X\s*,\s*Y\)|date|manufacturer|work order/i;
+/* أرقام المحطات في الـ Functional Location مش بتتحفظ في الاقتراحات، واللي اتحفظ قبل كده بيتشال */
+(function(){let n=0;Object.keys(ACD).forEach(k=>{const p=k.split('|'),l=p[0]==='m'?(FIELD_LABELS[p[1]]||{})[p[2]]:p[0]==='l'?(LVD.labels||{})[p[1]]:'';if(/functional/i.test(l||'')){delete ACD[k];n++}});if(n)try{localStorage.setItem(AC_KEY,JSON.stringify(ACD))}catch(e){}})();
+var AC_SKIP=/functional|work order|coordinat|\(X\s*,\s*Y\)|serial/i,CO_RE=/coordinat(?!e?\s*\((?:from|to)\))|\(X\s*,\s*Y\)/i /* coordinate (from)/(to) في نموذج الكابل = رقم المحطة، مش إحداثية */,IMP_RE=/serial|coordinat|\(X\s*,\s*Y\)|date|manufacturer|work order/i;
 function acHook(inp,key,label){label=label||'';if(!CO_RE){setTimeout(()=>acHook(inp,key,label),0);return}if(CO_RE.test(label))coHook(inp);if(AC_SKIP.test(label))return;
  inp.addEventListener('focus',()=>{const dl=$('acdl');dl.replaceChildren();(ACD[key]||[]).forEach(v=>{const o=document.createElement('option');o.value=v;dl.append(o)});inp.setAttribute('list','acdl')});
  inp.addEventListener('change',()=>{const v=inp.value.trim();if(!v||v.length>60||v===SS_PREFIX)return;const a=(ACD[key]||[]).filter(x=>x!==v);a.unshift(v);ACD[key]=a.slice(0,15);try{localStorage.setItem(AC_KEY,JSON.stringify(ACD))}catch(e){}})}

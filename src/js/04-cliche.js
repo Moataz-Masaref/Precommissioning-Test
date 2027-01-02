@@ -19,8 +19,8 @@ document.querySelectorAll('#toptabs button').forEach(b=>b.onclick=()=>setTab(b.d
 function showTabs(){initMsg();setTab(tab==='forms'?'forms':'msg')}
 const MG='secmsg:global';
 function mgLoad(){try{return JSON.parse(localStorage.getItem(MG)||'{}')}catch(e){return{}}}
-function mgSave(){try{const g=mgLoad();['contractor','office','phone'].forEach(k=>{if(EDITED[k])g[k]=M[k]});localStorage.setItem(MG,JSON.stringify(g));
- const r={};Object.keys(EDITED).forEach(k=>{if(!['contractor','office','phone'].includes(k))r[k]=M[k]});localStorage.setItem('secmsg:'+draftKey(),JSON.stringify(r))}catch(e){}}
+function mgSave(){try{const g=mgLoad();['contractor','office'].forEach(k=>{if(EDITED[k])g[k]=M[k]});localStorage.setItem(MG,JSON.stringify(g));
+ const r={};Object.keys(EDITED).forEach(k=>{if(!['contractor','office'].includes(k))r[k]=M[k]});localStorage.setItem('secmsg:'+draftKey(),JSON.stringify(r))}catch(e){}}
 function cleanConsultant(s){s=String(s||'');if(/مكيال/.test(s))return 'المكيال السعودي';if(/سعود/.test(s))return 'سعود كونسلت';if(/الصخر/.test(s))return 'الصخرة';return cleanConsultant0(s)}
 function cleanConsultant0(s){return String(s||'').replace(/شركة\s*تطوير\s*المشاريع/g,' ').replace(/PDC/gi,' ').replace(/\b\d{4,}\b/g,' ').replace(/\s+/g,' ').trim()}
 /* إحداثيات مكتوبة «0» أو فاضية في ملف المقايسات = مش موجودة */
@@ -46,10 +46,11 @@ function coLink(v){const r=coParse(v);return r.ok?'https://www.google.com/maps?q
 function initMsg(){
  const c=cols(),a=approved,g=mgLoad();let saved={};try{saved=JSON.parse(localStorage.getItem('secmsg:'+draftKey())||'{}')}catch(e){}
  EDITED={};
- M={contractor:g.contractor||'الأساس العريض',office:g.office||'الخرج',phone:g.phone||'',time:'',date:'',desc:'',
+ M={contractor:g.contractor||'الأساس العريض',office:g.office||'الخرج',phone:'',time:'',date:'',desc:'',
   consultant:cleanConsultant(a[c.consultant]),reqNo:a[c.estimate]||'',district:a[c.region]||'',link:buildLink(a[c.loc],a[c.coord]),coords:coClean(a[c.coord]),notice:a[c.notice]||''};
- ['contractor','office','phone'].forEach(k=>{if(g[k])EDITED[k]=true});
+ ['contractor','office'].forEach(k=>{if(g[k])EDITED[k]=true});
  Object.keys(saved).forEach(k=>{M[k]=saved[k];EDITED[k]=true});
+ {const p=phFor(M.consultant,M.phone);if(p!==M.phone){M.phone=p;delete EDITED.phone}}
  coPair(M);
  if(saved.coords&&!saved.link)M.link=coLink(saved.coords);
  renderMsg(true)}
