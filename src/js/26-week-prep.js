@@ -56,8 +56,11 @@ function wpEqRow(v,onCh){const d=document.createElement('div');d.className='wpeq
    if(n){const m=document.createElement('button');m.type='button';m.className='sub';m.textContent='−';m.setAttribute('aria-label','نقّص '+e.l);m.onclick=()=>{v.q[e.i]=n-1;paint();onCh()};w.append(m)}d.append(w)})};
  paint();return d}
 /* نص كليشة أي مقايسة من الجدول */
-function wpText(d){const k=M,g=mgLoad();try{M={contractor:g.contractor||'الأساس العريض',office:g.office||'الخرج',phone:d.phone||g.phone||'',consultant:d.consultant||'',reqNo:d.est,district:d.region||'',link:d.link||'',coords:d.coords||'',notice:d.notice||'',desc:d.desc||'',date:d.date||'',time:d.time||''};return msgText()}finally{M=k}}
+function wpText(d){const k=M,g=mgLoad();try{M={contractor:g.contractor||'الأساس العريض',office:g.office||'الخرج',phone:d.phone||g.phone||'',consultant:d.consultant||'',reqNo:d.est,district:d.region||'',link:d.link||(d.coords?buildLink('',d.coords):''),coords:d.coords||'',notice:d.notice||'',desc:d.desc||'',date:d.date||'',time:d.time||''};return msgText()}finally{M=k}}
 function wpMiss(d){const g=mgLoad();return [['date','التاريخ'],['time','الموعد'],['desc','الوصف'],['consultant','الاستشاري'],['region','الحي'],['coords','الأحداثيات']].filter(([k])=>!String(d[k]||'').trim()).map(x=>x[1]).concat(d.phone||g.phone?[]:['رقم التواصل'])}
+/* كل كليشة لوحدها: نسخ أو واتساب، من أي شاشة */
+async function clxCopy(d,done){if(await copyText(wpText(d))){wpSent(d.key||d.est,1);const m=wpMiss(d);toast('اتنسخت كليشة '+cdText(String(d.est))+(m.length&&!done?'. ناقص: '+m.join('، '):''));if(done)done();return true}toast('تعذر النسخ','bad');return false}
+function clxWa(d,done){open('https://wa.me/?text='+encodeURIComponent(wpText(d)),'_blank','noopener');wpSent(d.key||d.est,1);if(done)done()}
 function wpSent(k,set){let m={};try{m=JSON.parse(localStorage.getItem('secpc:wpsent')||'{}')||{}}catch(e){}if(set){m[k]=Date.now();Object.keys(m).forEach(x=>{if(Date.now()-m[x]>30*864e5)delete m[x]});lsSet('secpc:wpsent',JSON.stringify(m))}return !!m[k]}
 /* السجل: الإضافة بعد ما توافق، واللي متسجل قبل كده مش بيتلمس */
 function wpRegRec(o){const x=xlRowOf(o.d.est,o.d.branch),i=x?xlInfo(x):{},eq={};WP_EQ.forEach(e=>{if(+o.q[e.i])eq[e.r]='req'});const cab=+o.q[(WP_EQ.find(e=>e.r==='MV Cable')||{}).i]||0,cons=cleanConsultant(o.d.consultant||'');
@@ -89,7 +92,7 @@ async function wpXlsx(L,print){if(WPX)return;WPX=true;progStart('Excel'+(print?'
 /* شاشة «الأسبوع جاهز»: السجل ← الطباعة ← إرسال الكليشات */
 async function wpOpen(items){const old=$('wpModal');if(old)old.remove();
  items=items.slice().sort((a,b)=>((a.date||'9')+(a.time||'99')).localeCompare((b.date||'9')+(b.time||'99')));
- const m=document.createElement('div');m.className='svmodal';m.id='wpModal';m.innerHTML='<div class="svbox wpbox"><div class="svhead"><h2>الأسبوع جاهز</h2><button class="ghost sm" type="button" data-x aria-label="قفل">✕</button></div><div class="wpbody"><p class="mnote">بيجمّع نماذج الأسبوع…</p></div></div>';
+ const m=document.createElement('div');m.className='svmodal';m.id='wpModal';m._items=items;m.innerHTML='<div class="svbox wpbox"><div class="svhead"><h2>الأسبوع جاهز</h2><button class="ghost sm" type="button" data-x aria-label="قفل">✕</button></div><div class="wpbody"><p class="mnote">بيجمّع نماذج الأسبوع…</p></div></div>';
  document.body.append(m);const close=()=>m.remove();m.querySelector('[data-x]').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
  const seen=new Set(),L=[];for(const d of items){const k=eqKey(d.est);if(seen.has(k))continue;seen.add(k);const x=await wpExisting(d);wpApply(x,d);L.push(Object.assign(x,{d}))}
  if(!document.body.contains(m))return;const box=m.querySelector('.wpbody');let later=false;
@@ -107,10 +110,10 @@ async function wpOpen(items){const old=$('wpModal');if(old)old.remove();
   if(none.length)s1.append(el('p','bad','من غير معدات: '+none.map(o=>cdText(String(o.d.est))).join('، ')+'. ارجع لـ «تجهيز الأسبوع» وحدّد معداتها.'));
   if(bad.length)s1.append(el('p','bad','تعذر فتح نماذج: '+bad.map(o=>cdText(String(o.d.est))).join('، ')+'. جرّب تاني والنت شغال.'));box.append(s1);
   const s2=el('section','wpsec');s2.append(el('h3','','الكليشات'));const G={};items.forEach(d=>(G[d.consultant||'من غير استشاري']=G[d.consultant||'من غير استشاري']||[]).push(d));
-  Object.entries(G).forEach(([c,D])=>{const h=el('div','wpcons');h.append(el('b','',c+' ('+D.length+')'),btn('انسخ الكل','ghost sm',async()=>{if(await copyText(D.map(wpText).join('\n\n--------------------\n\n'))){D.forEach(d=>wpSent(d.key||d.est,1));toast('✔ اتنسخت كليشات '+c);paint()}else toast('تعذر النسخ','bad')}));s2.append(h);
+  Object.entries(G).forEach(([c,D])=>{const h=el('div','wpcons');h.append(el('b','',c+' ('+D.length+')'),btn('انسخ الـ '+D.length+' مع بعض','ghost sm',async()=>{if(await copyText(D.map(wpText).join('\n\n--------------------\n\n'))){D.forEach(d=>wpSent(d.key||d.est,1));toast('✔ اتنسخت كليشات '+c);paint()}else toast('تعذر النسخ','bad')}));s2.append(h);
    D.forEach(d=>{const k=d.key||d.est,ms=wpMiss(d),r=el('div','wpcl'+(wpSent(k)?' sent':'')),t=el('div','');const b=el('b');b.append(wkBdi('',d.est));if(wpSent(k))b.append(el('span','ok','✔ اتاخدت'));b.append(cdLine(d.est,d));t.append(b);
     const sm=el('small');sm.append(d.date?WK_DAYS[new Date(d.date+'T00:00').getDay()]+' ':'من غير تاريخ ',wkBdi('',[fmtDate(d.date),fmtTime(d.time)].filter(Boolean).join('  ')));t.append(sm);if(ms.length)t.append(el('small','bad','ناقص: '+ms.join('، ')));
-    r.append(t,btn('عدّل','ghost sm',()=>{close();clxOpen(d)}),btn('واتساب','wa sm',()=>{open('https://wa.me/?text='+encodeURIComponent(wpText(d)),'_blank','noopener');wpSent(k,1);paint()}));s2.append(r)})});
+    const ac=el('div','wpacts');ac.append(btn('انسخ','sm wp-copy',()=>clxCopy(d,paint)),btn('واتساب','wa sm',()=>clxWa(d,paint)),btn('عدّل','ghost sm',()=>{close();clxOpen(d)}));r.append(t,ac);s2.append(r)})});
   box.append(s2)};paint()}
 (function(){const b=$('bcOpenWk');if(!b)return;const p=document.createElement('button');p.type='button';p.className='ghost sm';p.id='wkPrep';p.textContent='🖨 اطبع وابعت الأسبوع';p.onclick=()=>{const r=wkRows();if(!r.length){toast('مفيش مقايسات في الأسبوع ده','bad');return}wpOpen(r)};b.after(p)})();
 
@@ -121,7 +124,7 @@ function wpFill(o,list,items){['wpModal','bcModal'].forEach(i=>{const x=$(i);if(
 /* يحفظ اللي اتكتب (على الجهاز والشيت) من غير ما يعمل نسخة تانية من نفس المقايسة */
 function wpfSave(){if(!approved||!WPF)return;const c=cols(),est=String(approved[c.estimate]||'').trim();if(eqKey(est)!==eqKey(WPF.est))return;const n=units().length,br=String(approved[c.branch]||'').trim(),old=svAll().filter(x=>x.kind==='main'&&eqKey(x.est)===eqKey(est)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
  lsSet(draftKey(),JSON.stringify({q:quantities,v:values}));svPut({key:old?old.key:'main|'+est+'|'+br,kind:'main',est,branch:br,station:String(approved[c.station]||''),label:n+' نموذج ما قبل التشغيل'},{h:headers,row:approved,q:quantities,v:values})}
-function wpfBack(){const it=WPF.items;wpfSave();WPF=null;wpfPaint();wpOpen(it)}
+function wpfBack(){const it=WPF.items;if(hxOrigin('wp'))return hxReturn();wpfSave();WPF=null;wpfPaint();wpOpen(it)}
 async function wpfNext(){const L=WPF.list,items=WPF.items,i=L.findIndex(d=>eqKey(d.est)===eqKey(WPF.est)),d=L[i+1];if(!d)return;wpfSave();const x=await wpExisting(d);if(x.err){toast('تعذر فتح نماذج '+d.est+' دلوقتي','bad');return}wpApply(x,d);wpFill(Object.assign(x,{d}),L,items)}
 function wpfPaint(){let b=$('wpfBar');if(!b){b=document.createElement('div');b.id='wpfBar';b.innerHTML='<div><b></b><small></small></div><button type="button" class="ghost" data-n>المقايسة اللي بعدها</button><button type="button" data-b>رجوع للطباعة</button>';$('exportbar').prepend(b);b.querySelector('[data-b]').onclick=wpfBack;b.querySelector('[data-n]').onclick=wpfNext}
  const on=!!(WPF&&approved&&eqKey(approved[cols().estimate])===eqKey(WPF.est));document.body.classList.toggle('wpfill',on);if(!on){b.className='hidden';return}b.className='';

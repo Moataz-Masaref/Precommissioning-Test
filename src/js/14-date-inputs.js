@@ -43,7 +43,7 @@ $('ppBtn').onclick=()=>ppOpen();$('wkBtn').onclick=()=>wkOpen();
 function clxOpen(d){['gsModal','ppModal','tdModal','wkModal'].forEach(i=>{const x=$(i);if(x)x.classList.add('hidden')});try{edModal('edcard',false);edModal('lvrEd',false)}catch(e){}let row=xlRow(d.est,d.branch);
  if(!row){row={};const vals={estimate:d.est,branch:d.branch,station:d.station,region:d.region,consultant:d.consultant};   /* الملف مش مرفوع أو المقايسة مش فيه */
   MAN_F.forEach(([k,,canon])=>{if(vals[k]==null||vals[k]==='')return;let name=cols()[k];if(!name){name=canon;if(!headers.includes(name))headers.push(name)}row[name]=vals[k]});row.__manual=true}
- $('wkModal').classList.add('hidden');WK.userSet=false;chosen=row;$('approve').disabled=false;$('approve').click();
+ $('wkModal').classList.add('hidden');chosen=row;$('approve').disabled=false;$('approve').click();
  ['date','time','desc','coords','link','notice','phone','consultant'].forEach(k=>{if(d[k]){M[k]=d[k];EDITED[k]=true}});if(d.region){M.district=d.region;EDITED.district=true}if(d.coords&&!d.link&&!EDITED.link)M.link=buildLink('',d.coords);try{mgSave()}catch(e){}
  CLX.key=d.key;renderMsg(true);setTab('msg');setTimeout(()=>{const m=$('mfields');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})},150)}
 /* جدول الأسبوع PDF (A4 بالعرض، نفس ترتيب وألوان الإكسيل) */
@@ -85,7 +85,10 @@ $('clxAddDay').onclick=()=>{const est=String(M.reqNo||'').trim();if(!est)return;
 ['mcopy','mwa'].forEach(i=>$(i).addEventListener('click',()=>clxSave()));
 setIc('#wkOpenMain','chart','جدول الأسبوع');
 
-var clxT=null;$('mfields').addEventListener('input',()=>{clearTimeout(clxT);clxT=setTimeout(()=>{if(!approved)return;if(clxCurKey())clxSave(true);else{const d=clxData();if(d.est&&clxEntries(d.est).length)clxSyncEst(d,null)}},800)});
+var clxT=null;function clxAuto(){clxT=null;if(!approved)return;if(clxCurKey())clxSave(true);else{const d=clxData();if(d.est&&clxEntries(d.est).length)clxSyncEst(d,null)}}
+/* لو خرجت من الكليشة قبل ما الحفظ التلقائي يشتغل، احفظ الأول */
+function clxFlush(){if(clxT){clearTimeout(clxT);clxAuto()}}
+$('mfields').addEventListener('input',()=>{clearTimeout(clxT);clxT=setTimeout(clxAuto,800)});
 
 /* ---------- صور جاية من «مشاركة» في الاستوديو ---------- */
 (async function(){const q=new URLSearchParams(location.search);if(!q.has('shared')||!('caches' in window))return;

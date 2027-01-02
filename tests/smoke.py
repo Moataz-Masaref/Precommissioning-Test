@@ -276,6 +276,16 @@ with sync_playwright() as p:
           $('search').value='2619';$('search').oninput();out.push(last('#results .res'));$('lvq').value='2619';lvSearch();out.push(last('#lvres .res'));$('lvrq').value='2619';lvrSearch();out.push(last('#lvrres .res'));$('lgq').value='2619';renderSearch();out.push(last('#lgres .lgbanner.maybe'));
           loadGrid(X.concat([['K4','261800001','801 - تركيب عداد','013','السيح','الصخرة','24.4, 47.4']]).sort((a,b)=>a===H?-1:b===H?1:a[1]-b[1]),'t.xlsx',{silent:true});bcOpen();out.push(last('.bccand label'));$('bcModal').remove();lvrNew();ty('lvr_est','261800001');out.push($('lvrHint').classList.contains('est-801')&&LVE.rec.branch==='K4');return out.join()}""")
         check('إضافة المقايسة للسجل: أمر العمل والاستشاري وباقي البيانات بتتملا لوحدها', r == ','.join(['true'] * 16), r)
+        # الأسبوع: كليشة من نافذة الطباعة أو من الجدول، والرجوع لنفس المكان ونفس الأسبوع، ونسخ كليشة واحدة
+        r = pg.evaluate("""async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=[];SVL={};const D=new Date();D.setDate(D.getDate()+16);while(D.getDay()===5)D.setDate(D.getDate()+1);const dt=ymd(D);
+          ['261900001','261900002'].forEach((e,i)=>{const d={est:e,branch:'K'+(i+2),station:'011',region:'الدلم',consultant:'المكيال السعودي',desc:'',date:dt,time:'09:00',coords:'24.1, 47.1',link:''};svPut({key:'clx|'+e,kind:'clx',est:e,branch:d.branch,station:'011',label:JSON.stringify(d)},d)});
+          vwGo('home');await w(700);WK.userSet=true;WK.start=wkStartOf(new Date(dt+'T00:00'));wkOpen();await w(800);const wk=ymd(WK.start);
+          await wpOpen(wkRows());await w(300);let C='';const cp=copyText;copyText=async s=>{C=s;return true};document.querySelector('#wpModal .wp-copy').click();await w(150);o.push(C.split('رقم الطلب').length===2&&C.includes('261900001')&&document.querySelectorAll('#wpModal .wpcl.sent').length===1);
+          const ed=[...document.querySelectorAll('#wpModal .wpcl')].at(-1).querySelectorAll('button');ed[2].click();await w(900);o.push(tab==='msg'&&!VW.v&&!!$('flBack').offsetParent);
+          const i=document.querySelector('#mfields .mf[data-k=desc] :is(input,textarea)');i.value='وصف ت';i.dispatchEvent(new Event('input',{bubbles:true}));$('flBack').click();await w(1300);o.push(VW.v==='week'&&!!$('wpModal')&&ymd(WK.start)===wk,wkItems().some(d=>d.desc==='وصف ت'));
+          $('wpModal').querySelector('[data-x]').click();HX.ov=null;await w(200);document.querySelector('.wk-row .wk-copy').click();await w(150);o.push(C.split('رقم الطلب').length===2&&VW.v==='week');
+          document.querySelector('.wk-row').click();await w(900);setTab('forms');await w(500);o.push(!!$('flBack').offsetParent);$('flBack').click();await w(1200);o.push(VW.v==='week'&&!$('wpModal')&&ymd(WK.start)===wk);copyText=cp;return o.join()}""")
+        check('الأسبوع: الرجوع من الكليشة لنفس النافذة ونفس الأسبوع، ونسخ كل كليشة لوحدها', r == ','.join(['true'] * 7), r)
         c.close()
     b.close()
 srv.shutdown()

@@ -69,3 +69,18 @@ html,body{overflow-x:clip}@media (max-width:700px){body{overflow-y:visible}}
 .lgbanner.maybe button,html[data-theme=dark] .lgbanner.maybe button{color:#fff!important}
 .lgbanner.maybe.is801 button,html[data-theme=dark] .lgbanner.maybe.is801 button{background:transparent!important;color:var(--mut)!important;border:1px solid var(--line)!important;box-shadow:none}
 html[data-theme=dark] .res .bdg.bl:not(.ok,.bad),html[data-theme=dark] .res .bdg.bl:not(.ok,.bad) *{color:var(--ac)!important}
+
+/* زرار الرجوع للشاشة اللي دخلت منها: جوه شريط المقايسة، فبيفضل ظاهر وإنت نازل */
+#flBack{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border-radius:10px;font-weight:700;font-size:14.5px;background:var(--acs);color:var(--act);border:1.5px solid var(--ac);max-width:100%}
+#flBack.hidden{display:none}#flBack span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.wpfill[data-tab=forms] #flBack{display:none}
+@media (max-width:700px){#flBack{flex:1 0 100%;justify-content:flex-start;min-height:42px}}
+/* نسخ كل كليشة لوحدها */
+.wp-copy{background:var(--ac);color:#fff}
+#wkModal .wk-row>.wk-copy{min-height:40px;padding:0 12px;align-self:center;font-size:13.5px}
+.v-cl{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.v-file .v-cl .v-line2{border-top:0!important;flex:1;min-width:0}.v-cl .v-cp{flex:none;min-height:40px}
+@media (max-width:700px){#wkModal .wk-row{grid-template-columns:1fr auto auto auto}#wkModal .wk-row>.wk-copy{grid-column:3;grid-row:1/3;height:44px}#wkModal .wk-row>.wk-more{grid-column:4}}
+/* الشريط الثابت كان بيستخبى ورا القايمة الجانبية */
+@media (min-width:1000px){html:not([data-oldnav]) .curbar.pin{right:var(--sdw);padding-inline:20px}}
+@media (min-width:1000px){#wkModal .wk-col .wk-row>.wk-copy{grid-column:1/-1;grid-row:3;min-height:34px;margin-top:6px}}
+#mfields{scroll-margin-top:100px}@media (max-width:700px){#mfields{scroll-margin-top:140px}}
